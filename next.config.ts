@@ -76,6 +76,9 @@ export function securityHeaders(options: HeaderOptions) {
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   images: {
     remotePatterns: [
       // Gambar produk dari Supabase Storage (bucket publik) dan avatar Google.
