@@ -73,8 +73,30 @@ export function securityHeaders(options: HeaderOptions) {
   ];
 }
 
+/**
+ * Nilai publik (dikirim ke browser) boleh disimpan di Vercel tanpa awalan
+ * NEXT_PUBLIC_ — mis. SUPABASE_URL/SUPABASE_ANON_KEY dari integrasi Supabase.
+ * Di sini dipetakan ke nama NEXT_PUBLIC_* yang dibaca lib/env/public.ts.
+ */
+const PUBLIC_ALIASES = {
+  NEXT_PUBLIC_SUPABASE_URL: "SUPABASE_URL",
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: "SUPABASE_ANON_KEY",
+  NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: "MIDTRANS_CLIENT_KEY",
+} as const;
+
+for (const [name, alias] of Object.entries(PUBLIC_ALIASES)) {
+  if (!process.env[name] && process.env[alias]) process.env[name] = process.env[alias];
+}
+
+const publicEnv = Object.fromEntries(
+  Object.keys(PUBLIC_ALIASES).flatMap((name) =>
+    process.env[name] ? [[name, process.env[name]!]] : [],
+  ),
+);
+
 const nextConfig: NextConfig = {
   /* config options here */
+  env: publicEnv,
   cacheComponents: true,
   images: {
     remotePatterns: [
