@@ -72,7 +72,7 @@ masing-masing layanan. Centang berurutan.
       alert "pesanan perlu tindakan" & webhook gagal.
 - [ ] Log: Vercel → Logs, cari `"event":"webhook.` atau `"level":"error"` (satu baris JSON per event,
       data sensitif disamarkan).
-- [ ] Sentry: isi `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`
+- [ ] Sentry: isi `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`
       (secret) di env Vercel Preview & Production. Detail & alur perbaikan bug:
       [ERROR-MONITORING.md](ERROR-MONITORING.md).
 

@@ -18,7 +18,7 @@ Runbook saat ada error di produksi/preview. Berlaku untuk manusia maupun Claude 
   error Server Components, Route Handlers, Server Actions, proxy.
 - `instrumentation-client.ts`: error browser + trace navigasi. `app/error.tsx` dan
   `app/global-error.tsx` ikut mengirim ke Sentry.
-- `lib/sentry/options.ts`: opsi bersama. **Tanpa `NEXT_PUBLIC_SENTRY_DSN` Sentry nonaktif.**
+- `lib/sentry/options.ts`: opsi bersama. **Tanpa DSN Sentry nonaktif.** DSN disimpan sebagai `SENTRY_DSN`; `next.config.ts` memetakannya ke `NEXT_PUBLIC_SENTRY_DSN` (nama lama juga tetap diterima).
   `sendDefaultPii: false`; `extra`/`contexts` disamarkan dengan `redact()` dari `lib/log.ts`;
   trace sampling 10% di produksi.
 - Tunnel `/monitoring` (same-origin, dilayani `serveTunnelIntegration`): CSP tidak perlu diubah dan
@@ -28,12 +28,12 @@ Runbook saat ada error di produksi/preview. Berlaku untuk manusia maupun Claude 
 
 ### Env
 
-| Variabel                 | Lokal (`.env.local`) | Vercel Preview/Production | Catatan                                                          |
-| ------------------------ | -------------------- | ------------------------- | ---------------------------------------------------------------- |
-| `NEXT_PUBLIC_SENTRY_DSN` | ✅                   | ✅                        | Publik (ikut ke browser)                                         |
-| `SENTRY_ORG`             | opsional             | ✅ `kenbike`              | Upload source map                                                |
-| `SENTRY_PROJECT`         | opsional             | ✅ `kenbike-baas`         | Upload source map                                                |
-| `SENTRY_AUTH_TOKEN`      | ❌ kosongkan         | ✅ **secret**             | Sentry → Settings → Auth Tokens. Jangan dibagikan di chat/commit |
+| Variabel            | Lokal (`.env.local`) | Vercel Preview/Production | Catatan                                                          |
+| ------------------- | -------------------- | ------------------------- | ---------------------------------------------------------------- |
+| `SENTRY_DSN`        | ✅                   | ✅                        | Publik (ikut ke browser)                                         |
+| `SENTRY_ORG`        | opsional             | ✅ `kenbike`              | Upload source map                                                |
+| `SENTRY_PROJECT`    | opsional             | ✅ `kenbike-baas`         | Upload source map                                                |
+| `SENTRY_AUTH_TOKEN` | ❌ kosongkan         | ✅ **secret**             | Sentry → Settings → Auth Tokens. Jangan dibagikan di chat/commit |
 
 Environment di Sentry otomatis: `development` (lokal), `preview`, `production` (dari
 `NEXT_PUBLIC_VERCEL_ENV`).
@@ -71,7 +71,7 @@ Aturan:
 
 ## Menguji bahwa Sentry hidup
 
-1. Isi `NEXT_PUBLIC_SENTRY_DSN` di `.env.local`, jalankan `bun run dev`.
+1. Isi `SENTRY_DSN` di `.env.local`, jalankan `bun run dev`.
 2. Error browser: di DevTools console jalankan
    `setTimeout(() => { throw new Error("Sentry test: client") })`.
 3. Error server: buat sementara `app/api/sentry-test/route.ts` yang `throw new Error(...)`, buka
