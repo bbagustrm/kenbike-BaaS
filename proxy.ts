@@ -8,7 +8,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Lewati aset statis, gambar, dan webhook (webhook tidak memakai session).
-    "/((?!_next/static|_next/image|favicon.ico|api/webhooks|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Lewati aset statis, gambar, webhook (tanpa session), dan tunnel Sentry.
+    "/((?!_next/static|_next/image|favicon.ico|api/webhooks|monitoring|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
