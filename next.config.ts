@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 /**
@@ -82,6 +83,7 @@ const PUBLIC_ALIASES = {
   NEXT_PUBLIC_SUPABASE_URL: "SUPABASE_URL",
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "SUPABASE_ANON_KEY",
   NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: "MIDTRANS_CLIENT_KEY",
+  NEXT_PUBLIC_SENTRY_DSN: "SENTRY_DSN",
 } as const;
 
 for (const [name, alias] of Object.entries(PUBLIC_ALIASES)) {
@@ -132,4 +134,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  // Upload source map hanya bila token ada (Vercel); di lokal/CI dilewati.
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  silent: !process.env.CI,
+  telemetry: false,
+});
