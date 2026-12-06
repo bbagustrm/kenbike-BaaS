@@ -13,6 +13,7 @@ Satu aplikasi: UI, Server Actions, dan webhook berada di repo ini — tidak ada 
 | [docs/RLS-POLICIES.md](docs/RLS-POLICIES.md)               | Row Level Security & RPC per tabel                             |
 | [docs/FE-STRUCTURE-FOLDER.md](docs/FE-STRUCTURE-FOLDER.md) | Struktur folder, pola data & caching                           |
 | [docs/ROADMAP.md](docs/ROADMAP.md)                         | Urutan kerja per milestone                                     |
+| [docs/ERROR-MONITORING.md](docs/ERROR-MONITORING.md)       | Sentry, log, dan alur perbaikan bug produksi                   |
 
 Status pekerjaan: [GitHub Project](https://github.com/users/bbagustrm/projects/11).
 

@@ -72,7 +72,9 @@ masing-masing layanan. Centang berurutan.
       alert "pesanan perlu tindakan" & webhook gagal.
 - [ ] Log: Vercel → Logs, cari `"event":"webhook.` atau `"level":"error"` (satu baris JSON per event,
       data sensitif disamarkan).
-- [ ] Error tracking (Sentry) — opsional, lihat bagian 8.
+- [ ] Sentry: isi `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`
+      (secret) di env Vercel Preview & Production. Detail & alur perbaikan bug:
+      [ERROR-MONITORING.md](ERROR-MONITORING.md).
 
 ## 7. Smoke test produksi
 
@@ -84,6 +86,5 @@ masing-masing layanan. Centang berurutan.
 
 ## 8. Opsional berikutnya
 
-- **Sentry**: `bunx @sentry/wizard@latest -i nextjs` (membuat config & env); butuh akun Sentry.
 - **E2E Playwright (#74)**: `bun add -d @playwright/test @next/playwright` lalu
   `bunx playwright install chromium`. Skenario butuh akun uji khusus di project dev.
