@@ -1,6 +1,7 @@
 "use server";
 
 import type { AuthError } from "@supabase/supabase-js";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import type { ActionState } from "@/lib/action-state";
@@ -11,10 +12,16 @@ import { formDataToObject, validationError, withoutSecrets } from "@/lib/validat
 
 import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schemas";
 
-const siteUrl = (path: string) => new URL(path, publicEnv.NEXT_PUBLIC_SITE_URL).toString();
-
-function callbackUrl(nextPath: string) {
-  return siteUrl(`/auth/callback?next=${encodeURIComponent(nextPath)}`);
+/**
+ * URL callback auth di domain tempat pengguna MEMULAI alur, bukan selalu
+ * NEXT_PUBLIC_SITE_URL: PKCE menyimpan code verifier di cookie domain itu, jadi
+ * callback ke domain lain (alias Vercel lain, URL preview) gagal menukar code.
+ * Header Origin aman dipakai: Next menolak Server Action yang Origin-nya tidak
+ * sama dengan Host. Domain ini tetap harus ada di Redirect URLs Supabase.
+ */
+async function callbackUrl(nextPath: string) {
+  const origin = (await headers()).get("origin") ?? publicEnv.NEXT_PUBLIC_SITE_URL;
+  return new URL(`/auth/callback?next=${encodeURIComponent(nextPath)}`, origin).toString();
 }
 
 /** Pesan ramah tanpa membocorkan apakah email terdaftar. */
@@ -61,7 +68,7 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: callbackUrl(safeNextPath(formData.get("next"))),
+      emailRedirectTo: await callbackUrl(safeNextPath(formData.get("next"))),
     },
   });
   // Email yang sudah terdaftar tidak menghasilkan error (Supabase menyamarkannya),
@@ -80,7 +87,7 @@ export async function signInWithGoogle(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: callbackUrl(safeNextPath(formData.get("next"))) },
+    options: { redirectTo: await callbackUrl(safeNextPath(formData.get("next"))) },
   });
   if (error || !data.url) redirect("/login?error=oauth");
   redirect(data.url);
@@ -102,7 +109,7 @@ export async function requestPasswordReset(
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: callbackUrl("/reset-password"),
+    redirectTo: await callbackUrl("/reset-password"),
   });
   if (error?.code === "over_email_send_rate_limit") {
     return { status: "error", message: authErrorMessage(error) };
