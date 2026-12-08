@@ -63,7 +63,7 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   if (!parsed.success) return validationError(parsed.error, values);
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -71,15 +71,24 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
       emailRedirectTo: await callbackUrl(safeNextPath(formData.get("next"))),
     },
   });
-  // Supabase returns a fake success (and sends nothing) for an existing email, so the
-  // message covers both cases without revealing whether the account exists.
   if (error) {
     return { status: "error", message: authErrorMessage(error), values: withoutSecrets(values) };
+  }
+  // An existing email gets a fake success with no identities (and no email is sent).
+  // We reveal it on purpose so the user knows to sign in instead (incl. via Google).
+  if (data.user?.identities?.length === 0) {
+    return {
+      status: "error",
+      message:
+        'Email ini sudah terdaftar. Silakan masuk, atau pakai "Lanjutkan dengan Google" bila dulu mendaftar lewat Google.',
+      fieldErrors: { email: ["Email sudah terdaftar."] },
+      values: withoutSecrets(values),
+    };
   }
 
   return {
     status: "success",
-    message: `Jika ${parsed.data.email} belum terdaftar, kami sudah mengirim tautan verifikasi ke email tersebut. Buka tautan itu untuk mengaktifkan akun.`,
+    message: `Kami sudah mengirim tautan verifikasi ke ${parsed.data.email}. Buka tautan itu untuk mengaktifkan akun.`,
   };
 }
 

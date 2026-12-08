@@ -25,15 +25,6 @@ export function RegisterForm() {
         <MailCheckIcon className="mx-auto size-10 text-muted-foreground" aria-hidden="true" />
         <h2 className="text-lg font-semibold">Cek email kamu</h2>
         <p className="text-sm text-muted-foreground">{state.message}</p>
-        <p className="text-sm text-muted-foreground">
-          Sudah punya akun (termasuk lewat Google)?{" "}
-          <Link
-            href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
-            className="font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            Masuk
-          </Link>
-        </p>
         <p className="text-xs text-muted-foreground">
           Tidak menerima email? Periksa folder spam, atau daftar ulang beberapa menit lagi.
         </p>
