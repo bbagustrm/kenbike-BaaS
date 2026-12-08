@@ -9,9 +9,9 @@ import { opsAlert } from "@/lib/ops-alert";
 import type { MidtransTransaction } from "@/lib/midtrans/types";
 
 /**
- * Notifikasi pembayaran Midtrans (HTTP notification URL di dashboard Midtrans).
- * Sumber kebenaran status pembayaran. Selalu 2xx untuk event yang sudah
- * diproses/diabaikan; 5xx hanya bila gagal sementara agar Midtrans mengulang.
+ * Midtrans payment notification (HTTP notification URL), the source of truth for
+ * payment status. 2xx once handled or ignored; 5xx only on transient failure so
+ * Midtrans retries.
  */
 export async function POST(request: Request) {
   let tx: MidtransTransaction;
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   try {
     const result = await applyMidtransTransaction(tx);
     if (result.outcome === "paid" && result.needsShipment) {
-      // Pengiriman dibuat setelah respons terkirim — webhook tetap cepat.
+      // Create the shipment after responding to keep the webhook fast.
       after(() =>
         createShipmentForOrder(result.orderId).catch((error) =>
           log("error", "shipment.create_threw", {

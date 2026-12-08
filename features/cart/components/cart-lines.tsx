@@ -12,14 +12,14 @@ import { MAX_PER_ITEM } from "../items";
 import { removeFromCart, setCartQuantity, useCartStore } from "../store";
 import type { CartLine } from "../types";
 
-/** Daftar barang di keranjang (drawer & halaman /checkout). */
+/** Cart line items (drawer and /checkout). */
 export function CartLines({
   lines,
   onNavigate,
   size = "default",
 }: {
   lines: CartLine[];
-  /** Mis. menutup drawer saat membuka halaman produk. */
+  /** E.g. close the drawer when opening a product page. */
   onNavigate?: () => void;
   size?: "default" | "lg";
 }) {

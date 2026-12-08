@@ -10,7 +10,7 @@ type FormFieldProps = React.ComponentProps<typeof Input> & {
   errors?: string[];
 };
 
-/** Label + input + pesan error yang terhubung untuk pembaca layar. */
+/** Label, input, and error message wired up for screen readers. */
 export function FormField({ name, label, description, errors, id, ...inputProps }: FormFieldProps) {
   const inputId = id ?? name;
   const error = errors?.[0];

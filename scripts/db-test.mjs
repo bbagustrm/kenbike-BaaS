@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Runner tes database tanpa Docker: menjalankan supabase/tests/*.test.sql ke
-// project Supabase yang di-link (`supabase link`) lewat `supabase db query`.
-// Setiap file dibungkus BEGIN ... ROLLBACK sehingga tidak meninggalkan data.
+// Docker-free DB test runner: runs supabase/tests/*.test.sql against the linked
+// Supabase project (`supabase link`) via `supabase db query`. Each file is wrapped in
+// BEGIN ... ROLLBACK, so no data is left behind.
 //
-// Pemakaian: bun run db:test [filter]
+// Usage: bun run db:test [filter]
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

@@ -46,7 +46,7 @@ export function toAddress(row: Row): Address {
   };
 }
 
-/** Alamat milik user yang login (RLS), alamat utama dulu lalu terbaru. Tanpa cache. */
+/** The signed-in user's addresses (RLS), default first, then newest. Uncached. */
 export async function listMyAddresses(): Promise<Address[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -58,7 +58,7 @@ export async function listMyAddresses(): Promise<Address[]> {
   return data.map(toAddress);
 }
 
-/** Apakah user sudah punya alamat yang bisa dipakai kirim (punya area Biteship). */
+/** Whether the user has a shippable address (one with a Biteship area). */
 export async function hasShippableAddress(): Promise<boolean> {
   const supabase = await createClient();
   const { count, error } = await supabase

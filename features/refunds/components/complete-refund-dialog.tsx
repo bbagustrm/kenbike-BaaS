@@ -24,8 +24,8 @@ import { completeRefund } from "../actions";
 import { PROOF_TYPES, REFUND_PROOF_BUCKET, refundProofPath, validateProofFile } from "../schemas";
 
 /**
- * Admin: tandai refund selesai. Bukti diunggah langsung dari browser ke bucket
- * privat (policy admin), lalu path-nya dicatat lewat Server Action.
+ * Admin: mark a refund complete. The proof uploads from the browser to the private
+ * bucket (admin policy); its path is recorded via a Server Action.
  */
 export function CompleteRefundDialog({
   orderId,

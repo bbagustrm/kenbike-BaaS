@@ -8,15 +8,14 @@ import { publicEnv } from "@/lib/env/public";
 import type { Database } from "@/types/database.types";
 
 /**
- * Client per request dengan session user (cookie) — menghormati RLS.
- * Membaca cookies(), jadi komponen pemanggilnya harus berada di dalam
- * <Suspense> dan tidak boleh dipakai di dalam "use cache".
+ * Per-request client with the user's session (cookies); respects RLS. Reads cookies(),
+ * so callers must be inside <Suspense> and never inside "use cache".
  */
 export async function createClient() {
-  // Supabase membaca waktu sekarang (cek kedaluwarsa token) di setiap query.
-  // Dengan Cache Components + partial prefetching, cookies() sudah tersedia saat
-  // runtime prefetch, jadi tandai bahwa pekerjaan berikutnya hanya saat request.
-  // Di Server Action / Route Handler io() langsung resolve.
+  // Supabase reads the current time (token expiry) on every query. With Cache
+  // Components + partial prefetching, cookies() is available during runtime prefetch,
+  // so mark the remaining work as request-time only. In Server Actions / Route
+  // Handlers io() resolves immediately.
   await io();
   const cookieStore = await cookies();
 
@@ -32,8 +31,8 @@ export async function createClient() {
               cookieStore.set(name, value, options);
             }
           } catch {
-            // Dipanggil dari Server Component (cookie read-only). Aman diabaikan:
-            // proxy.ts yang me-refresh session pada setiap request.
+            // Called from a Server Component (read-only cookies). Safe to ignore:
+            // proxy.ts refreshes the session on every request.
           }
         },
       },

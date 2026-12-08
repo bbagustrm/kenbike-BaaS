@@ -32,12 +32,12 @@ import { createClient } from "@/lib/supabase/client";
 
 import { importReview } from "../actions";
 
-/** Tanggal hari ini (WIB) YYYY-MM-DD — batas atas input tanggal. */
+/** Today (WIB) as YYYY-MM-DD, the date input's max. */
 function todayWib(): string {
   return new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
 }
 
-/** Tambah ulasan manual, mis. memindahkan ulasan dari Shopee (nama, bintang, teks, foto, tanggal). */
+/** Manual review entry, e.g. moving reviews from Shopee (name, stars, text, photos, date). */
 export function ImportReviewDialog({
   products,
   adminId,
@@ -87,7 +87,7 @@ export function ImportReviewDialog({
       if (result.status === "error") return void toast.error(result.message);
       toast.success(result.message);
       reset();
-      // Formulir tetap terbuka (produk & tanggal dipertahankan) agar impor beruntun cepat.
+      // Keep the form open (product and date kept) for fast consecutive imports.
       form.querySelector<HTMLInputElement>("[name=reviewerName]")!.value = "";
       form.querySelector<HTMLTextAreaElement>("[name=body]")!.value = "";
     });
@@ -167,7 +167,7 @@ export function ImportReviewDialog({
               <div className="flex flex-wrap gap-2">
                 {previews.map((url, i) => (
                   <div key={url} className="relative">
-                    {/* Pratinjau blob lokal sebelum diunggah. */}
+                    {/* Local blob preview before upload. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={url} alt="" className="size-16 rounded-lg border object-cover" />
                     <button

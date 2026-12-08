@@ -11,7 +11,7 @@ export type AdminCategory = {
   productCount: number;
 };
 
-/** Data admin selalu segar (tanpa cache) dan dibaca dengan session admin (RLS). */
+/** Admin data is always fresh (uncached) and read with the admin session (RLS). */
 export async function listAdminCategories(): Promise<AdminCategory[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -31,7 +31,7 @@ export async function listAdminCategories(): Promise<AdminCategory[]> {
   }));
 }
 
-/** Urutan tampilan pohon: induk diikuti anak-anaknya. */
+/** Tree order: each parent followed by its children. */
 export function asTree(categories: AdminCategory[]): (AdminCategory & { depth: number })[] {
   const roots = categories.filter((c) => !c.parentId);
   return roots.flatMap((root) => [

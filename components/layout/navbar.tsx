@@ -37,7 +37,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Form GET (next/form): navigasi client-side, tetap berfungsi tanpa JavaScript. */}
+        {/* GET form (next/form): client-side navigation that also works without JS. */}
         <Form
           action="/products"
           role="search"
@@ -62,7 +62,7 @@ export function Navbar() {
           <Suspense fallback={null}>
             <ReviewPromptSession />
           </Suspense>
-          {/* Membaca session per request → wajib di dalam Suspense (Cache Components). */}
+          {/* Reads the session per request, so it must be inside Suspense (Cache Components). */}
           <Suspense fallback={<Skeleton className="size-8 rounded-full" />}>
             <UserSlot />
           </Suspense>

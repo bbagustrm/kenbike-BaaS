@@ -23,9 +23,8 @@ import { type Address, MAX_ADDRESSES } from "../types";
 import { AddressFormDialog } from "./address-form-dialog";
 
 /**
- * Buku alamat di /account/addresses. `nextPath` (mis. "/checkout") diisi bila
- * user diarahkan ke sini karena belum punya alamat: setelah alamat pertama
- * tersimpan, user langsung dikembalikan ke sana.
+ * Address book at /account/addresses. `nextPath` (e.g. "/checkout") is set when the
+ * user was sent here for lacking an address; they return there after saving one.
  */
 export function AddressBook({
   addresses,

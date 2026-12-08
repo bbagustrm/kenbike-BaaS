@@ -12,8 +12,8 @@ const CATEGORY_ICONS: Record<string, typeof BikeIcon> = {
   aksesoris: PackageIcon,
 };
 
-// Seluruh data di halaman ini berasal dari query "use cache", jadi beranda
-// ikut static shell; hanya slot user di navbar yang di-stream per request.
+// All data here comes from "use cache" queries, so the home page is part of the
+// static shell; only the navbar user slot streams per request.
 export default async function HomePage() {
   const [categories, newest] = await Promise.all([
     listCategories(),

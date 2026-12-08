@@ -1,16 +1,16 @@
-/** Isi keranjang minimal: harga & nama selalu diambil ulang dari server. */
+/** Minimal cart item; price and name are always refetched from the server. */
 export type CartItem = { variantId: string; quantity: number };
 
-/** Baris keranjang yang sudah dilengkapi data produk terbaru. */
+/** Cart line enriched with current product data. */
 export type CartLine = CartItem & {
   productName: string;
   slug: string;
-  /** mis. "Merah / M"; kosong bila produk tanpa opsi. */
+  /** e.g. "Merah / M"; empty for products without options. */
   variantLabel: string;
   sku: string;
   price: number;
   imagePath: string | null;
-  /** Stok tersedia saat ini (0 = habis / tidak dijual lagi). */
+  /** Currently available stock (0 = sold out or discontinued). */
   available: number;
   preorderDays: number | null;
 };
@@ -18,6 +18,6 @@ export type CartLine = CartItem & {
 export type CartResult = {
   status: "success" | "error";
   message?: string;
-  /** Isi keranjang terbaru (user login); tidak ada bila gagal sebelum membaca DB. */
+  /** Latest cart (signed-in users); absent if it failed before reading the DB. */
   lines?: CartLine[];
 };

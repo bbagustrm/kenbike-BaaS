@@ -11,7 +11,7 @@ import { assertAdminAction } from "../guard";
 
 const schema = z.object({ userId: z.uuid(), role: z.enum(["admin", "customer"]) });
 
-/** Ubah role lewat RPC admin_set_role (menolak menurunkan admin terakhir). */
+/** Changes a role via the admin_set_role RPC (refuses to demote the last admin). */
 export async function setUserRole(userId: string, role: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;

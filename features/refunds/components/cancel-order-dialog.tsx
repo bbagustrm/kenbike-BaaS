@@ -29,7 +29,7 @@ const OTHER = "__other";
 type CancelOrderDialogProps = {
   orderId: string;
   total: string;
-  /** Admin boleh memilih tidak mengembalikan stok (barang rusak). */
+  /** Admins may skip restocking (damaged goods). */
   admin?: boolean;
   action: (
     orderId: string,
@@ -38,7 +38,7 @@ type CancelOrderDialogProps = {
   size?: "sm" | "default";
 };
 
-/** Batalkan pesanan lunas → refund penuh. Dipakai admin & pembeli. */
+/** Cancel a paid order for a full refund. Used by admins and buyers. */
 export function CancelOrderDialog({
   orderId,
   total,
@@ -57,7 +57,7 @@ export function CancelOrderDialog({
 
   function submit(form: HTMLFormElement) {
     const data = new FormData(form);
-    // Pembeli wajib mengisi rekening tujuan refund; admin tidak (diisi pembeli/dari chat).
+    // Buyers must enter refund bank details; admins don't (the buyer adds them or via chat).
     const account = admin
       ? undefined
       : {

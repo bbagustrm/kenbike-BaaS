@@ -1,6 +1,6 @@
 import { customerInvoice } from "@/features/documents/handlers";
 
-/** PDF invoice (A4) untuk pembeli — hanya pesanan miliknya yang sudah dibayar. */
+/** Invoice PDF (A4) for the buyer; only their own paid orders. */
 export async function GET(
   _request: Request,
   ctx: RouteContext<"/api/orders/[orderNumber]/invoice">,

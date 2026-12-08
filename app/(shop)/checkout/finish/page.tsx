@@ -18,8 +18,8 @@ import { firstParam } from "@/lib/search";
 export const metadata: Metadata = { title: "Status pembayaran", robots: { index: false } };
 
 /**
- * Halaman setelah Snap (juga Finish/Unfinish/Error URL Midtrans). Status dibaca
- * dari DB — callback client tidak dipercaya; webhook yang mengubah status.
+ * Landing page after Snap (also Midtrans' Finish/Unfinish/Error URL). Status
+ * comes from the DB: client callbacks are untrusted, only the webhook updates it.
  */
 export default function FinishPage({ searchParams }: PageProps<"/checkout/finish">) {
   return (
@@ -86,7 +86,7 @@ async function Finish({ orderNumber }: { orderNumber: string }) {
   const status = STATUS[order.paymentStatus];
   const Icon =
     status.tone === "ok" ? CheckCircle2Icon : status.tone === "wait" ? ClockIcon : XCircleIcon;
-  // Batas bayar: attempt pending bila ada, selain itu batas order − 15 menit.
+  // Payment deadline: the pending attempt's, else the order's minus 15 minutes.
   const deadline =
     order.attempt?.status === "pending"
       ? order.attempt.expiresAt

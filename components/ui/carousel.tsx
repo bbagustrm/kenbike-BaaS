@@ -95,7 +95,7 @@ function Carousel({
 
   React.useEffect(() => {
     if (!api) return
-    // Sinkronisasi awal dari state Embla (sistem eksternal).
+    // Initial sync from Embla's state (external system).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     onSelect(api)
     api.on("reInit", onSelect)

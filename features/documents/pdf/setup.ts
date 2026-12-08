@@ -1,5 +1,5 @@
 import { Font } from "@react-pdf/renderer";
 
-// Bawaan react-pdf memenggal kata bahasa Inggris ("Bo-gor"); alamat & nama
-// produk harus utuh, jadi kata hanya dipindah ke baris berikutnya.
+// react-pdf hyphenates with English rules ("Bo-gor"); addresses and product names
+// must stay whole, so words only wrap to the next line.
 Font.registerHyphenationCallback((word) => [word]);

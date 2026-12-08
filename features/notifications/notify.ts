@@ -16,9 +16,9 @@ import { opsAlert } from "@/lib/ops-alert";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Notifikasi email & alert admin (#102). Dipanggil lewat `after()` setelah aksi
- * utama selesai; setiap fungsi menelan error sendiri — notifikasi tidak boleh
- * menggagalkan atau memperlambat aksi pengguna.
+ * Email notifications and admin alerts (#102). Called via `after()` once the main
+ * action is done; each function swallows its own errors so notifications never fail
+ * or slow down the user's action.
  */
 
 const url = (path: string) => new URL(path, publicEnv.NEXT_PUBLIC_SITE_URL).toString();
@@ -36,7 +36,7 @@ async function safely(event: string, run: () => Promise<void>) {
   }
 }
 
-/** Admin membalas chat → email pembeli (maks. 1/15 menit, tidak bila sedang dibuka). */
+/** Admin chat reply → email the buyer (max 1 per 15 min, skipped if they're viewing it). */
 export function notifyChatReply(conversationId: string, preview: string) {
   return safely("chat_reply", async () => {
     const admin = createAdminClient();
@@ -64,7 +64,7 @@ export function notifyChatReply(conversationId: string, preview: string) {
   });
 }
 
-/** Pembeli mengirim pesan → Discord + email admin (opsional), maks. 1/15 menit per percakapan. */
+/** Buyer message → Discord and optional admin email, max 1 per 15 min per conversation. */
 export function notifyAdminNewMessage(conversationId: string, preview: string) {
   return safely("admin_message", async () => {
     const admin = createAdminClient();
@@ -98,7 +98,7 @@ export function notifyAdminNewMessage(conversationId: string, preview: string) {
   });
 }
 
-/** Pesanan lunas dibatalkan → email pembeli (minta rekening bila belum diisi). */
+/** Paid order cancelled → email the buyer (asking for bank details if missing). */
 export function notifyOrderCancelled(orderId: string, byAdmin: boolean) {
   return safely("order_cancelled", async () => {
     const admin = createAdminClient();
@@ -123,7 +123,7 @@ export function notifyOrderCancelled(orderId: string, byAdmin: boolean) {
   });
 }
 
-/** Refund selesai → email pembeli. */
+/** Refund completed → email the buyer. */
 export function notifyRefundCompleted(orderId: string) {
   return safely("refund_completed", async () => {
     const { data: o } = await createAdminClient()
@@ -145,7 +145,7 @@ export function notifyRefundCompleted(orderId: string) {
   });
 }
 
-/** Admin membalas ulasan pembeli → email pengulas (ulasan impor dilewati). */
+/** Admin reply to a review → email the reviewer (imported reviews skipped). */
 export function notifyReviewReply(reviewId: string, reply: string) {
   return safely("review_reply", async () => {
     const { data: r } = await createAdminClient()
@@ -168,7 +168,7 @@ export function notifyReviewReply(reviewId: string, reply: string) {
   });
 }
 
-/** Admin menjawab pertanyaan produk → email penanya (bukan bila admin bertanya sendiri). */
+/** Admin answer to a product question → email the asker (not when the admin asked). */
 export function notifyCommentReply(parentCommentId: string, reply: string) {
   return safely("comment_reply", async () => {
     const { data: c } = await createAdminClient()

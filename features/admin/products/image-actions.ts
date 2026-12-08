@@ -12,7 +12,7 @@ import { PRODUCT_IMAGE_BUCKET } from "@/lib/product-images";
 
 import { isProductImagePath, MAX_PRODUCT_IMAGES } from "./images";
 
-/** variant_id di product_images tidak dibatasi FK ke produk yang sama — cek di sini. */
+/** No FK ties product_images.variant_id to the same product, so check it here. */
 async function variantsBelongTo(productId: string, variantIds: (string | null | undefined)[]) {
   const ids = [...new Set(variantIds.filter((id): id is string => Boolean(id)))];
   if (ids.length === 0) return true;
@@ -47,7 +47,7 @@ const addSchema = z.object({
     .max(MAX_PRODUCT_IMAGES),
 });
 
-/** Catat gambar yang sudah diunggah browser ke Storage. */
+/** Records images the browser already uploaded to Storage. */
 export async function addProductImages(input: unknown): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
@@ -98,7 +98,7 @@ export async function addProductImages(input: unknown): Promise<ActionState> {
     })),
   );
   if (error) {
-    // Jangan tinggalkan file yatim di Storage.
+    // Don't leave orphaned files in Storage.
     await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove(images.map((img) => img.path));
     return { status: "error", message: dbErrorMessage(error) };
   }
@@ -195,7 +195,7 @@ export async function deleteProductImage(id: string): Promise<ActionState> {
   if (error) return { status: "error", message: dbErrorMessage(error) };
   if (!data) return { status: "error", message: "Foto tidak ditemukan." };
 
-  // Baris sudah terhapus; kegagalan hapus file hanya menyisakan file yatim.
+  // The row is gone; a failed file delete only leaves an orphan.
   await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove([data.storage_path]);
 
   await invalidate(data.product_id);

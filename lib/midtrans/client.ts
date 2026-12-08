@@ -21,7 +21,7 @@ function config() {
   };
 }
 
-/** Error Midtrans dengan pesan aman untuk pengguna; detail dicatat di server. */
+/** Midtrans error with a user-safe message; details are logged server-side. */
 export class MidtransError extends Error {
   constructor(message = "Layanan pembayaran sedang bermasalah. Coba lagi.") {
     super(message);
@@ -56,7 +56,7 @@ async function request(url: string, init: RequestInit): Promise<Record<string, u
   return { ...body, httpStatus: res.status };
 }
 
-/** Buat transaksi Snap; kembalikan token untuk snap.pay(). */
+/** Creates a Snap transaction and returns the token for snap.pay(). */
 export async function createSnapTransaction(input: {
   gatewayOrderId: string;
   grossAmount: number;
@@ -94,8 +94,8 @@ export async function createSnapTransaction(input: {
 }
 
 /**
- * Batalkan transaksi. `not_found` = pembeli belum memilih metode di Snap
- * (transaksi belum ada di Midtrans) — aman diabaikan.
+ * Cancels a transaction. `not_found` means the buyer never picked a method in Snap (no
+ * transaction at Midtrans yet) and is safe to ignore.
  */
 export async function cancelTransaction(
   gatewayOrderId: string,
@@ -106,12 +106,12 @@ export async function cancelTransaction(
   const code = String(body.status_code ?? body.httpStatus);
   if (code === "200") return "cancelled";
   if (code === "404") return "not_found";
-  // 412: status tidak bisa dibatalkan (mis. sudah settlement/expire).
+  // 412: status can't be cancelled (e.g. already settled/expired).
   log("warn", "midtrans.cancel_rejected", { gatewayOrderId, code, message: body.status_message });
   return "not_cancellable";
 }
 
-/** Status transaksi terkini dari Midtrans; null bila transaksi belum ada. */
+/** Current transaction status from Midtrans; null if it doesn't exist yet. */
 export async function getTransactionStatus(
   gatewayOrderId: string,
 ): Promise<MidtransTransaction | null> {

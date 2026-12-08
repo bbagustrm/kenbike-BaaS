@@ -31,7 +31,7 @@ function firstIssue(error: z.ZodError): ActionState {
   return { status: "error", message: error.issues[0]?.message ?? "Data tidak valid." };
 }
 
-/** Admin: batalkan pesanan lunas + buat refund (opsional tanpa mengembalikan stok). */
+/** Admin: cancel a paid order and create a refund (optionally without restocking). */
 export async function adminCancelOrder(
   orderId: string,
   input: { reason: string; restock: boolean },
@@ -58,7 +58,7 @@ export async function adminCancelOrder(
   return { status: result.status, message: result.message };
 }
 
-/** Pembeli: batalkan pesanan lunas miliknya (stok selalu dikembalikan). */
+/** Buyer: cancel their own paid order (always restocks). */
 export async function customerCancelOrder(
   orderId: string,
   input: { reason: string; account?: RefundAccount },
@@ -68,7 +68,7 @@ export async function customerCancelOrder(
   if (!uuid.safeParse(orderId).success) return INVALID;
   const parsed = cancelSchema.safeParse({ reason: input.reason, restock: true });
   if (!parsed.success) return firstIssue(parsed.error);
-  // Rekening divalidasi sebelum membatalkan agar tidak ada pesanan batal tanpa rekening.
+  // Validate bank details before cancelling so no order is cancelled without them.
   const account = accountSchema.safeParse(input.account ?? {});
   if (!account.success) return firstIssue(account.error);
   if (!(await rateLimit("cancelOrder", user.id))) {
@@ -110,7 +110,7 @@ export async function customerCancelOrder(
   };
 }
 
-/** Simpan rekening tujuan refund (admin, atau pembeli pemilik order — dicek RPC). */
+/** Saves refund bank details (admin or the order's buyer; the RPC checks). */
 export async function saveRefundAccount(
   orderId: string,
   input: { bankName: string; accountNumber: string; accountHolder: string },
@@ -139,8 +139,8 @@ export async function saveRefundAccount(
 }
 
 /**
- * Admin: tandai refund selesai. Bukti sudah diunggah browser ke Storage
- * (policy admin); di sini hanya path-nya yang divalidasi & dicatat.
+ * Admin: mark a refund complete. The proof is already in Storage (admin policy); this
+ * only validates and records its path.
  */
 export async function completeRefund(
   orderId: string,

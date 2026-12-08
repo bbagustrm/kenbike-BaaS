@@ -20,7 +20,7 @@ import { assertAdminAction } from "../guard";
 const uuid = z.uuid();
 const NOT_FOUND: ActionState = { status: "error", message: "Ulasan tidak ditemukan." };
 
-/** Halaman produk & katalog di-cache: perbarui produk yang terkait ulasan ini. */
+/** Product and catalog pages are cached: revalidate the product this review belongs to. */
 async function invalidateReviewProducts(reviewId: string) {
   const supabase = await createClient();
   const { data } = await supabase
@@ -36,7 +36,7 @@ const replySchema = z
   .trim()
   .max(MAX_REVIEW_LENGTH, { error: `Balasan maksimal ${MAX_REVIEW_LENGTH} karakter` });
 
-/** Balas ulasan (kosong = hapus balasan). Tampil dengan badge Admin. */
+/** Replies to a review (empty = remove reply). Shown with an Admin badge. */
 export async function replyReview(reviewId: string, reply: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
@@ -59,7 +59,7 @@ export async function replyReview(reviewId: string, reply: string): Promise<Acti
   };
 }
 
-/** Hapus ulasan (soft delete; rating produk dihitung ulang otomatis). */
+/** Deletes a review (soft delete; the product rating recalculates automatically). */
 export async function deleteReview(reviewId: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
@@ -87,7 +87,7 @@ const importSchema = z.object({
   photoPaths: z.array(z.string()).max(MAX_REVIEW_PHOTOS),
 });
 
-/** Tambah ulasan manual (mis. migrasi dari Shopee) dengan tanggal aslinya. */
+/** Adds a review manually (e.g. migrated from Shopee) with its original date. */
 export async function importReview(input: z.input<typeof importSchema>): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
@@ -104,7 +104,7 @@ export async function importReview(input: z.input<typeof importSchema>): Promise
     p_reviewer_name: parsed.data.reviewerName,
     p_rating: parsed.data.rating,
     p_body: parsed.data.body,
-    // Awal hari WIB: tanggal tidak bergeser zona waktu & hari ini tidak dianggap masa depan.
+    // Start of the WIB day: no timezone shift, and today is not treated as the future.
     p_created_at: parsed.data.date ? `${parsed.data.date}T00:00:00+07:00` : undefined,
     p_photo_paths: parsed.data.photoPaths,
     p_variant_label: parsed.data.variantLabel || undefined,

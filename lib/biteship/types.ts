@@ -1,4 +1,4 @@
-/** Area hasil Maps API Biteship (`GET /v1/maps/areas`). */
+/** Area from the Biteship Maps API (`GET /v1/maps/areas`). */
 export type BiteshipArea = {
   id: string;
   name: string;
@@ -9,10 +9,10 @@ export type BiteshipArea = {
   postal_code: number;
 };
 
-/** Area yang sudah dinormalisasi untuk form alamat. */
+/** Area normalized for the address form. */
 export type Area = {
   id: string;
-  /** mis. "Kebayoran Baru, Jakarta Selatan, DKI Jakarta. 12110" */
+  /** e.g. "Kebayoran Baru, Jakarta Selatan, DKI Jakarta. 12110" */
   label: string;
   district: string;
   city: string;
@@ -20,7 +20,7 @@ export type Area = {
   postalCode: string;
 };
 
-/** Barang untuk cek ongkir (satuan Biteship: gram & cm, nilai dalam IDR). */
+/** Item for rate checks (Biteship units: grams and cm, value in IDR). */
 export type RateItem = {
   name: string;
   value: number;
@@ -31,7 +31,7 @@ export type RateItem = {
   height: number;
 };
 
-/** Satu opsi dari `pricing` Rates API (field yang dipakai saja). */
+/** One entry of the Rates API `pricing` (only the fields we use). */
 export type BiteshipPricing = {
   courier_name: string;
   courier_code: string;
@@ -44,14 +44,14 @@ export type BiteshipPricing = {
   price: number;
 };
 
-/** Opsi ongkir yang ditampilkan ke pembeli. */
+/** Shipping option shown to the buyer. */
 export type ShippingRate = {
   courierCode: string;
   courierName: string;
   serviceCode: string;
   serviceName: string;
   description: string;
-  /** mis. "1 - 2 hari" */
+  /** e.g. "1 - 2 hari" */
   duration: string;
   price: number;
 };

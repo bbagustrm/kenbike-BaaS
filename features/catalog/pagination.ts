@@ -1,7 +1,4 @@
-/**
- * Nomor halaman yang ditampilkan: selalu halaman pertama, terakhir, dan
- * tetangga halaman aktif; celah diisi "ellipsis".
- */
+/** Page numbers to show: first, last, and the active page's neighbours; gaps become "ellipsis". */
 export function pageItems(current: number, total: number, siblings = 1): (number | "ellipsis")[] {
   if (total <= 1) return total === 1 ? [1] : [];
   const pages = new Set([1, total]);

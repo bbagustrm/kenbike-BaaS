@@ -4,7 +4,7 @@ import { areaSchema } from "@/lib/biteship/schemas";
 import { requiredPhoneSchema } from "@/lib/phone";
 import { optionalText } from "@/lib/validation";
 
-/** Alamat toko = asal pengiriman (origin) untuk cek ongkir & order Biteship. */
+/** Store address = shipping origin for rate checks and Biteship orders. */
 export const storeSettingsSchema = z.object({
   storeName: z
     .string()
@@ -17,7 +17,7 @@ export const storeSettingsSchema = z.object({
     .min(1, { error: "Nama kontak wajib diisi" })
     .max(120, { error: "Maksimal 120 karakter" }),
   phone: requiredPhoneSchema,
-  /** Email kontak publik (halaman Kontak & legal). */
+  /** Public contact email (Contact and legal pages). */
   email: z
     .union([z.email({ error: "Email tidak valid" }), z.literal("")])
     .nullish()

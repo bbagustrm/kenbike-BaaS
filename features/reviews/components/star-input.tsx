@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 import { RATING_LABELS } from "../schemas";
 
-/** Pilih bintang 1–5 (radio group: klik atau panah kiri/kanan). */
+/** 1–5 star picker (radio group: click or left/right arrows). */
 export function StarInput({
   value,
   onChange,

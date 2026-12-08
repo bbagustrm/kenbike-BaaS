@@ -5,7 +5,7 @@ import { INBOX_FILTERS, INBOX_KINDS, type InboxFilter, type InboxKind } from "./
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** `?status=&kind=&q=&before=<iso>_<uuid>` → parameter inbox. Default: butuh balasan. */
+/** `?status=&kind=&q=&before=<iso>_<uuid>` → inbox params. Default: awaiting reply. */
 export function parseInboxParams(raw: Record<string, string | string[] | undefined>): InboxParams {
   const status = firstParam(raw.status);
   const kind = firstParam(raw.kind);
@@ -23,7 +23,7 @@ export function parseInboxParams(raw: Record<string, string | string[] | undefin
   };
 }
 
-/** Query string untuk daftar/percakapan admin dengan filter yang sama. */
+/** Query string for the admin list/conversation, keeping the same filters. */
 export function inboxQuery(params: InboxParams, before?: { at: string; id: string }): string {
   const sp = new URLSearchParams();
   if (params.filter !== "needs_reply") sp.set("status", params.filter);

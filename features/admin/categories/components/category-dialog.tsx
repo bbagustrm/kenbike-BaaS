@@ -26,7 +26,7 @@ import type { AdminCategory } from "../queries";
 
 type CategoryDialogProps = {
   category?: AdminCategory;
-  /** Kandidat induk: kategori utama selain kategori ini. */
+  /** Parent candidates: top-level categories other than this one. */
   parents: Pick<AdminCategory, "id" | "name">[];
   trigger: React.ReactElement;
   triggerLabel: React.ReactNode;
@@ -45,7 +45,7 @@ export function CategoryDialog({ category, parents, trigger, triggerLabel }: Cat
             Kategori utama bisa punya sub-kategori (mis. Sepeda → MTB).
           </DialogDescription>
         </DialogHeader>
-        {/* Dirender ulang setiap dialog dibuka agar state form kembali bersih. */}
+        {/* Remounted on every open so the form state starts clean. */}
         {open && (
           <CategoryForm category={category} parents={parents} onSaved={() => setOpen(false)} />
         )}
@@ -65,7 +65,7 @@ function CategoryForm({
   );
   const [name, setName] = useState(state.values?.name ?? category?.name ?? "");
   const [slug, setSlug] = useState(state.values?.slug ?? category?.slug ?? "");
-  // Slug mengikuti nama sampai admin mengubah slug secara manual.
+  // The slug follows the name until the admin edits it.
   const [slugTouched, setSlugTouched] = useState(Boolean(category));
 
   const handleSuccess = useEffectEvent((message?: string) => {

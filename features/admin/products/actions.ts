@@ -14,7 +14,7 @@ import { productFormSchema, stockAdjustments, toRpcPayload } from "./schemas";
 
 export type SaveProductResult = ActionState & {
   productId?: string;
-  /** Produk baru: SKU → id varian, untuk menautkan foto ke varian setelah dibuat. */
+  /** New products: SKU → variant id, to link photos to variants after creation. */
   variantIds?: Record<string, string>;
 };
 
@@ -24,8 +24,8 @@ function invalidateProduct(...slugs: (string | undefined)[]) {
 }
 
 /**
- * Simpan produk + opsi + varian secara atomik lewat RPC. Dipanggil dari form
- * React Hook Form (bukan FormData) — input divalidasi ulang di sini.
+ * Saves product, options, and variants atomically via RPC. Called from the React
+ * Hook Form form (not FormData); input is re-validated here.
  */
 export async function saveProduct(
   productId: string | null,
@@ -54,8 +54,8 @@ export async function saveProduct(
     });
     if (error) return { status: "error", message: dbErrorMessage(error) };
 
-    // Stok varian lama diubah sebagai selisih dari nilai saat form dimuat, jadi
-    // penjualan yang terjadi selama admin mengedit tidak tertimpa.
+    // Existing variant stock is applied as a delta from the loaded value, so sales
+    // made while the admin edits are not overwritten.
     const failed: string[] = [];
     for (const { variantId, delta } of stockAdjustments(parsed.data)) {
       const { error: stockError } = await supabase.rpc("admin_adjust_stock", {
@@ -115,8 +115,8 @@ export async function setProductActive(productId: string, isActive: boolean): Pr
 const deleteSchema = z.array(z.uuid()).min(1).max(100);
 
 /**
- * Hapus produk permanen (satuan/massal). Ditolak seluruhnya bila ada produk di
- * pesanan berjalan; riwayat pesanan selesai tetap memakai snapshot.
+ * Permanently deletes products (one or many). Rejected entirely if any is in an
+ * active order; completed orders keep their snapshots.
  */
 export async function deleteProducts(
   input: unknown,
@@ -144,7 +144,7 @@ export async function deleteProducts(
   }
 
   invalidateProduct(...(products ?? []).map((p) => p.slug));
-  // Dari halaman ubah produk, klien pindah ke daftar — jangan render ulang halaman yang sudah 404.
+  // From the edit page the client moves to the list; don't re-render the now-404 page.
   if (options.refreshPage !== false) refresh();
   return {
     status: "success",
@@ -166,7 +166,7 @@ const adjustStockSchema = z.object({
     .max(200, { error: "Alasan maksimal 200 karakter" }),
 });
 
-/** Koreksi stok fisik lewat RPC (tercatat di stock_adjustments). */
+/** Physical stock correction via RPC (recorded in stock_adjustments). */
 export async function adjustStock(input: unknown): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
@@ -188,7 +188,7 @@ export async function adjustStock(input: unknown): Promise<ActionState> {
   });
   if (error) return { status: "error", message: dbErrorMessage(error) };
 
-  // Stok publik tidak di-cache, jadi cukup render ulang halaman admin.
+  // Public stock is uncached, so re-rendering the admin page is enough.
   refresh();
   return { status: "success", message: `Stok diperbarui menjadi ${quantity}.` };
 }

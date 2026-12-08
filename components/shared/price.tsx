@@ -1,7 +1,7 @@
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** Harga tunggal atau rentang ("Rp 450.000 – Rp 500.000"). */
+/** Single price or range ("Rp 450.000 – Rp 500.000"). */
 export function Price({
   min,
   max = min,

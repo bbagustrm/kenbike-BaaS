@@ -17,7 +17,7 @@ import {
 import { dismissReviewPrompt } from "../actions";
 import { type ReviewableOrder, ReviewFormDialog } from "./review-form-dialog";
 
-/** Ditutup lewat X: jangan muncul lagi di sesi tab ini (Nanti = permanen per pesanan). */
+/** Closed via X: hide for this tab session ("Nanti" is permanent per order). */
 const SESSION_KEY = "kenbike:review-prompt-closed";
 
 const noopSubscribe = () => () => {};
@@ -34,16 +34,16 @@ function rememberClosed() {
   try {
     sessionStorage.setItem(SESSION_KEY, "1");
   } catch {
-    // storage diblokir: cukup tutup untuk halaman ini.
+    // Storage blocked: just close it for this page.
   }
 }
 
 /**
- * Modal "Pesanan sudah sampai" untuk pembeli yang punya pesanan delivered
- * belum diulas: Beri ulasan → form, Nanti → tidak ditawarkan lagi untuk pesanan itu.
+ * "Order delivered" modal for buyers with unreviewed delivered orders: "Beri ulasan"
+ * opens the form, "Nanti" stops offering that order.
  */
 export function ReviewPrompt({ orders, userId }: { orders: ReviewableOrder[]; userId: string }) {
-  // Server: dianggap sudah ditutup (tidak dirender) → tidak ada beda hasil hydration.
+  // Server: treated as closed (not rendered), so hydration matches.
   const closedBefore = useSyncExternalStore(noopSubscribe, closedThisSession, () => true);
   const [queue, setQueue] = useState(orders);
   const [closed, setClosed] = useState(false);
@@ -112,7 +112,7 @@ export function ReviewPrompt({ orders, userId }: { orders: ReviewableOrder[]; us
           onOpenChange={(value) => {
             if (value) return;
             setReviewing(null);
-            // Pesanan ini selesai ditangani; tawarkan pesanan berikutnya (bila ada).
+            // This order is handled; offer the next one, if any.
             setQueue((q) => q.slice(1));
           }}
         />

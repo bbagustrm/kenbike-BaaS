@@ -11,10 +11,10 @@ import { PAGE_SIZE, type ProductListParams } from "./search-params";
 import type { Category, ProductCardData, ProductDetail } from "./types";
 
 /**
- * Query katalog publik. Semua di-cache ("use cache") dengan client anon tanpa
- * cookie, jadi hasilnya sama untuk semua pengunjung dan ikut static shell.
- * Invalidasi: Server Action admin memanggil updateTag("products"/"categories"/
- * `product:${slug}`). Stok TIDAK di-cache — lihat getVariantAvailability.
+ * Public catalog queries. All are cached ("use cache") with a cookieless anon client,
+ * so results are the same for every visitor and join the static shell. Admin Server
+ * Actions invalidate with updateTag("products" / "categories" / `product:${slug}`).
+ * Stock is NOT cached; see getVariantAvailability.
  */
 
 export async function listCategories(): Promise<Category[]> {
@@ -38,7 +38,7 @@ export async function listCategories(): Promise<Category[]> {
   }));
 }
 
-/** Kategori beserta seluruh turunannya (mis. "sepeda" → mtb, road, lipat). */
+/** A category and all its descendants (e.g. "sepeda" → mtb, road, lipat). */
 export function categoryWithDescendants(categories: Category[], slug: string): Category[] {
   const root = categories.find((c) => c.slug === slug);
   if (!root) return [];
@@ -58,7 +58,7 @@ export type ProductListResult = {
 
 type ListingFilters = { categoryIds?: string[]; q?: string; min?: number; max?: number };
 
-/** Filter yang sama dipakai untuk query data dan query hitung. */
+/** Shared filters for the data and count queries. */
 function applyListingFilters<
   Q extends {
     in(column: "category_id", values: string[]): Q;
@@ -110,8 +110,8 @@ export async function listProducts(params: ProductListParams): Promise<ProductLi
   const from = (params.page - 1) * PAGE_SIZE;
   const { data, error, count } = await query.range(from, from + PAGE_SIZE - 1);
 
-  // Halaman melebihi jumlah data (mis. URL lama): PostgREST membalas 416.
-  // Tampilkan hasil kosong dengan total yang benar agar paginasi tetap berguna.
+  // Page beyond the data (e.g. an old URL): PostgREST returns 416. Show an empty page
+  // with the right total so pagination still works.
   if (error?.code === "PGRST103") {
     const { count: total, error: countError } = await applyListingFilters(
       supabase.from("product_listings").select("id", { count: "exact", head: true }),
@@ -183,7 +183,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     values: [...o.values].sort(bySort).map((v) => ({ id: v.id, value: v.value })),
   }));
 
-  // Posisi tiap nilai opsi sesuai urutan admin (mis. S < M < L) untuk tie-break.
+  // Each option value's admin-defined position (e.g. S < M < L) for tie-breaks.
   const valueRank = new Map(options.flatMap((o) => o.values.map((v, i) => [v.id, i] as const)));
   const rankKey = (ids: string[]) =>
     options.map(
@@ -202,7 +202,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     rating: { avg: Number(data.rating_avg), count: data.rating_count },
     breadcrumb,
     options,
-    // RLS hanya mengembalikan varian aktif untuk anon. Urut: harga, lalu urutan opsi.
+    // RLS returns only active variants to anon. Order: price, then option order.
     variants: data.variants
       .map((v) => ({
         id: v.id,
@@ -225,7 +225,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   };
 }
 
-/** Slug semua produk aktif (sitemap). */
+/** Slugs of all active products (sitemap). */
 export async function listProductSlugs(): Promise<{ slug: string; updatedAt: string }[]> {
   "use cache";
   cacheTag("products");
@@ -240,8 +240,8 @@ export async function listProductSlugs(): Promise<{ slug: string; updatedAt: str
 }
 
 /**
- * Stok tersedia per varian — sengaja TIDAK di-cache (berubah setiap ada
- * checkout). Panggil dari komponen di dalam <Suspense>.
+ * Available stock per variant, deliberately NOT cached (changes on every checkout).
+ * Call from a component inside <Suspense>.
  */
 export async function getVariantAvailability(
   variantIds: string[],

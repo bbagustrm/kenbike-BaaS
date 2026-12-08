@@ -1,11 +1,11 @@
 import type { ProductOption, ProductVariant } from "./types";
 
-/** optionId → optionValueId yang dipilih. */
+/** optionId → selected optionValueId. */
 export type Selection = Record<string, string>;
 
 export type ValueState = "available" | "sold-out" | "unavailable";
 
-/** Pilihan opsi yang menghasilkan varian tertentu. */
+/** The option selection that yields a given variant. */
 export function selectionForVariant(options: ProductOption[], variant: ProductVariant): Selection {
   const selection: Selection = {};
   for (const option of options) {
@@ -15,13 +15,13 @@ export function selectionForVariant(options: ProductOption[], variant: ProductVa
   return selection;
 }
 
-/** Pilihan awal: nilai-nilai opsi dari varian pertama (varian sudah urut harga). */
+/** Initial selection: the first variant's option values (variants are sorted by price). */
 export function initialSelection(options: ProductOption[], variants: ProductVariant[]): Selection {
   const first = variants[0];
   return first ? selectionForVariant(options, first) : {};
 }
 
-/** Label varian sesuai urutan opsi, mis. "Merah / M". */
+/** Variant label in option order, e.g. "Merah / M". */
 export function variantLabel(options: ProductOption[], variant: ProductVariant): string {
   return options
     .map((o) => o.values.find((v) => variant.optionValueIds.includes(v.id))?.value)
@@ -29,7 +29,7 @@ export function variantLabel(options: ProductOption[], variant: ProductVariant):
     .join(" / ");
 }
 
-/** Varian yang cocok dengan pilihan lengkap; null jika belum lengkap / tidak ada. */
+/** Variant matching a complete selection; null if incomplete or not found. */
 export function findVariant(
   options: ProductOption[],
   variants: ProductVariant[],
@@ -42,9 +42,9 @@ export function findVariant(
 }
 
 /**
- * Status sebuah nilai opsi bila dipilih bersama pilihan opsi lain saat ini:
- * - unavailable: kombinasi tidak dijual
- * - sold-out: kombinasi ada tetapi stoknya habis
+ * State of an option value combined with the other current selections:
+ * - unavailable: the combination isn't sold
+ * - sold-out: it exists but is out of stock
  */
 export function valueState(
   options: ProductOption[],

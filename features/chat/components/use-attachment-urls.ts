@@ -9,9 +9,8 @@ import { CHAT_BUCKET } from "../schemas";
 const TTL_SECONDS = 60 * 60;
 
 /**
- * Signed URL untuk lampiran (nilai "" = tidak tersedia) (bucket privat). Diminta sekaligus per batch dan
- * disimpan selama komponen hidup; policy Storage memastikan hanya peserta
- * percakapan yang mendapat URL.
+ * Signed URLs for attachments in the private bucket ("" = unavailable), fetched in
+ * batches and kept while mounted. Storage policy limits them to participants.
  */
 export function useAttachmentUrls(paths: readonly string[]): Record<string, string> {
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -28,7 +27,7 @@ export function useAttachmentUrls(paths: readonly string[]): Record<string, stri
         if (cancelled || !data) return;
         setUrls((prev) => {
           const next = { ...prev };
-          // "" = gagal (mis. file sudah dihapus) → UI menampilkan "tidak tersedia".
+          // "" = failed (e.g. file deleted); the UI shows "tidak tersedia".
           for (const [i, item] of data.entries())
             next[item.path ?? missing[i]!] = item.signedUrl ?? "";
           return next;
@@ -37,7 +36,7 @@ export function useAttachmentUrls(paths: readonly string[]): Record<string, stri
     return () => {
       cancelled = true;
     };
-    // `urls` sengaja tidak jadi dependensi: hanya path baru yang memicu permintaan.
+    // `urls` is deliberately not a dependency: only new paths trigger a request.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 

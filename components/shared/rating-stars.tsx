@@ -2,7 +2,7 @@ import { StarIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/** Bintang 0–5 (bisa pecahan, mis. 4,5) untuk tampilan saja. */
+/** Read-only 0–5 stars (fractions allowed, e.g. 4.5). */
 export function RatingStars({
   value,
   className,
@@ -39,7 +39,7 @@ export function RatingStars({
   );
 }
 
-/** "4,5" — format rata-rata rating gaya Indonesia. */
+/** "4,5": average rating in Indonesian number format. */
 export function formatRating(value: number): string {
   return value.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

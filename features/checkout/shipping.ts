@@ -11,7 +11,7 @@ type UserClient = Awaited<ReturnType<typeof createClient>>;
 
 export type ShippingQuote = { ok: true; rates: ShippingRate[] } | { ok: false; message: string };
 
-/** Area asal pengiriman (store_settings hanya bisa dibaca admin → service role). */
+/** Shipping origin area (store_settings is admin-readable only, hence service role). */
 async function storeOriginAreaId(): Promise<string | null> {
   const { data, error } = await createAdminClient()
     .from("store_settings")
@@ -23,16 +23,16 @@ async function storeOriginAreaId(): Promise<string | null> {
 }
 
 /**
- * Opsi ongkir untuk isi keranjang user ke salah satu alamatnya. Semua data
- * (alamat, barang, berat) dibaca ulang dari DB — tidak ada angka dari client.
- * Dipakai cek ongkir di checkout dan validasi ulang saat membuat order (M6).
+ * Shipping options for the user's cart to one of their addresses. Everything (address,
+ * items, weight) is re-read from the DB, never from the client. Used for checkout rate
+ * checks and re-validation when creating the order (M6).
  */
 export async function quoteShipping(
   supabase: UserClient,
   addressId: string,
 ): Promise<ShippingQuote> {
   const [address, cart, origin] = await Promise.all([
-    // RLS: hanya alamat milik user ini yang terbaca.
+    // RLS: only this user's addresses are readable.
     supabase.from("addresses").select("biteship_area_id").eq("id", addressId).maybeSingle(),
     supabase.from("cart_items").select(
       `quantity,

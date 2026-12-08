@@ -12,7 +12,7 @@ export default function LoginPage() {
   return (
     <>
       <AuthHeading title="Masuk ke KenBike" description="Selamat datang kembali!" />
-      {/* LoginForm membaca searchParams (next, error) → perlu Suspense. */}
+      {/* LoginForm reads searchParams (next, error), so it needs Suspense. */}
       <Suspense fallback={<Skeleton className="h-80 w-full" />}>
         <LoginForm />
       </Suspense>

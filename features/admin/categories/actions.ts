@@ -12,9 +12,9 @@ import { categorySchema } from "./schemas";
 
 function invalidateCatalog() {
   updateTag("categories");
-  // Nama kategori ikut tampil di kartu & breadcrumb produk.
+  // Category names appear on product cards and breadcrumbs.
   updateTag("products");
-  // Tabel admin tidak di-cache: render ulang halaman saat ini.
+  // Admin tables are uncached: re-render the current page.
   refresh();
 }
 
@@ -29,8 +29,8 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
 
   const supabase = await createClient();
 
-  // Hierarki dua tingkat: induk harus kategori utama, dan kategori yang punya
-  // sub-kategori tidak boleh dijadikan sub-kategori.
+  // Two levels only: a parent must be top-level, and a category with children
+  // cannot become a child.
   if (parentId) {
     const fail = (message: string): ActionState => ({
       status: "error",

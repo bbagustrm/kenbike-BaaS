@@ -9,7 +9,7 @@ export const REVIEW_PHOTO_TYPES = {
   "image/webp": "webp",
 } as const;
 
-/** Pilihan cepat (bisa lebih dari satu) yang mengisi teks ulasan. */
+/** Quick picks (multi-select) that fill the review text. */
 export const QUICK_TEXTS = [
   "Mantul! 🔥",
   "Barang ori, sesuai deskripsi",
@@ -38,7 +38,7 @@ export const reviewSchema = z.object({
   photoPaths: z.array(z.string().max(300)).max(MAX_REVIEW_PHOTOS),
 });
 
-/** Path foto ulasan: `{userId}/{uuid}.{ext}` (policy Storage & RPC memeriksa folder). */
+/** Review photo path: `{userId}/{uuid}.{ext}` (Storage policy and RPC check the folder). */
 export function reviewPhotoPath(userId: string, id: string, ext: string): string {
   return `${userId}/${id}.${ext}`;
 }
@@ -47,12 +47,12 @@ export function isOwnReviewPhotoPath(userId: string, path: string): boolean {
   return new RegExp(`^${userId}/[0-9a-f-]{36}\\.(jpg|png|webp)$`).test(path);
 }
 
-/** Quick text dianggap terpilih bila frasanya ada di isi ulasan. */
+/** A quick text counts as selected when its phrase is in the review text. */
 export function hasQuickText(body: string, text: string): boolean {
   return body.includes(text);
 }
 
-/** Tambah (di akhir, dipisah spasi) atau hapus quick text dari isi ulasan. */
+/** Appends (space-separated) or removes a quick text from the review text. */
 export function toggleQuickText(body: string, text: string): string {
   const next = hasQuickText(body, text) ? body.replace(text, " ") : `${body} ${text}`;
   return next.replace(/ {2,}/g, " ").trim();

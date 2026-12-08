@@ -24,8 +24,8 @@ const optionalText = (max: number) =>
 const optionalPrice = z.coerce.number().int().min(0).max(1_000_000_000).optional().catch(undefined);
 
 /**
- * Parameter daftar produk dari URL. Nilai tidak valid diabaikan (bukan error)
- * agar URL hasil ketikan/bookmark lama tetap bisa dibuka.
+ * Product list params from the URL. Invalid values are ignored (not errors) so typed
+ * or old bookmarked URLs still open.
  */
 export const productListParamsSchema = z.object({
   category: optionalText(100),
@@ -58,7 +58,7 @@ export function parseProductListParams(raw: RawSearchParams): ProductListParams 
   });
 }
 
-/** Bangun query string daftar produk; nilai default tidak ditulis. */
+/** Builds the product list query string, omitting defaults. */
 export function productListHref(params: Partial<ProductListParams>): string {
   const sp = new URLSearchParams();
   if (params.category) sp.set("category", params.category);

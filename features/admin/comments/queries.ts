@@ -45,7 +45,7 @@ function toReplies(value: unknown): AdminCommentReply[] {
   });
 }
 
-/** Komentar utama + utas balasannya (RPC admin). */
+/** Top-level comments with their reply threads (admin RPC). */
 export async function listAdminComments(params: AdminCommentParams) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_list_comments", {

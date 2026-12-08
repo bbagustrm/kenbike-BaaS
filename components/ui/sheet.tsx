@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button"
 import { useScrollLock } from "@/hooks/use-scroll-lock"
 import { XIcon } from "lucide-react"
 
-// modal="trap-focus": fokus tetap terkunci, tetapi scroll lock memakai
-// useScrollLock (tanpa celah area scrollbar) alih-alih bawaan Base UI.
+// modal="trap-focus": focus stays trapped, but scroll locking uses useScrollLock
+// (no scrollbar gap) instead of Base UI's built-in lock.
 function Sheet({ modal = "trap-focus", ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" modal={modal} {...props} />
 }
@@ -84,7 +84,7 @@ function SheetContent({
   )
 }
 
-/** Di dalam Popup → hanya ter-mount (dan mengunci scroll) selama sheet terbuka. */
+/** Inside Popup, so it mounts (and locks scroll) only while the sheet is open. */
 function ScrollLock() {
   useScrollLock()
   return null

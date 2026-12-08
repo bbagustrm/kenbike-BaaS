@@ -2,8 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
-// Setiap integrasi divalidasi saat pertama kali dipakai, supaya fitur yang
-// belum dikerjakan (mis. Midtrans sebelum M6) tidak memaksa env-nya diisi.
+// Each integration is validated on first use, so unfinished features (e.g. Midtrans
+// before M6) don't force their env vars to be set.
 function lazyEnv<T extends z.ZodType>(name: string, schema: T): () => z.infer<T> {
   let cached: z.infer<T> | undefined;
   return () => {
@@ -36,7 +36,7 @@ export const biteshipEnv = lazyEnv(
   "Biteship",
   z.object({
     BITESHIP_API_KEY: z.string().min(1),
-    /** Kode kurir yang ditawarkan, dipisah koma (lihat dokumentasi Biteship). */
+    /** Comma-separated courier codes to offer (see the Biteship docs). */
     BITESHIP_COURIERS: z.preprocess(
       (v) => (v === "" ? undefined : v),
       z
@@ -47,17 +47,16 @@ export const biteshipEnv = lazyEnv(
   }),
 );
 
-/** Dipisah dari biteshipEnv: hanya dibutuhkan webhook (M7). */
+/** Separate from biteshipEnv: only the webhook needs it (M7). */
 export const biteshipWebhookEnv = lazyEnv(
   "Biteship webhook",
   z.object({ BITESHIP_WEBHOOK_SECRET: z.string().min(1) }),
 );
 
 /**
- * Email transaksional (Resend). Opsional: tanpa RESEND_API_KEY email dilewati
- * (hanya dicatat di log). MAIL_DEV_TO = alihkan SEMUA email ke satu inbox
- * (dipakai di localhost/preview — Resend tanpa domain terverifikasi hanya bisa
- * mengirim ke email pemilik akun).
+ * Transactional email (Resend). Optional: without RESEND_API_KEY emails are only
+ * logged. MAIL_DEV_TO redirects ALL email to one inbox (localhost/preview; without a
+ * verified domain Resend only delivers to the account owner).
  */
 export const emailEnv = lazyEnv(
   "Email (Resend)",
@@ -68,7 +67,7 @@ export const emailEnv = lazyEnv(
       z.string().min(3).default("KenBike <onboarding@resend.dev>"),
     ),
     MAIL_DEV_TO: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
-    /** Email admin untuk notifikasi pesan/pertanyaan baru (opsional). */
+    /** Admin email for new message/question notifications (optional). */
     ADMIN_NOTIFY_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
   }),
 );

@@ -19,8 +19,8 @@ export type PostCommentResult =
   | { status: "error"; message: string; needsLogin?: boolean };
 
 /**
- * Kirim komentar (parentId kosong) atau balasan 1 tingkat. Mengembalikan
- * komentar baru agar langsung tampil tanpa memuat ulang daftar.
+ * Posts a comment (no parentId) or a one-level reply. Returns the new comment so it
+ * shows without reloading the list.
  */
 export async function postComment(
   productId: string,

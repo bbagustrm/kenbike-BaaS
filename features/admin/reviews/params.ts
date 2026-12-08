@@ -30,7 +30,7 @@ export function parseAdminReviewParams(
   const source = firstParam(raw.source);
   const product = firstParam(raw.product);
   return {
-    // Karakter sintaks filter PostgREST dibuang (dipakai di or()).
+    // Strip PostgREST filter syntax characters (used inside or()).
     q:
       firstParam(raw.q)
         ?.replace(/[%_,()]/g, " ")

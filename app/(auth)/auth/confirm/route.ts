@@ -14,9 +14,9 @@ const OTP_TYPES: EmailOtpType[] = [
 ];
 
 /**
- * Tujuan tautan email dari template kustom (supabase/templates/*.html):
- * `?token_hash=…&type=…&next=…`. Berbeda dengan /auth/callback (PKCE), alur
- * ini tetap berhasil walau tautan dibuka di browser/perangkat lain.
+ * Target of links in the custom email templates (supabase/templates/*.html):
+ * `?token_hash=…&type=…&next=…`. Unlike /auth/callback (PKCE), this works even
+ * when the link is opened in another browser or device.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;

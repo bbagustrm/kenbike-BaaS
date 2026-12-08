@@ -20,20 +20,20 @@ declare global {
 }
 
 const CLIENT_KEY = publicEnv.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY;
-// Client key sandbox selalu berawalan "SB-".
+// Sandbox client keys always start with "SB-".
 const SNAP_URL = CLIENT_KEY?.startsWith("SB-")
   ? "https://app.sandbox.midtrans.com/snap/snap.js"
   : "https://app.midtrans.com/snap/snap.js";
 
-/** Muat snap.js sekali; taruh di halaman yang bisa membuka pembayaran. */
+/** Loads snap.js once; place it on pages that can open payment. */
 export function SnapScript() {
   if (!CLIENT_KEY) return null;
   return <Script src={SNAP_URL} data-client-key={CLIENT_KEY} strategy="afterInteractive" />;
 }
 
 /**
- * Buka popup Snap. Hasil callback client hanya untuk navigasi — status
- * pembayaran yang sah tetap dari webhook (dibaca dari DB di halaman finish).
+ * Opens the Snap popup. Client callbacks only drive navigation; the real payment
+ * status comes from the webhook (read from the DB on the finish page).
  */
 export function openSnap(token: string): Promise<SnapResult> {
   return new Promise((resolve, reject) => {

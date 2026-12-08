@@ -73,8 +73,8 @@ describe("buildVariantRows", () => {
       defaults,
     );
     expect(rows.map((r) => r.sku)).toEqual(["B", "KB-HIJAU"]);
-    expect(rows[1]!.price).toBe(5); // baris baru mewarisi harga baris pertama yang ada
-    expect(rows[1]!.stock).toBe(0); // stok tidak ikut diwarisi
+    expect(rows[1]!.price).toBe(5); // new rows inherit the first existing row's price
+    expect(rows[1]!.stock).toBe(0); // stock is not inherited
   });
 
   it("mengganti nama opsi tidak menghapus data varian", () => {

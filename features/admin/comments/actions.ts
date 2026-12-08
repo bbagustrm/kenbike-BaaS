@@ -13,7 +13,7 @@ import { assertAdminAction } from "../guard";
 const uuid = z.uuid();
 const NOT_FOUND: ActionState = { status: "error", message: "Komentar tidak ditemukan." };
 
-/** Admin membalas komentar utama (tampil dengan badge Admin di halaman produk). */
+/** Admin reply to a top-level comment (shown with an Admin badge on the product page). */
 export async function adminReplyComment(
   productId: string,
   commentId: string,
@@ -44,7 +44,7 @@ export async function setCommentHidden(commentId: string, hidden: boolean): Prom
   };
 }
 
-/** Hapus permanen (balasan ikut terhapus). */
+/** Permanent delete (replies included). */
 export async function deleteComment(commentId: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;

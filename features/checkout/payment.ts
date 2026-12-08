@@ -16,15 +16,15 @@ export type PaymentResult =
 
 export type PaymentCustomer = { name: string; email?: string; phone?: string };
 
-/** Jangan pakai ulang token Snap yang sisa waktunya kurang dari ini. */
+/** Don't reuse a Snap token with less time left than this. */
 const REUSE_MIN_MS = 2 * 60_000;
 
-/** Status Midtrans yang berarti uang sudah (atau sedang) masuk — jangan buat attempt baru. */
+/** Midtrans statuses meaning money arrived (or is arriving); don't create a new attempt. */
 const SETTLED = new Set(["settlement", "capture"]);
 
 /**
- * Batalkan attempt pending lama di Midtrans sebelum attempt baru dibuat
- * (cegah bayar dobel). `false` = transaksi ternyata sudah dibayar.
+ * Cancels the old pending Midtrans attempt before a new one (prevents double payment).
+ * `false` = it turned out to be paid already.
  */
 async function cancelPendingAttempt(gatewayOrderId: string): Promise<boolean> {
   const result = await cancelTransaction(gatewayOrderId);
@@ -34,12 +34,12 @@ async function cancelPendingAttempt(gatewayOrderId: string): Promise<boolean> {
 }
 
 /**
- * Siapkan pembayaran Snap untuk order `pending_payment` (docs/PRD.md §3.4, §3.6):
- * - `reuse`: buka ulang token attempt pending yang masih berlaku;
- * - selain itu attempt pending lama dibatalkan dulu, lalu attempt baru dibuat
- *   dengan expiry MIN(now + 23j45m, order.expires_at − 15m).
- * Semua penulisan `payments` memakai service role (customer hanya membaca).
- * Pemanggil WAJIB sudah memastikan order milik user yang login.
+ * Prepares Snap payment for a `pending_payment` order (docs/PRD.md §3.4, §3.6):
+ * - `reuse`: reopen the still-valid pending attempt's token;
+ * - otherwise cancel the old pending attempt, then create one expiring at
+ *   MIN(now + 23h45m, order.expires_at − 15m).
+ * All `payments` writes use the service role (customers only read).
+ * Callers MUST have verified the order belongs to the signed-in user.
  */
 export async function preparePayment(
   orderId: string,
@@ -108,7 +108,7 @@ export async function preparePayment(
     .select("id")
     .single();
   if (insertError) {
-    // 23505: attempt pending lain dibuat bersamaan (double submit) → minta ulang.
+    // 23505: another pending attempt was created concurrently (double submit); retry.
     if (insertError.code === "23505") {
       return { ok: false, orderNumber, message: "Pembayaran sedang disiapkan. Coba lagi." };
     }
@@ -142,7 +142,7 @@ export async function preparePayment(
     await admin.from("payments").update({ snap_token: token }).eq("id", attempt.id);
     return { ok: true, orderNumber, token };
   } catch (snapError) {
-    // Order & reservasi tetap; attempt ditandai gagal agar bisa dicoba lagi.
+    // Order and reservation stay; mark the attempt failed so it can be retried.
     await admin.from("payments").update({ status: "failure" }).eq("id", attempt.id);
     if (!(snapError instanceof MidtransError)) console.error("[preparePayment]", snapError);
     return {
@@ -156,7 +156,7 @@ export async function preparePayment(
   }
 }
 
-/** Batalkan attempt Midtrans yang masih pending sebelum order dibatalkan. */
+/** Cancels the pending Midtrans attempt before the order is cancelled. */
 export async function cancelPendingPaymentFor(orderId: string): Promise<boolean> {
   const { data, error } = await createAdminClient()
     .from("payments")

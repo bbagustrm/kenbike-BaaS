@@ -3,9 +3,8 @@ import "server-only";
 import { log } from "@/lib/log";
 
 /**
- * Kirim alert operasional ke Discord (opsional). Aktif bila env
- * OPS_DISCORD_WEBHOOK_URL diisi; tanpa env hanya dicatat di log. Tidak pernah
- * melempar error — alert tidak boleh menggagalkan webhook/aksi utama.
+ * Sends an ops alert to Discord when OPS_DISCORD_WEBHOOK_URL is set; otherwise only
+ * logs. Never throws: alerts must not fail the webhook or main action.
  */
 export async function opsAlert(title: string, details: Record<string, string | number> = {}) {
   log("warn", "ops.alert", { title, ...details });

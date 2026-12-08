@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const email = z.email({ error: "Format email tidak valid" }).trim().toLowerCase();
 
-// Supabase membatasi password maks 72 byte (bcrypt).
+// Supabase caps passwords at 72 bytes (bcrypt).
 const newPassword = z
   .string()
   .min(8, { error: "Password minimal 8 karakter" })

@@ -20,7 +20,7 @@ const compact = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFra
 
 const formatDay = (iso: string) => dayLabel.format(new Date(`${iso}T00:00:00Z`));
 
-/** Omzet harian (order lunas) — satu seri, jadi judul kartu sudah menamainya (tanpa legenda). */
+/** Daily revenue from paid orders. Single series, so the card title names it (no legend). */
 export function SalesChart({ data }: { data: DailySales[] }) {
   return (
     <div>

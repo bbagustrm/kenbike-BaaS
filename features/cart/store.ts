@@ -15,13 +15,13 @@ import { addItem, MAX_PER_ITEM, setItemQuantity } from "./items";
 import type { CartItem, CartLine, CartResult } from "./types";
 
 type CartState = {
-  /** Keranjang tamu — satu-satunya bagian yang disimpan di localStorage. */
+  /** Guest cart, the only part persisted to localStorage. */
   guestItems: CartItem[];
-  /** localStorage sudah dibaca (badge baru tampil setelahnya → tanpa hydration mismatch). */
+  /** localStorage has been read (the badge waits for it to avoid a hydration mismatch). */
   hydrated: boolean;
-  /** undefined = belum tahu, null = tamu, string = id user login. */
+  /** undefined = unknown, null = guest, string = signed-in user id. */
   userId: string | null | undefined;
-  /** Baris lengkap (harga, nama, stok); null = belum dimuat. */
+  /** Enriched lines (price, name, stock); null = not loaded yet. */
   lines: CartLine[] | null;
   pending: boolean;
   drawerOpen: boolean;
@@ -42,9 +42,9 @@ export const useCartStore = create<CartState>()(
       version: 1,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ guestItems: s.guestItems }),
-      // Versi lama/rusak → mulai dari keranjang kosong.
+      // Old or corrupt version: start with an empty cart.
       migrate: () => ({ guestItems: [] }),
-      // Dibaca manual setelah mount (CartSync) agar render server = render pertama client.
+      // Rehydrated manually after mount (CartSync) so the first client render matches the server.
       skipHydration: true,
     },
   ),
@@ -53,7 +53,7 @@ export const useCartStore = create<CartState>()(
 const set = useCartStore.setState;
 const get = useCartStore.getState;
 
-/** Abaikan respons lama bila ada permintaan yang lebih baru (mis. klik cepat). */
+/** Ignore stale responses when a newer request exists (e.g. rapid clicks). */
 let requestId = 0;
 
 async function run(task: () => Promise<CartResult>): Promise<CartResult> {
@@ -78,10 +78,10 @@ const refreshGuest = (items: CartItem[]) =>
   );
 
 /**
- * Dipanggil saat session diketahui / berubah (lihat CartSync).
- * Login + keranjang tamu berisi → merge_guest_cart: cart akun yang sudah
- * berisi dipertahankan, bila kosong isi keranjang tamu dipindahkan. Keranjang
- * tamu lalu dikosongkan, jadi setelah logout keranjang mulai dari kosong.
+ * Called when the session becomes known or changes (see CartSync). Signing in with a
+ * non-empty guest cart runs merge_guest_cart: a non-empty account cart is kept, an
+ * empty one receives the guest items. The guest cart is then cleared, so the cart is
+ * empty after sign-out.
  */
 export async function syncCartSession(userId: string | null) {
   set({ userId, lines: null });
@@ -111,7 +111,7 @@ export async function syncCartSession(userId: string | null) {
   }
 }
 
-/** Tambah ke keranjang dari halaman produk. */
+/** Add to cart from the product page. */
 export async function addToCart(variantId: string, quantity: number): Promise<CartResult> {
   if (get().userId) {
     const result = await run(() => changeUserCart({ variantId, quantity }, "add"));
@@ -126,7 +126,7 @@ export async function addToCart(variantId: string, quantity: number): Promise<Ca
   const result = await refreshGuest(next);
   if (result.status === "error") return result;
 
-  // Sama seperti cart DB: jumlah dibatasi stok tersedia.
+  // Like the DB cart: quantity is capped by available stock.
   const line = result.lines?.find((l) => l.variantId === variantId);
   if (!line || line.available <= 0) {
     await setCartQuantity(variantId, 0);
@@ -141,7 +141,7 @@ export async function addToCart(variantId: string, quantity: number): Promise<Ca
   return result;
 }
 
-/** Ubah jumlah dari keranjang; 0 = hapus. */
+/** Change quantity from the cart; 0 removes. */
 export async function setCartQuantity(variantId: string, quantity: number): Promise<CartResult> {
   if (get().userId) {
     const result = await run(() => changeUserCart({ variantId, quantity }, "set"));
@@ -152,7 +152,7 @@ export async function setCartQuantity(variantId: string, quantity: number): Prom
   const next = setItemQuantity(get().guestItems, variantId, quantity);
   set({
     guestItems: next,
-    // Perbarui tampilan langsung; data lengkap menyusul dari server.
+    // Update the UI now; full data follows from the server.
     lines:
       get().lines?.flatMap((l) => {
         const item = next.find((i) => i.variantId === l.variantId);
@@ -166,7 +166,7 @@ export const removeFromCart = (variantId: string) => setCartQuantity(variantId, 
 
 export const setCartDrawerOpen = (open: boolean) => set({ drawerOpen: open });
 
-/** "Beli lagi" dari riwayat pesanan (hanya user login) → buka drawer keranjang. */
+/** "Buy again" from order history (signed-in only), then open the cart drawer. */
 export async function buyAgain(orderNumber: string): Promise<CartResult> {
   const result = await run(() => addOrderItemsToCart(orderNumber));
   if (result.status === "error") toast.error(result.message);
@@ -177,5 +177,5 @@ export async function buyAgain(orderNumber: string): Promise<CartResult> {
   return result;
 }
 
-/** create_order mengosongkan cart DB; samakan tampilan tanpa menunggu sinkronisasi. */
+/** create_order empties the DB cart; mirror that without waiting for a sync. */
 export const markCartOrdered = () => set({ lines: [] });

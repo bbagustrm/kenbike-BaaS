@@ -41,9 +41,9 @@ import { type DocNode, safeHref, youtubeId } from "../document";
 import { richTextClassName } from "./rich-text-view";
 
 /**
- * Editor deskripsi produk (Tiptap): heading, format teks, daftar, kutipan,
- * link, gambar (unggah ke product-images/content/), tabel, dan video YouTube.
- * Nilai berupa dokumen JSON; server membersihkannya lagi sebelum disimpan.
+ * Product description editor (Tiptap): headings, text formatting, lists, quotes, links,
+ * images (uploaded to product-images/content/), tables, and YouTube videos. The value
+ * is a JSON document that the server sanitizes again before saving.
  */
 type RichTextEditorProps = {
   value: DocNode | null;
@@ -55,7 +55,7 @@ type RichTextEditorProps = {
 const noopSubscribe = () => () => {};
 
 export function RichTextEditor(props: RichTextEditorProps) {
-  // Tiptap memakai nilai acak saat dibuat → hanya dirender di browser (bukan saat prerender).
+  // Tiptap uses random values on creation, so render only in the browser (not at prerender).
   const mounted = useSyncExternalStore(
     noopSubscribe,
     () => true,
@@ -103,8 +103,8 @@ function TiptapEditor({ value, onChange, id, invalid }: RichTextEditorProps) {
         class: cn(richTextClassName, "min-h-48 px-3 py-2 outline-none"),
       },
     },
-    // ProseMirror membuat attrs dengan Object.create(null); objek tanpa prototipe
-    // tidak bisa dikirim ke Server Action, jadi salin jadi JSON biasa.
+    // ProseMirror creates attrs with Object.create(null); prototype-less objects can't be
+    // sent to a Server Action, so copy them into plain JSON.
     onUpdate: ({ editor }) => onChange(JSON.parse(JSON.stringify(editor.getJSON())) as DocNode),
   });
 

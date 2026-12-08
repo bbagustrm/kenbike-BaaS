@@ -4,8 +4,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { log } from "@/lib/log";
 
 /**
- * Modal "Pesanan sudah sampai" bagi pembeli yang login. Membaca session →
- * dirender di dalam <Suspense>; gagal memuat tidak boleh merusak navbar.
+ * "Order delivered" modal for signed-in buyers. Reads the session, so it renders
+ * inside <Suspense>; a failure here must not break the navbar.
  */
 export async function ReviewPromptSession() {
   const user = await getCurrentUser();

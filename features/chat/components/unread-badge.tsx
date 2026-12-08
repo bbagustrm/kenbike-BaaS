@@ -6,10 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 /**
- * Jumlah percakapan belum dibaca (admin: butuh balasan; pembeli: balasan baru).
- * `live` = berlangganan Realtime (area akun/admin). Tanpa `live` (mis. header di
- * semua halaman) cukup dimuat saat tampil & saat tab kembali aktif agar tidak
- * membuka koneksi websocket untuk setiap pengunjung. Tidak tampil bila 0.
+ * Unread conversation count (admin: awaiting reply; buyer: new replies). `live`
+ * subscribes to Realtime (account/admin areas); without it (e.g. the site header) it
+ * loads on mount and tab focus, so not every visitor opens a websocket. Hidden when 0.
  */
 export function UnreadBadge({ className, live = false }: { className?: string; live?: boolean }) {
   const [count, setCount] = useState(0);

@@ -9,9 +9,8 @@ import { AdminContentSkeleton, AdminSidebar } from "@/features/admin";
 import { requireAdmin } from "@/lib/auth/session";
 
 /**
- * Kerangka admin (sidebar + header) statis; konten halaman hanya dirender
- * setelah requireAdmin() lolos. Non-admin mendapat 404, tamu sudah diarahkan
- * ke /login oleh proxy.ts.
+ * Static admin shell (sidebar + header); page content renders only after
+ * requireAdmin() passes. Non-admins get a 404; guests are sent to /login by proxy.ts.
  */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (

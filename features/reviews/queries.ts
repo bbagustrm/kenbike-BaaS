@@ -23,8 +23,8 @@ function toItems(value: unknown): PendingReviewOrder["items"] {
 }
 
 /**
- * Pesanan delivered milik pembeli yang belum diulas. `promptOnly` = abaikan
- * yang sudah ditutup lewat "Nanti" (untuk modal).
+ * The buyer's delivered, unreviewed orders. `promptOnly` skips ones dismissed with
+ * "Nanti" (for the modal).
  */
 export async function listPendingReviewOrders(promptOnly: boolean): Promise<PendingReviewOrder[]> {
   const supabase = await createClient();

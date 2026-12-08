@@ -14,8 +14,8 @@ import { RatingSummary } from "./rating-summary";
 import { ReviewItem } from "./review-item";
 
 /**
- * Isi section Ulasan di halaman produk. Dirender hanya saat panel accordion
- * terbuka, jadi data (2 ulasan terbaru + distribusi) baru diambil saat itu.
+ * Reviews section body on the product page. Renders only when its accordion panel is
+ * open, so its data (2 latest reviews + distribution) loads then.
  */
 export function ProductReviews({
   productId,

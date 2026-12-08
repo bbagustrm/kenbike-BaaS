@@ -18,7 +18,7 @@ import { Spinner } from "@/components/ui/spinner";
 import type { ActionState } from "@/lib/action-state";
 
 type ConfirmDialogProps = {
-  /** Elemen pemicu, mis. <Button variant="ghost" /> (prop render Base UI). */
+  /** Trigger element, e.g. <Button variant="ghost" /> (Base UI render prop). */
   trigger: React.ReactElement;
   triggerLabel: React.ReactNode;
   title: string;
@@ -28,7 +28,7 @@ type ConfirmDialogProps = {
   onConfirm: () => Promise<ActionState>;
 };
 
-/** Konfirmasi aksi; menampilkan toast dari hasil Server Action. */
+/** Confirms an action and toasts the Server Action result. */
 export function ConfirmDialog({
   trigger,
   triggerLabel,

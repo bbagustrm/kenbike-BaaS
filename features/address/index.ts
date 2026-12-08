@@ -1,4 +1,4 @@
-// Public API alamat (aman untuk client). Query server-only ada di ./queries.
+// Public address API (client-safe). Server-only queries live in ./queries.
 export { AddressBook } from "./components/address-book";
 export { AddressFormDialog } from "./components/address-form-dialog";
 export { AreaPicker } from "./components/area-picker";

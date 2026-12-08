@@ -14,7 +14,7 @@ import { isOwnReviewPhotoPath, reviewSchema } from "./schemas";
 const uuid = z.uuid();
 const SESSION_EXPIRED = "Sesi kamu sudah habis. Silakan masuk lagi.";
 
-/** Halaman & katalog di-cache: perbarui produk yang ulasannya berubah. */
+/** Pages and catalog are cached: revalidate the product whose reviews changed. */
 async function invalidateOrderProducts(orderId: string) {
   const supabase = await createClient();
   const { data } = await supabase
@@ -26,7 +26,7 @@ async function invalidateOrderProducts(orderId: string) {
   updateTag("products");
 }
 
-/** Pembeli: kirim ulasan untuk pesanan delivered miliknya (sekali per pesanan). */
+/** Buyer: review one of their delivered orders (once per order). */
 export async function submitOrderReview(
   orderId: string,
   input: { rating: number; body: string; photoPaths: string[] },
@@ -61,7 +61,7 @@ export async function submitOrderReview(
   return { status: "success", message: "Terima kasih! Ulasanmu sudah tayang." };
 }
 
-/** Pembeli: "Nanti" — jangan munculkan modal untuk pesanan ini lagi. */
+/** Buyer: "Nanti" (later), so the modal never shows for this order again. */
 export async function dismissReviewPrompt(orderId: string): Promise<void> {
   if (!uuid.safeParse(orderId).success) return;
   const supabase = await createClient();

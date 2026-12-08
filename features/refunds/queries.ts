@@ -15,13 +15,13 @@ export type Refund = {
   note: string | null;
   processedAt: string | null;
   createdAt: string;
-  /** Rekening belum diisi > 2 hari (dihitung saat query, bukan saat render). */
+  /** Bank details missing for > 2 days (computed at query time, not render). */
   accountOverdue: boolean;
 };
 
 /**
- * Refund sebuah order (RLS: pembeli pemilik & admin). Bukti transfer dibuka
- * lewat signed URL berumur pendek karena bucket-nya privat.
+ * An order's refund (RLS: owning buyer and admins). The transfer proof uses a
+ * short-lived signed URL because the bucket is private.
  */
 export async function getRefund(orderId: string): Promise<Refund | null> {
   const supabase = await createClient();

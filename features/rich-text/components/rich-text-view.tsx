@@ -4,10 +4,7 @@ import { cn } from "@/lib/utils";
 
 import type { DocNode } from "../document";
 
-/**
- * Gaya konten deskripsi — dipakai bersama oleh editor & tampilan agar yang
- * dilihat admin saat menulis sama dengan yang dilihat pembeli.
- */
+/** Description content styles, shared by the editor and the view so admins see what buyers see. */
 export const richTextClassName = cn(
   "space-y-3 text-sm leading-relaxed text-muted-foreground",
   "[&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-foreground",
@@ -19,12 +16,12 @@ export const richTextClassName = cn(
   "[&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:italic",
   "[&_hr]:my-6",
   "[&_img]:my-2 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg",
-  // Tabel spesifikasi: kolom pertama tebal, garis halus.
+  // Spec tables: bold first column, light borders.
   "[&_table]:w-full [&_table]:border-collapse [&_table]:text-sm",
   "[&_td]:border [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_th]:border [&_th]:bg-muted [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-foreground",
   "[&_tr>td:first-child]:font-medium [&_tr>td:first-child]:text-foreground",
   "[&_td_p]:m-0 [&_th_p]:m-0",
-  // Editor: placeholder & sel terpilih.
+  // Editor: placeholder and selected cells.
   "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-left [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground/60 [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
   "[&_.selectedCell]:bg-primary/10",
 );
@@ -82,7 +79,7 @@ function renderNode(node: DocNode, key: number): ReactNode {
       return <br key={key} />;
     case "image":
       return (
-        // URL sudah dibatasi ke bucket product-images oleh sanitizeDoc.
+        // sanitizeDoc already limits URLs to the product-images bucket.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={key}
@@ -108,7 +105,7 @@ function renderNode(node: DocNode, key: number): ReactNode {
       );
     case "table":
       return (
-        // Tabel lebar bisa di-scroll horizontal di HP.
+        // Wide tables scroll horizontally on phones.
         <div key={key} className="my-3 overflow-x-auto">
           <table>
             <tbody>{children}</tbody>
@@ -138,8 +135,8 @@ function renderNode(node: DocNode, key: number): ReactNode {
 }
 
 /**
- * Tampilkan dokumen deskripsi yang SUDAH dibersihkan (sanitizeDoc). Tidak
- * memakai dangerouslySetInnerHTML: setiap node dipetakan ke elemen React.
+ * Renders an ALREADY sanitized description (sanitizeDoc). No dangerouslySetInnerHTML:
+ * each node maps to a React element.
  */
 export function RichTextView({ doc, className }: { doc: DocNode; className?: string }) {
   return <div className={cn(richTextClassName, className)}>{doc.content?.map(renderNode)}</div>;

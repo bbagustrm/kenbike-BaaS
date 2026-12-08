@@ -6,13 +6,12 @@ let locks = 0;
 let saved: { overflow: string; paddingRight: string } | null = null;
 
 /**
- * Kunci scroll halaman tanpa mencadangkan area scrollbar.
+ * Locks page scroll without reserving a scrollbar gutter.
  *
- * Scroll lock bawaan Base UI memakai `scrollbar-gutter: stable`, sehingga
- * elemen fixed (sheet, overlay) berhenti sebelum area scrollbar dan menyisakan
- * celah kosong di kanan pada scrollbar klasik (Windows). Di sini scrollbar
- * benar-benar disembunyikan dan lebarnya diganti padding pada <body> agar
- * konten tidak bergeser. Mendukung lock bertumpuk.
+ * Base UI's lock uses `scrollbar-gutter: stable`, which leaves fixed elements (sheets,
+ * overlays) short of the right edge with classic scrollbars (Windows). Here the
+ * scrollbar is hidden and replaced by <body> padding so content doesn't shift.
+ * Supports nested locks.
  */
 export function useScrollLock(active = true) {
   useEffect(() => {

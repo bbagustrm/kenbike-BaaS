@@ -34,12 +34,12 @@ import { isEmptyDoc } from "@/features/rich-text/document";
 import { publicEnv } from "@/lib/env/public";
 import { productImageUrl } from "@/lib/product-images";
 
-/** Produk yang di-prerender saat build; produk lain dirender saat pertama diminta. */
+/** Products prerendered at build; others render on first request. */
 const PRERENDER_LIMIT = 100;
 
 export async function generateStaticParams() {
   const slugs = await listProductSlugs();
-  // Cache Components mewajibkan minimal satu param; slug fiktif berakhir 404.
+  // Cache Components needs at least one param; the placeholder slug 404s.
   return slugs.length > 0
     ? slugs.slice(0, PRERENDER_LIMIT).map(({ slug }) => ({ slug }))
     : [{ slug: "_" }];
@@ -72,7 +72,7 @@ export async function generateMetadata({
 export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
   return (
     <Container className="py-8">
-      {/* Slug di luar generateStaticParams baru diketahui saat request → di dalam Suspense. */}
+      {/* Slugs outside generateStaticParams are known only at request time, hence Suspense. */}
       <Suspense fallback={<ProductSkeleton />}>
         {params.then(({ slug }) => (
           <ProductContent slug={slug} />
@@ -86,7 +86,7 @@ async function ProductContent({ slug }: { slug: string }) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  // Tidak di-await: stok di-stream terpisah agar info produk (cached) tampil dulu.
+  // Not awaited: stock streams separately so the cached product info shows first.
   const availabilityPromise = getVariantAvailability(product.variants.map((v) => v.id));
 
   return (
@@ -100,10 +100,9 @@ async function ProductContent({ slug }: { slug: string }) {
 }
 
 /**
- * Deskripsi & Ulasan terbuka secara default, Komentar tertutup. Panel yang
- * tertutup tidak dirender (Base UI), jadi data ulasan/komentar baru diambil
- * saat panelnya terbuka. Deskripsi
- * tetap di-render server agar terbaca mesin pencari.
+ * Description and Reviews start open, Comments closed. Closed panels are not
+ * rendered (Base UI), so their data loads on open. The description is always
+ * server-rendered for search engines.
  */
 function ProductSections({ product }: { product: ProductDetail }) {
   const { avg, count } = product.rating;
@@ -132,7 +131,7 @@ function ProductSections({ product }: { product: ProductDetail }) {
             )}
           </span>
         </AccordionTrigger>
-        {/* Reset margin paragraf bawaan AccordionContent agar jarak antar-ulasan rapat. */}
+        {/* Drop AccordionContent's paragraph margins to keep reviews tight. */}
         <AccordionContent className="[&_p:not(:last-child)]:mb-0">
           <ProductReviews productId={product.id} avg={avg} count={count} />
         </AccordionContent>
@@ -173,7 +172,7 @@ function ProductBreadcrumb({ product }: { product: ProductDetail }) {
   );
 }
 
-/** Data terstruktur schema.org/Product untuk hasil pencarian. */
+/** schema.org/Product structured data for search results. */
 function ProductJsonLd({ product }: { product: ProductDetail }) {
   const prices = product.variants.map((v) => v.price);
   const url = new URL(`/products/${product.slug}`, publicEnv.NEXT_PUBLIC_SITE_URL).toString();
@@ -193,7 +192,7 @@ function ProductJsonLd({ product }: { product: ProductDetail }) {
       offerCount: product.variants.length,
       url,
     },
-    // Bintang di hasil pencarian Google; hanya bila sudah ada ulasan.
+    // Star rating in Google results; only once there are reviews.
     aggregateRating:
       product.rating.count > 0
         ? {
@@ -208,7 +207,7 @@ function ProductJsonLd({ product }: { product: ProductDetail }) {
   return (
     <script
       type="application/ld+json"
-      // Escape "<" agar teks dari DB tidak bisa menutup tag <script>.
+      // Escape "<" so DB text cannot close the <script> tag.
       dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }}
     />
   );

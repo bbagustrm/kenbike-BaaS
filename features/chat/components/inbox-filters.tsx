@@ -8,7 +8,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import type { InboxParams } from "../queries";
 import { INBOX_FILTERS, INBOX_KINDS } from "../schemas";
 
-/** Filter inbox admin (GET form → query string). */
+/** Admin inbox filters (GET form → query string). */
 export function InboxFilters({ params }: { params: InboxParams }) {
   return (
     <Form action="/admin/messages" className="flex flex-wrap items-center gap-2">

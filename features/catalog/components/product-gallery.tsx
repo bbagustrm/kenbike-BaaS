@@ -19,16 +19,15 @@ import { ProductImage } from "@/components/shared/product-image";
 
 type ProductGalleryProps = {
   product: ProductDetail;
-  /** Varian terpilih; carousel bergeser ke foto pertamanya bila ada. */
+  /** Selected variant; the carousel moves to its first photo, if any. */
   variantId: string | null;
-  /** Dipanggil saat pembeli memilih foto khusus varian lewat thumbnail. */
+  /** Called when the buyer picks a variant-specific photo via a thumbnail. */
   onSelectVariant: (variantId: string) => void;
 };
 
 /**
- * Galeri foto produk: carousel (geser / panah / keyboard) + thumbnail.
- * Foto khusus varian diberi label varian; teks alternatif tampil sebagai
- * keterangan foto.
+ * Product photo gallery: carousel (swipe, arrows, keyboard) and thumbnails.
+ * Variant photos get the variant label; alt text is shown as the caption.
  */
 export function ProductGallery({ product, variantId, onSelectVariant }: ProductGalleryProps) {
   const [api, setApi] = useState<CarouselApi>();
@@ -50,8 +49,8 @@ export function ProductGallery({ product, variantId, onSelectVariant }: ProductG
     };
   }, [api]);
 
-  // Varian berganti → tampilkan fotonya (kecuali foto yang sedang tampil sudah
-  // milik varian itu). Menyinkronkan Embla (sistem eksternal) dengan pilihan varian.
+  // On variant change, show its photo (unless the current photo already belongs to
+  // it). Syncs Embla (external system) with the variant selection.
   useEffect(() => {
     if (!api || !variantId) return;
     if (images[api.selectedScrollSnap()]?.variantId === variantId) return;

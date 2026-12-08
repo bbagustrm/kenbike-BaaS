@@ -1,4 +1,4 @@
-// Public API chat pembeli ↔ admin (#94). Query/aksi server-only ada di ./queries & ./actions.
+// Public buyer ↔ admin chat API (#94). Server-only queries/actions live in ./queries and ./actions.
 export { ChatThread } from "./components/chat-thread";
 export { ConversationStatusButton } from "./components/conversation-status-button";
 export { InboxFilters } from "./components/inbox-filters";

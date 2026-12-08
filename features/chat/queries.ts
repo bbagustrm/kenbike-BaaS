@@ -34,7 +34,7 @@ export type ConversationDetail = {
   createdAt: string;
 };
 
-/** Percakapan yang boleh dibaca pemanggil (RLS: pemilik / admin). */
+/** A conversation the caller may read (RLS: owner or admin). */
 export async function getConversation(id: string): Promise<ConversationDetail | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -68,7 +68,7 @@ export async function getConversation(id: string): Promise<ConversationDetail | 
   };
 }
 
-/** Pesan terbaru (urut lama → baru); `before` = muat pesan sebelum waktu itu. */
+/** Latest messages (oldest → newest); `before` loads messages before that time. */
 export async function listMessages(
   conversationId: string,
   before?: string,
@@ -87,7 +87,7 @@ export async function listMessages(
   return { messages: data.slice(0, MESSAGES_PAGE_SIZE).reverse().map(toChatMessage), hasMore };
 }
 
-/** Email pembeli (auth.users) untuk panel konteks admin. Pemanggil WAJIB admin. */
+/** Buyer email (auth.users) for the admin context panel. Caller MUST be admin. */
 export async function getCustomerEmail(customerId: string): Promise<string | null> {
   const { data } = await createAdminClient().auth.admin.getUserById(customerId);
   return data.user?.email ?? null;
@@ -116,7 +116,7 @@ export type InboxParams = {
 
 export const INBOX_PAGE_SIZE = 30;
 
-/** Inbox admin lewat RPC (cek admin di dalam). */
+/** Admin inbox via RPC (checks admin internally). */
 export async function listInbox(
   params: InboxParams,
 ): Promise<{ items: InboxItem[]; next: { at: string; id: string } | null }> {
@@ -161,7 +161,7 @@ export type MyConversation = {
   unread: boolean;
 };
 
-/** Percakapan milik pembeli yang login (RLS), terbaru dulu. */
+/** The signed-in buyer's conversations (RLS), newest first. */
 export async function listMyConversations(): Promise<MyConversation[]> {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();

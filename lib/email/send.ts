@@ -8,14 +8,14 @@ export type EmailMessage = {
   subject: string;
   html: string;
   text: string;
-  /** Kategori untuk log, mis. "chat_reply". */
+  /** Log category, e.g. "chat_reply". */
   tag: string;
 };
 
 /**
- * Kirim email lewat Resend REST API. Tidak pernah melempar: notifikasi tidak
- * boleh menggagalkan aksi utama. Tanpa RESEND_API_KEY email hanya dicatat.
- * MAIL_DEV_TO mengalihkan semua email ke satu inbox (penerima asli di subjek).
+ * Sends email via the Resend REST API. Never throws: notifications must not fail the
+ * main action. Without RESEND_API_KEY it only logs. MAIL_DEV_TO redirects all mail to
+ * one inbox (original recipient in the subject).
  */
 export async function sendEmail(message: EmailMessage): Promise<boolean> {
   let env: ReturnType<typeof emailEnv>;

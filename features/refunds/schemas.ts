@@ -13,7 +13,7 @@ export const PROOF_TYPES = {
   "application/pdf": "pdf",
 } as const;
 
-/** Pesanan lunas yang kurirnya belum mengambil paket (sama dengan syarat RPC cancel_paid_order). */
+/** Paid orders not yet picked up by the courier (same rule as the cancel_paid_order RPC). */
 export function isCancellable(paymentStatus: string, shippingStatus: string | null): boolean {
   return (
     paymentStatus === "paid" &&
@@ -21,7 +21,7 @@ export function isCancellable(paymentStatus: string, shippingStatus: string | nu
   );
 }
 
-/** Alasan pembatalan yang sering dipakai (pembeli & admin); "Lainnya" = teks bebas. */
+/** Common cancellation reasons (buyers and admins); "Lainnya" = free text. */
 export const CANCEL_REASONS = [
   "Ingin mengganti produk/varian",
   "Ingin mengganti alamat pengiriman",
@@ -69,7 +69,7 @@ export const completeSchema = z
   })
   .refine((v) => v.proofPath || v.note, { error: "Unggah bukti transfer atau tulis catatan" });
 
-/** Path bukti di bucket: `{orderId}/{id}.{ext}` (policy & RPC memeriksa folder order). */
+/** Proof path in the bucket: `{orderId}/{id}.{ext}` (policy and RPC check the order folder). */
 export function refundProofPath(orderId: string, id: string, ext: string): string {
   return `${orderId}/${id}.${ext}`;
 }
@@ -78,7 +78,7 @@ export function isRefundProofPath(orderId: string, path: string): boolean {
   return new RegExp(`^${orderId}/[0-9a-f-]{36}\\.(jpg|png|webp|pdf)$`).test(path);
 }
 
-/** Pesan error validasi file bukti, atau null bila valid. */
+/** Proof file validation error message, or null if valid. */
 export function validateProofFile(file: { type: string; size: number }): string | null {
   if (!(file.type in PROOF_TYPES)) return "Bukti harus berupa gambar (JPG/PNG/WEBP) atau PDF.";
   if (file.size > MAX_PROOF_BYTES) return "Ukuran bukti maksimal 5 MB.";
@@ -87,7 +87,7 @@ export function validateProofFile(file: { type: string; size: number }): string 
 
 const ACCOUNT_REMINDER_MS = 2 * 24 * 60 * 60 * 1000;
 
-/** Rekening belum diisi lebih dari 2 hari sejak pembatalan → admin perlu mengingatkan. */
+/** Bank details missing for over 2 days after cancellation: the admin should follow up. */
 export function isAccountOverdue(status: RefundStatus, createdAt: string, now: number): boolean {
   return status === "awaiting_account" && now - Date.parse(createdAt) > ACCOUNT_REMINDER_MS;
 }

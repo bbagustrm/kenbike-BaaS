@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 
-/** Judul halaman admin + tombol kembali opsional + slot aksi di kanan. */
+/** Admin page title with an optional back button and a right-side actions slot. */
 export function AdminPageHeader({
   title,
   description,

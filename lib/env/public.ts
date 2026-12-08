@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// NEXT_PUBLIC_* di-inline saat build, jadi setiap variabel harus dirujuk
-// secara statis (process.env.NAMA), bukan lewat process.env[key].
+// NEXT_PUBLIC_* values are inlined at build time, so reference each one statically
+// (process.env.NAME), never via process.env[key].
 const schema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_URL: z.url(),

@@ -49,7 +49,7 @@
 }
 
 :root {
-  /* Lebar area scrollbar yang dicadangkan saat dialog/sheet mengunci scroll (lihat ScrollbarWidth). */
+  /* Scrollbar gutter reserved while a dialog/sheet locks scroll (see ScrollbarWidth). */
   --scrollbar-width: 0px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -129,7 +129,7 @@
   html {
     @apply font-sans;
   }
-  /* Tailwind v4 tidak lagi memberi cursor pointer pada tombol. */
+  /* Tailwind v4 no longer sets cursor: pointer on buttons. */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [role="tab"],

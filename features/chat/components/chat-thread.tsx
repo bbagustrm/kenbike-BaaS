@@ -37,16 +37,16 @@ import { useAttachmentUrls } from "./use-attachment-urls";
 
 type ChatThreadProps = {
   conversationId: string;
-  /** Sisi yang sedang melihat: pesannya tampil di kanan. */
+  /** The viewing side; its messages render on the right. */
   viewer: "admin" | "customer";
   initialMessages: ChatMessage[];
   initialHasMore: boolean;
-  /** Nama yang ditampilkan untuk pesan pembeli (sisi admin). */
+  /** Display name for buyer messages (admin side). */
   customerName?: string | null;
   className?: string;
 };
 
-/** Thread chat realtime + composer (teks & lampiran). Dipakai admin & pembeli. */
+/** Realtime chat thread with a composer (text and attachments), for admins and buyers. */
 export function ChatThread({
   conversationId,
   viewer,
@@ -73,7 +73,7 @@ export function ChatThread({
     if (document.visibilityState === "visible") void markConversationRead(conversationId);
   });
 
-  // Pesan baru (dari pihak lain atau tab lain) lewat Supabase Realtime; RLS menyaring penerima.
+  // New messages (other party or another tab) via Supabase Realtime; RLS filters recipients.
   useEffect(() => {
     markRead();
     const supabase = createClient();
@@ -99,7 +99,7 @@ export function ChatThread({
     };
   }, [conversationId, viewer, add]);
 
-  // Tetap di bawah saat pesan baru masuk, kecuali pengguna sedang membaca pesan lama.
+  // Stick to the bottom on new messages unless the user is reading older ones.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
@@ -119,7 +119,7 @@ export function ChatThread({
     ]);
     setHasMore(result.hasMore);
     setLoadingOlder(false);
-    // Pertahankan posisi baca setelah pesan lama disisipkan di atas.
+    // Keep the reading position after older messages are prepended.
     requestAnimationFrame(() => {
       if (el) el.scrollTop = el.scrollHeight - prevHeight;
     });
@@ -261,7 +261,7 @@ function AttachmentPreview({ attachment, url }: { attachment: Attachment; url?: 
   }
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="block">
-      {/* Signed URL bucket privat: tidak lewat next/image (remotePatterns hanya bucket publik). */}
+      {/* Private bucket signed URL: not via next/image (remotePatterns covers public buckets only). */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={url}

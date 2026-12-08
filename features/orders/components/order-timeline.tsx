@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import type { TimelineEntry } from "@/lib/order-status";
 import { toneDotClass } from "./order-status-badge";
 
-/** Riwayat status order, terbaru di atas. */
+/** Order status history, newest first. */
 export function OrderTimeline({ entries }: { entries: TimelineEntry[] }) {
   if (entries.length === 0) {
     return <p className="text-sm text-muted-foreground">Belum ada riwayat.</p>;

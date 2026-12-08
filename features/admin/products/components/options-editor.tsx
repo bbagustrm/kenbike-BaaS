@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 
 import { MAX_OPTIONS, MAX_VALUES_PER_OPTION, type ProductFormValues } from "../schemas";
 
-/** Builder opsi varian (mis. Warna, Ukuran) beserta nilai-nilainya. */
+/** Variant option builder (e.g. Color, Size) with their values. */
 export function OptionsEditor() {
   const { control, register, formState } = useFormContext<ProductFormValues>();
   const { fields, append, remove } = useFieldArray({ control, name: "options" });

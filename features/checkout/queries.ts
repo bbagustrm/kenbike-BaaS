@@ -16,11 +16,11 @@ export type OrderPaymentView = {
   createdAt: string;
   paidAt: string | null;
   items: { name: string; variantLabel: string | null; quantity: number; price: number }[];
-  /** Attempt pembayaran terakhir (untuk info metode & batas waktu Snap). */
+  /** Latest payment attempt (for method info and the Snap deadline). */
   attempt: { status: string; paymentType: string | null; expiresAt: string } | null;
 };
 
-/** Order milik user yang login (RLS) untuk halaman status pembayaran. Tanpa cache. */
+/** The signed-in user's order (RLS) for the payment status page. Uncached. */
 export async function getMyOrderPayment(orderNumber: string): Promise<OrderPaymentView | null> {
   if (!/^[A-Z0-9-]{1,30}$/.test(orderNumber)) return null;
   const supabase = await createClient();

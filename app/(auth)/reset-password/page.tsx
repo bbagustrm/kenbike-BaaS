@@ -22,7 +22,7 @@ export default function ResetPasswordPage() {
   );
 }
 
-/** Halaman ini hanya berguna dengan session dari tautan reset di email. */
+/** Only useful with the session created by the emailed reset link. */
 async function ResetGate() {
   const user = await getCurrentUser();
   if (user) return <ResetPasswordForm />;

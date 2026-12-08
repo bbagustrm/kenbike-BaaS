@@ -22,10 +22,10 @@ export type AdminReview = {
   photos: string[];
 };
 
-/** Ulasan untuk admin (RLS: admin membaca semua). Yang dihapus tidak ditampilkan. */
+/** Reviews for admins (RLS: admins read all), excluding deleted ones. */
 export async function listAdminReviews(params: AdminReviewParams) {
   const supabase = await createClient();
-  // !inner pada review_products agar filter produk menyaring ulasannya (bukan hanya relasinya).
+  // !inner on review_products so the product filter filters reviews, not just the relation.
   let query = supabase
     .from("reviews")
     .select(
@@ -83,7 +83,7 @@ export async function listAdminReviews(params: AdminReviewParams) {
   return { reviews, total, pageCount: Math.ceil(total / ADMIN_REVIEWS_PAGE_SIZE) };
 }
 
-/** Semua produk (termasuk nonaktif) untuk filter & form impor ulasan. */
+/** All products (including inactive) for the filter and review import form. */
 export async function listProductChoices(): Promise<{ id: string; name: string }[]> {
   const supabase = await createClient();
   const { data, error } = await supabase

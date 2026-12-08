@@ -8,11 +8,11 @@ export type Address = {
   recipientName: string;
   phone: string;
   addressLine: string;
-  /** Area Biteship; null untuk alamat lama yang belum punya area (perlu diedit). */
+  /** Biteship area; null for older addresses without one (must be edited). */
   area: Area | null;
   note: string | null;
   isDefault: boolean;
 };
 
-/** Maksimal alamat per user (sama dengan trigger DB). */
+/** Max addresses per user (matches the DB trigger). */
 export const MAX_ADDRESSES = 20;

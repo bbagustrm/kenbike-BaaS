@@ -1,4 +1,4 @@
-// Public API ulasan produk (#105). Pengambilan data publik lewat RPC di ./fetch (client).
+// Public product reviews API (#105). Public reads go through the RPCs in ./fetch (client).
 export { ProductReviews } from "./components/product-reviews";
 export { ReviewItem } from "./components/review-item";
 export { ReviewOrderButton } from "./components/review-order-button";

@@ -15,7 +15,7 @@ export function ThemeToggle() {
       aria-label="Ganti tema terang/gelap"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
-      {/* Kedua ikon dirender dan ditukar lewat CSS agar tidak terjadi hydration mismatch. */}
+      {/* Both icons render and swap via CSS to avoid a hydration mismatch. */}
       <SunIcon className="scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
       <MoonIcon className="absolute scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
     </Button>

@@ -10,7 +10,7 @@ import { reviewPhotoUrl } from "../types";
 
 export type LightboxState = { photos: string[]; index: number } | null;
 
-/** Foto ulasan ukuran besar dengan navigasi sebelumnya/berikutnya. */
+/** Large review photo with previous/next navigation. */
 export function PhotoLightbox({
   state,
   onChange,

@@ -10,13 +10,13 @@ import { deleteProducts } from "../actions";
 
 type DeleteProductsButtonProps = {
   products: { id: string; name: string }[];
-  /** Setelah berhasil pindah ke halaman ini (dipakai dari halaman ubah produk). */
+  /** Where to go after success (used from the edit page). */
   redirectTo?: string;
   onDeleted?: () => void;
   size?: "sm" | "default";
 };
 
-/** Hapus permanen satu/banyak produk dengan konfirmasi. */
+/** Permanently deletes one or more products after confirmation. */
 export function DeleteProductsButton({
   products,
   redirectTo,

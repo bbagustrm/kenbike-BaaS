@@ -10,7 +10,7 @@ export function midtransSignature(
     .digest("hex");
 }
 
-/** Verifikasi signature_key notifikasi Midtrans (perbandingan timing-safe). */
+/** Verifies a Midtrans notification's signature_key (timing-safe comparison). */
 export function verifyMidtransSignature(
   payload: { order_id: string; status_code: string; gross_amount: string; signature_key?: string },
   serverKey: string,

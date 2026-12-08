@@ -1,4 +1,4 @@
-/** Ubah teks menjadi slug URL: huruf kecil, tanpa aksen, dipisah "-". */
+/** Turns text into a URL slug: lowercase, no accents, "-" separated. */
 export function slugify(input: string, maxLength = 100): string {
   return input
     .normalize("NFD")

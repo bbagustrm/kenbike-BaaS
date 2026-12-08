@@ -32,7 +32,7 @@ export type AdminUser = {
   orderCount: number;
 };
 
-/** Pengguna + email (auth.users) lewat RPC admin_list_users (admin saja). */
+/** Users with emails (auth.users) via the admin_list_users RPC (admins only). */
 export async function listAdminUsers(params: AdminUserParams) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_list_users", {

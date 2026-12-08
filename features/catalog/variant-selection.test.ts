@@ -37,7 +37,7 @@ const variant = (id: string, values: string[], price = 100): ProductVariant => (
   optionValueIds: values,
 });
 
-// Biru-L tidak dijual.
+// Biru-L is not sold.
 const variants = [
   variant("merah-m", ["merah", "m"]),
   variant("merah-l", ["merah", "l"]),

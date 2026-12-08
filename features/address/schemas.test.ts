@@ -28,7 +28,7 @@ describe("addressFormSchema", () => {
     expect(addressFormSchema.parse(input)).toMatchObject({ label: null, note: null });
   });
 
-  // Form client mengirim hasil parse (output) ke Server Action yang mem-parse ulang.
+  // The client form sends parsed output to the Server Action, which parses it again.
   it("idempoten: hasil parse lolos parse ulang di server", () => {
     const once = addressFormSchema.parse(input);
     expect(addressFormSchema.parse(once)).toEqual(once);

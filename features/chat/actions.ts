@@ -32,8 +32,8 @@ type SendResult =
   { status: "success"; message: ChatMessage } | { status: "error"; message: string };
 
 /**
- * Kirim pesan (pembeli pemilik percakapan atau admin — peran ditentukan RPC).
- * Lampiran sudah diunggah browser ke Storage; di sini hanya metadata-nya.
+ * Sends a message (the conversation's buyer or an admin; the RPC decides the role).
+ * Attachments are already in Storage; only their metadata is passed here.
  */
 export async function sendChatMessage(
   conversationId: string,
@@ -61,7 +61,7 @@ export async function sendChatMessage(
   if (error) return { status: "error", message: dbErrorMessage(error) };
   const message = toChatMessage(data);
   const preview = message.body || "📎 Lampiran";
-  // Setelah respons terkirim: email pembeli (balasan admin) / alert admin (pesan pembeli).
+  // After responding: email the buyer (admin reply) or alert admins (buyer message).
   after(() =>
     message.senderRole === "admin"
       ? notifyChatReply(conversationId, preview)
@@ -70,7 +70,7 @@ export async function sendChatMessage(
   return { status: "success", message };
 }
 
-/** Muat pesan lebih lama (infinite scroll ke atas). */
+/** Loads older messages (upward infinite scroll). */
 export async function loadOlderMessages(
   conversationId: string,
   before: string,
@@ -81,14 +81,14 @@ export async function loadOlderMessages(
   return listMessages(conversationId, before);
 }
 
-/** Tandai percakapan dibaca oleh pemanggil (badge belum dibaca). */
+/** Marks the conversation read for the caller (unread badge). */
 export async function markConversationRead(conversationId: string): Promise<void> {
   if (!uuid.safeParse(conversationId).success) return;
   const supabase = await createClient();
   await supabase.rpc("mark_conversation_read", { p_conversation_id: conversationId });
 }
 
-/** Admin: tutup / buka kembali percakapan. */
+/** Admin: close or reopen a conversation. */
 export async function setConversationStatus(
   conversationId: string,
   status: ConversationStatus,
@@ -111,7 +111,7 @@ export async function setConversationStatus(
   };
 }
 
-/** Pembeli: mulai chat umum (topik + pesan pertama), lalu buka percakapannya. */
+/** Buyer: start a general chat (topic + first message), then open it. */
 export async function startConversation(input: {
   subject: string;
   body: string;
@@ -141,7 +141,7 @@ export async function startConversation(input: {
   redirect(`/account/messages/${conversation.id}`);
 }
 
-/** Pembeli: buka (atau buat) chat untuk pesanan miliknya. */
+/** Buyer: open (or create) the chat for one of their orders. */
 export async function openOrderConversation(orderId: string): Promise<ActionState> {
   const user = await getCurrentUser();
   if (!user) return { status: "error", message: SESSION_EXPIRED };
@@ -162,8 +162,8 @@ export async function openOrderConversation(orderId: string): Promise<ActionStat
 }
 
 /**
- * Admin: buka (atau buat) chat untuk sebuah pesanan, mis. untuk meminta data
- * rekening refund. Percakapan dibuat atas nama pembeli pemilik pesanan.
+ * Admin: open (or create) the chat for an order, e.g. to ask for refund bank details.
+ * The conversation belongs to the order's buyer.
  */
 export async function adminOpenOrderConversation(orderId: string): Promise<ActionState> {
   const denied = await assertAdminAction();

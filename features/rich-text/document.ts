@@ -1,7 +1,7 @@
 /**
- * Dokumen deskripsi produk (format JSON Tiptap/ProseMirror). Disimpan di
- * products.description_doc dan SELALU dibersihkan dengan `sanitizeDoc` sebelum
- * disimpan maupun dirender: hanya node, mark, dan atribut di daftar ini yang lolos.
+ * Product description documents (Tiptap/ProseMirror JSON), stored in
+ * products.description_doc and ALWAYS run through `sanitizeDoc` before saving and
+ * rendering: only the nodes, marks, and attributes listed here survive.
  */
 export type DocNode = {
   type: string;
@@ -33,7 +33,7 @@ const BLOCK_NODES = new Set([
 ]);
 const MARKS = new Set(["bold", "italic", "underline", "strike", "link"]);
 
-/** Hanya http(s) & mailto — tolak javascript:, data:, dll. */
+/** Only http(s) and mailto; rejects javascript:, data:, etc. */
 export function safeHref(value: unknown): string | null {
   if (typeof value !== "string") return null;
   try {
@@ -44,7 +44,7 @@ export function safeHref(value: unknown): string | null {
   }
 }
 
-/** ID video YouTube dari URL (youtube.com/watch, youtu.be, /embed, /shorts). */
+/** YouTube video id from a URL (youtube.com/watch, youtu.be, /embed, /shorts). */
 export function youtubeId(value: unknown): string | null {
   if (typeof value !== "string") return null;
   try {
@@ -65,8 +65,8 @@ export function youtubeId(value: unknown): string | null {
 }
 
 /**
- * Gambar hanya dari bucket product-images kita (URL publik Supabase). Mengembalikan
- * path di bucket, mis. "<productId>/content/<uuid>.webp".
+ * Images only from our product-images bucket (Supabase public URL). Returns the bucket
+ * path, e.g. "<productId>/content/<uuid>.webp".
  */
 export function productImagePathFromSrc(value: unknown, supabaseUrl: string): string | null {
   if (typeof value !== "string") return null;
@@ -116,8 +116,8 @@ function cleanAttrs(
 }
 
 /**
- * Salin dokumen dengan hanya node/mark/atribut yang diizinkan. Node tak dikenal
- * dibuang beserta isinya; gambar/video dengan sumber tidak sah dibuang.
+ * Copies the document keeping only allowed nodes, marks, and attributes. Unknown nodes
+ * are dropped with their content, as are images/videos from untrusted sources.
  */
 export function sanitizeDoc(input: unknown, supabaseUrl: string): DocNode | null {
   let budget = MAX_DOC_NODES;
@@ -154,7 +154,7 @@ export function sanitizeDoc(input: unknown, supabaseUrl: string): DocNode | null
   return doc?.type === "doc" ? doc : null;
 }
 
-/** Teks polos dari dokumen (paragraf/sel dipisah baris) — untuk SEO & pencarian. */
+/** Plain text of the document (paragraphs/cells on separate lines), for SEO and search. */
 export function docToPlainText(doc: DocNode | null, maxLength = 5000): string {
   if (!doc) return "";
   const parts: string[] = [];
@@ -180,7 +180,7 @@ export function docToPlainText(doc: DocNode | null, maxLength = 5000): string {
     .slice(0, maxLength);
 }
 
-/** Dokumen kosong (tanpa teks, gambar, tabel, atau video). */
+/** Whether the document is empty (no text, images, tables, or videos). */
 export function isEmptyDoc(doc: DocNode | null): boolean {
   if (!doc) return true;
   const has = (node: DocNode): boolean =>

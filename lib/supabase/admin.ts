@@ -7,9 +7,8 @@ import { supabaseServerEnv } from "@/lib/env/server";
 import type { Database } from "@/types/database.types";
 
 /**
- * Client service role — BYPASS RLS. Hanya untuk webhook, job, dan RPC yang
- * dibatasi ke service_role (mis. create_order), dan hanya setelah pemanggil
- * memverifikasi user serta input.
+ * Service role client: BYPASSES RLS. Only for webhooks, jobs, and service_role-only
+ * RPCs (e.g. create_order), and only after the caller has verified the user and input.
  */
 export function createAdminClient() {
   return createClient<Database>(

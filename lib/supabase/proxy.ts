@@ -4,18 +4,18 @@ import { type NextRequest, NextResponse } from "next/server";
 import { publicEnv } from "@/lib/env/public";
 import type { Database } from "@/types/database.types";
 
-/** Halaman yang wajib login (redirect optimistik; otorisasi tetap di server). */
+/** Sign-in-only pages (optimistic redirect; authorization still happens on the server). */
 const PROTECTED_PREFIXES = ["/account", "/checkout", "/admin"];
-/** Halaman tamu: user yang sudah login diarahkan pergi. */
+/** Guest-only pages: signed-in users are redirected away. */
 const GUEST_ONLY = ["/login", "/register"];
 
 const matches = (pathname: string, prefixes: string[]) =>
   prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 /**
- * Me-refresh session Supabase di setiap request dan menulis cookie baru ke
- * response. Ini BUKAN otorisasi — Server Action, Route Handler, dan RLS tetap
- * memverifikasi user sendiri.
+ * Refreshes the Supabase session on every request and writes the new cookies to the
+ * response. This is NOT authorization: Server Actions, Route Handlers, and RLS still
+ * verify the user themselves.
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -32,7 +32,7 @@ export async function updateSession(request: NextRequest) {
           for (const { name, value, options } of cookiesToSet) {
             response.cookies.set(name, value, options);
           }
-          // Respons yang menulis cookie auth tidak boleh di-cache CDN.
+          // Responses that set auth cookies must not be CDN-cached.
           for (const [key, value] of Object.entries(headers ?? {})) {
             response.headers.set(key, value);
           }
@@ -41,7 +41,7 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // Harus dipanggil sebelum response dibuat agar refresh token tertulis.
+  // Must run before the response is built so the refreshed token gets written.
   const { data } = await supabase.auth.getClaims();
   const isSignedIn = Boolean(data?.claims);
   const { pathname, search } = request.nextUrl;

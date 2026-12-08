@@ -40,7 +40,7 @@ export type ReviewableOrder = {
   items: { name: string; variant: string | null; image: string | null; quantity: number }[];
 };
 
-/** Form ulasan satu pesanan: bintang (wajib), quick text, teks, foto (≤ 5). */
+/** Review form for one order: stars (required), quick text, text, photos (≤ 5). */
 export function ReviewFormDialog({
   order,
   userId,
@@ -179,7 +179,7 @@ export function ReviewFormDialog({
           <div className="flex flex-wrap gap-2">
             {previews.map((url, i) => (
               <div key={url} className="relative">
-                {/* Pratinjau blob lokal sebelum diunggah. */}
+                {/* Local blob preview before upload. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt="" className="size-16 rounded-lg border object-cover" />
                 <button

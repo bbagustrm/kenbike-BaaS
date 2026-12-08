@@ -22,9 +22,9 @@ const int = (min: number, max: number, label: string) =>
     .max(max, { error: `${label} terlalu besar` });
 
 export const variantFormSchema = z.object({
-  /** Ada untuk varian yang sudah tersimpan. */
+  /** Set for already-saved variants. */
   id: z.uuid().optional(),
-  /** Nilai opsi per nama opsi, mis. { Warna: "Merah", Ukuran: "M" }. */
+  /** Option value per option name, e.g. { Warna: "Merah", Ukuran: "M" }. */
   options: z.record(z.string(), z.string()),
   sku: z
     .string()
@@ -33,9 +33,9 @@ export const variantFormSchema = z.object({
     .max(50, { error: "SKU maksimal 50 karakter" })
     .regex(/^[A-Za-z0-9._-]+$/, { error: "SKU hanya huruf, angka, titik, - dan _" }),
   price: int(0, 10_000_000_000, "Harga"),
-  /** Stok fisik yang diinginkan. Varian baru: stok awal. */
+  /** Desired physical stock; initial stock for new variants. */
   stock: int(0, 100_000, "Stok"),
-  /** Stok fisik saat form dimuat (varian lama) — selisihnya dicatat sebagai penyesuaian. */
+  /** Physical stock when the form loaded (existing variants); the delta becomes an adjustment. */
   stockOriginal: z.number().int().optional(),
   isActive: z.boolean(),
 });
@@ -69,16 +69,16 @@ export const productFormSchema = z
       .max(150, { error: "Maksimal 150 karakter" })
       .regex(SLUG_PATTERN, { error: "Hanya huruf kecil, angka, dan tanda hubung" }),
     categoryId: z.uuid({ error: "Pilih kategori" }),
-    /** Dokumen editor rich text (dibersihkan lagi di toRpcPayload). */
+    /** Rich text editor document (sanitized again in toRpcPayload). */
     descriptionDoc: z.custom<DocNode | null>(
       (v) => v === null || (typeof v === "object" && !Array.isArray(v)),
       { error: "Deskripsi tidak valid" },
     ),
     isActive: z.boolean(),
     isPreorder: z.boolean(),
-    /** Estimasi siap kirim (hari); wajib bila pre-order. */
+    /** Days until ready to ship; required for pre-orders. */
     preorderDays: int(1, 365, "Estimasi hari").nullable(),
-    /** Ukuran paket pengiriman — sama untuk semua varian. */
+    /** Shipping parcel size, shared by all variants. */
     weightGram: int(1, 1_000_000, "Berat"),
     lengthCm: int(1, 1000, "Panjang"),
     widthCm: int(1, 1000, "Lebar"),
@@ -122,9 +122,9 @@ export type ProductFormValues = z.infer<typeof productFormSchema>;
 export type VariantFormValues = z.infer<typeof variantFormSchema>;
 export type OptionFormValues = z.infer<typeof optionFormSchema>;
 
-/** Bentuk payload RPC admin_create_product / admin_update_product. */
+/** Payload for the admin_create_product / admin_update_product RPCs. */
 export function toRpcPayload(values: ProductFormValues) {
-  // Hanya node/atribut yang diizinkan yang disimpan; teks polosnya untuk SEO & pencarian.
+  // Keep only allowed nodes/attributes; the plain text feeds SEO and search.
   const doc = sanitizeDoc(values.descriptionDoc, publicEnv.NEXT_PUBLIC_SUPABASE_URL);
   const empty = isEmptyDoc(doc);
   return {
@@ -141,7 +141,7 @@ export function toRpcPayload(values: ProductFormValues) {
       ...(v.id ? { id: v.id } : { initial_stock: v.stock }),
       sku: v.sku,
       price: v.price,
-      // Ukuran paket diterapkan sama ke semua varian.
+      // Apply the parcel size to every variant.
       weight_gram: values.weightGram,
       length_cm: values.lengthCm,
       width_cm: values.widthCm,
@@ -152,7 +152,7 @@ export function toRpcPayload(values: ProductFormValues) {
   };
 }
 
-/** Perubahan stok varian lama dari form → penyesuaian stok (delta, bukan nilai absolut). */
+/** Existing-variant stock changes from the form → stock adjustments (deltas, not absolutes). */
 export function stockAdjustments(
   values: ProductFormValues,
 ): { variantId: string; delta: number }[] {

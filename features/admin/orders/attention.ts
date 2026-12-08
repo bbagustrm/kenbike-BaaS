@@ -2,7 +2,7 @@ import type { Database } from "@/types/database.types";
 
 type AttentionReason = Database["public"]["Enums"]["attention_reason"];
 
-/** Penjelasan & jalur penyelesaian tiap alasan "perlu tindakan" (#71). */
+/** Explanation and resolution path for each "needs attention" reason (#71). */
 export const ATTENTION: Record<AttentionReason, { label: string; guide: string }> = {
   late_payment_out_of_stock: {
     label: "Bayar telat, stok habis",

@@ -16,8 +16,8 @@ const ITEMS = [
 ] as const;
 
 export function AccountNav() {
-  // usePathname() = data request pada route dinamis → di dalam Suspense;
-  // fallback-nya menu yang sama tanpa sorotan aktif (masuk static shell).
+  // usePathname() is request data on dynamic routes, hence Suspense; the fallback
+  // is the same menu without the active highlight (static shell).
   return (
     <Suspense fallback={<NavLinks pathname={null} />}>
       <ActiveNavLinks />
@@ -33,7 +33,7 @@ function NavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Menu akun" className="flex gap-1 overflow-x-auto border-b">
       {ITEMS.map((item) => {
-        // /account/orders/<nomor> tetap menyorot tab Pesanan.
+        // /account/orders/<number> still highlights the Orders tab.
         const active =
           pathname !== null &&
           (item.href === "/account" ? pathname === item.href : pathname.startsWith(item.href));

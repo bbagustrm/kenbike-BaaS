@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 import { useDownload } from "../download";
 
-/** Tombol unduh invoice PDF. `admin` memakai endpoint admin (pesanan siapa pun). */
+/** Invoice PDF download button. `admin` uses the admin endpoint (any order). */
 export function InvoiceButton({
   orderNumber,
   admin = false,

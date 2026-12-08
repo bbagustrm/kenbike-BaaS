@@ -5,10 +5,9 @@ import { biteshipWebhookEnv } from "@/lib/env/server";
 import { errorMessage, log } from "@/lib/log";
 
 /**
- * Webhook Biteship (event order.status / order.waybill_id / order.price).
- * Keamanan: header kustom yang diatur di dashboard Biteship
- * ("Headers Signature Key" = WEBHOOK_HEADER, "Headers Signature Secret" =
- * BITESHIP_WEBHOOK_SECRET). Alternatif: query `?secret=`.
+ * Biteship webhook (order.status / order.waybill_id / order.price).
+ * Auth: custom header set in the Biteship dashboard ("Headers Signature Key" =
+ * WEBHOOK_HEADER, "Headers Signature Secret" = BITESHIP_WEBHOOK_SECRET), or `?secret=`.
  */
 const WEBHOOK_HEADER = "x-kenbike-webhook-secret";
 
@@ -29,7 +28,7 @@ function authorized(request: Request): boolean | "unconfigured" {
 export async function POST(request: Request) {
   const event = (await request.json().catch(() => null)) as BiteshipEvent | null;
 
-  // Uji koneksi dari dashboard Biteship (tanpa order) → cukup 200, tanpa efek.
+  // Biteship dashboard connection test (no order): reply 200, do nothing.
   if (!event?.order_id) return Response.json({ ok: true });
 
   const auth = authorized(request);
