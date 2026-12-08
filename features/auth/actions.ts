@@ -71,15 +71,15 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
       emailRedirectTo: await callbackUrl(safeNextPath(formData.get("next"))),
     },
   });
-  // Supabase returns no error for an existing email, so the same success message
-  // doesn't reveal whether the account exists.
+  // Supabase returns a fake success (and sends nothing) for an existing email, so the
+  // message covers both cases without revealing whether the account exists.
   if (error) {
     return { status: "error", message: authErrorMessage(error), values: withoutSecrets(values) };
   }
 
   return {
     status: "success",
-    message: `Kami sudah mengirim tautan verifikasi ke ${parsed.data.email}. Buka tautan itu untuk mengaktifkan akun.`,
+    message: `Jika ${parsed.data.email} belum terdaftar, kami sudah mengirim tautan verifikasi ke email tersebut. Buka tautan itu untuk mengaktifkan akun.`,
   };
 }
 
