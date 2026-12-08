@@ -6,6 +6,7 @@ import { useActionState } from "react";
 
 import { FormAlert } from "@/components/shared/form-alert";
 import { FormField } from "@/components/shared/form-field";
+import { PasswordField } from "@/components/shared/password-field";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSeparator } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
@@ -47,9 +48,8 @@ export function LoginForm() {
             errors={state.fieldErrors?.email}
           />
           <div className="space-y-2">
-            <FormField
+            <PasswordField
               name="password"
-              type="password"
               label="Password"
               autoComplete="current-password"
               required

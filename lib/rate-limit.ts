@@ -2,7 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
-/** Per-user, per-minute limits for sensitive Server Actions. */
+/** Per-subject (user or IP), per-window limits for sensitive Server Actions. */
 export const RATE_LIMITS = {
   searchAreas: { limit: 30, windowSeconds: 60 },
   shippingRates: { limit: 20, windowSeconds: 60 },
@@ -16,6 +16,8 @@ export const RATE_LIMITS = {
   chatStart: { limit: 5, windowSeconds: 60 },
   review: { limit: 5, windowSeconds: 60 },
   comment: { limit: 6, windowSeconds: 60 },
+  // Anonymous, keyed by IP: password reset / resend emails (also caps email lookups).
+  authEmail: { limit: 5, windowSeconds: 60 },
 } as const;
 
 export type RateLimitedAction = keyof typeof RATE_LIMITS;

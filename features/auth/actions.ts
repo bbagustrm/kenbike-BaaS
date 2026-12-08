@@ -7,24 +7,32 @@ import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { publicEnv } from "@/lib/env/public";
+import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formDataToObject, validationError, withoutSecrets } from "@/lib/validation";
 
 import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schemas";
 
 /**
- * URL callback auth di domain tempat pengguna MEMULAI alur, bukan selalu
- * NEXT_PUBLIC_SITE_URL: PKCE menyimpan code verifier di cookie domain itu, jadi
- * callback ke domain lain (alias Vercel lain, URL preview) gagal menukar code.
- * Header Origin aman dipakai: Next menolak Server Action yang Origin-nya tidak
- * sama dengan Host. Domain ini tetap harus ada di Redirect URLs Supabase.
+ * Auth callback URL on the domain where the user STARTED the flow, not always
+ * NEXT_PUBLIC_SITE_URL: PKCE keeps the code verifier in that domain's cookie, so a
+ * callback on another domain (other Vercel alias, preview URL) can't exchange the code.
+ * Origin is safe here: Next rejects Server Actions whose Origin doesn't match Host.
+ * The domain must still be in Supabase's Redirect URLs.
  */
 async function callbackUrl(nextPath: string) {
   const origin = (await headers()).get("origin") ?? publicEnv.NEXT_PUBLIC_SITE_URL;
   return new URL(`/auth/callback?next=${encodeURIComponent(nextPath)}`, origin).toString();
 }
 
-/** Friendly message that doesn't reveal whether the email is registered. */
+/** Client IP for rate limiting anonymous actions (Vercel sets x-forwarded-for). */
+async function clientIp() {
+  const forwarded = (await headers()).get("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || "unknown";
+}
+
+/** Friendly message for Supabase auth errors. */
 function authErrorMessage(error: AuthError): string {
   switch (error.code) {
     case "invalid_credentials":
@@ -89,6 +97,7 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   return {
     status: "success",
     message: `Kami sudah mengirim tautan verifikasi ke ${parsed.data.email}. Buka tautan itu untuk mengaktifkan akun.`,
+    values: { email: parsed.data.email },
   };
 }
 
@@ -116,19 +125,69 @@ export async function requestPasswordReset(
   const parsed = forgotPasswordSchema.safeParse(values);
   if (!parsed.success) return validationError(parsed.error, values);
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: await callbackUrl("/reset-password"),
-  });
-  if (error?.code === "over_email_send_rate_limit") {
-    return { status: "error", message: authErrorMessage(error) };
+  const result = await sendPasswordReset(parsed.data.email);
+  return result.status === "error" ? { ...result, values } : result;
+}
+
+/** Sends (or resends) the password reset email to a registered address. */
+async function sendPasswordReset(email: string): Promise<ActionState> {
+  // The registered check reveals whether an account exists, so limit it per IP.
+  if (!(await rateLimit("authEmail", await clientIp()))) {
+    return { status: "error", message: RATE_LIMITED_MESSAGE };
   }
 
-  // Always succeed so we don't reveal whether the email is registered.
+  const { data: registered, error: rpcError } = await createAdminClient().rpc("email_registered", {
+    p_email: email,
+  });
+  if (rpcError) {
+    console.error("[requestPasswordReset]", rpcError.message);
+    return { status: "error", message: "Terjadi kesalahan. Silakan coba lagi." };
+  }
+  if (!registered) {
+    return {
+      status: "error",
+      message: "Email ini belum terdaftar. Daftar dulu atau periksa lagi ejaannya.",
+      fieldErrors: { email: ["Email belum terdaftar."] },
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: await callbackUrl("/reset-password"),
+  });
+  if (error) return { status: "error", message: authErrorMessage(error) };
+
   return {
     status: "success",
-    message: `Jika ${parsed.data.email} terdaftar, tautan untuk mengatur ulang password sudah dikirim.`,
+    message: `Tautan untuk mengatur ulang password sudah dikirim ke ${email}.`,
+    values: { email },
   };
+}
+
+/** "Resend" on the forgot-password success screen. */
+export async function resendPasswordReset(email: string): Promise<ActionState> {
+  const parsed = forgotPasswordSchema.safeParse({ email });
+  if (!parsed.success) return { status: "error", message: "Format email tidak valid." };
+  return sendPasswordReset(parsed.data.email);
+}
+
+/** "Resend" on the sign-up success screen. */
+export async function resendSignupEmail(email: string, next?: string): Promise<ActionState> {
+  const parsed = forgotPasswordSchema.safeParse({ email });
+  if (!parsed.success) return { status: "error", message: "Format email tidak valid." };
+  if (!(await rateLimit("authEmail", await clientIp()))) {
+    return { status: "error", message: RATE_LIMITED_MESSAGE };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { emailRedirectTo: await callbackUrl(safeNextPath(next ?? null)) },
+  });
+  if (error) return { status: "error", message: authErrorMessage(error) };
+
+  return { status: "success", message: `Email verifikasi dikirim ulang ke ${parsed.data.email}.` };
 }
 
 export async function updatePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {

@@ -1712,6 +1712,7 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: undefined
       }
+      email_registered: { Args: { p_email: string }; Returns: boolean }
       expire_pending_orders: { Args: never; Returns: number }
       get_or_create_cart: { Args: never; Returns: string }
       get_variant_availability: {

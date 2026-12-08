@@ -7,13 +7,16 @@ import { useActionState } from "react";
 
 import { FormAlert } from "@/components/shared/form-alert";
 import { FormField } from "@/components/shared/form-field";
+import { PasswordField } from "@/components/shared/password-field";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSeparator } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { initialActionState } from "@/lib/action-state";
 
-import { signUp } from "../actions";
+import { resendSignupEmail, signUp } from "../actions";
+import { PASSWORD_RULES } from "../schemas";
 import { GoogleButton } from "./google-button";
+import { ResendEmailButton } from "./resend-email-button";
 
 export function RegisterForm() {
   const next = useSearchParams().get("next") ?? undefined;
@@ -26,8 +29,9 @@ export function RegisterForm() {
         <h2 className="text-lg font-semibold">Cek email kamu</h2>
         <p className="text-sm text-muted-foreground">{state.message}</p>
         <p className="text-xs text-muted-foreground">
-          Tidak menerima email? Periksa folder spam, atau daftar ulang beberapa menit lagi.
+          Tidak menerima email? Periksa folder spam, atau kirim ulang setelah 1 menit.
         </p>
+        <ResendEmailButton onResend={() => resendSignupEmail(state.values?.email ?? "", next)} />
       </div>
     );
   }
@@ -58,18 +62,16 @@ export function RegisterForm() {
             defaultValue={state.values?.email}
             errors={state.fieldErrors?.email}
           />
-          <FormField
+          <PasswordField
             name="password"
-            type="password"
             label="Password"
             autoComplete="new-password"
-            description="Minimal 8 karakter."
             required
+            rules={PASSWORD_RULES}
             errors={state.fieldErrors?.password}
           />
-          <FormField
+          <PasswordField
             name="confirmPassword"
-            type="password"
             label="Ulangi password"
             autoComplete="new-password"
             required

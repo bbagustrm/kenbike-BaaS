@@ -10,7 +10,8 @@ import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { initialActionState } from "@/lib/action-state";
 
-import { requestPasswordReset } from "../actions";
+import { requestPasswordReset, resendPasswordReset } from "../actions";
+import { ResendEmailButton } from "./resend-email-button";
 
 export function ForgotPasswordForm() {
   const [state, action, pending] = useActionState(requestPasswordReset, initialActionState);
@@ -20,6 +21,9 @@ export function ForgotPasswordForm() {
       <form action={action} noValidate>
         <FieldGroup>
           <FormAlert state={state} />
+          {state.status === "success" && (
+            <ResendEmailButton onResend={() => resendPasswordReset(state.values?.email ?? "")} />
+          )}
           {state.status !== "success" && (
             <>
               <FormField
