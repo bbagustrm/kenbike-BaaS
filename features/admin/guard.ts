@@ -4,8 +4,8 @@ import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/session";
 
 /**
- * Guard untuk Server Action admin: kembalikan ActionState error alih-alih
- * melempar, agar form bisa menampilkan pesan. RLS & RPC tetap memvalidasi ulang.
+ * Admin Server Action guard: returns an error ActionState instead of throwing so
+ * forms can show it. RLS and RPCs still re-check.
  */
 export async function assertAdminAction(): Promise<ActionState | null> {
   const user = await getCurrentUser();

@@ -20,7 +20,7 @@ import { setCartDrawerOpen, useCartStore } from "../store";
 import { CartLines } from "./cart-lines";
 import { CartSummary } from "./cart-summary";
 
-/** Ikon keranjang + badge jumlah di navbar; membuka drawer keranjang. */
+/** Navbar cart icon with a count badge; opens the cart drawer. */
 export function CartButton() {
   const open = useCartStore((s) => s.drawerOpen);
   const lines = useCartStore((s) => s.lines);

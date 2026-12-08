@@ -4,7 +4,7 @@ import { canAdvanceShipping, mapBiteshipStatus } from "@/lib/biteship/mapping";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/database.types";
 
-/** Payload webhook Biteship (event order.status / order.waybill_id / order.price). */
+/** Biteship webhook payload (order.status / order.waybill_id / order.price). */
 export type BiteshipEvent = {
   event?: string;
   order_id?: string;
@@ -18,8 +18,8 @@ export type BiteshipEvent = {
 export type BiteshipOutcome = "ignored" | "duplicate" | "updated";
 
 /**
- * Terapkan event webhook Biteship: perbarui resi & status pengiriman.
- * Idempoten (order_status_history) dan hanya maju (event mundur diabaikan).
+ * Applies a Biteship webhook event: updates the waybill and shipment status.
+ * Idempotent (order_status_history) and forward-only (older events are ignored).
  */
 export async function applyBiteshipEvent(event: BiteshipEvent): Promise<BiteshipOutcome> {
   if (!event.order_id) return "ignored";

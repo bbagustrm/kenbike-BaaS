@@ -1,10 +1,10 @@
 type Level = "info" | "warn" | "error";
 
-/** Kunci yang tidak boleh masuk log (dicocokkan tanpa memperhatikan huruf besar). */
+/** Keys that must never be logged (case-insensitive). */
 const SENSITIVE =
   /(signature|token|secret|password|authorization|api_?key|server_?key|email|phone|address|va_number|bill_key|biller_code|card)/i;
 
-/** Samarkan nilai sensitif secara rekursif (objek & array). */
+/** Recursively redacts sensitive values (objects and arrays). */
 export function redact(value: unknown, depth = 0): unknown {
   if (depth > 5 || value === null || typeof value !== "object") return value;
   if (Array.isArray(value)) return value.map((v) => redact(v, depth + 1));
@@ -17,8 +17,8 @@ export function redact(value: unknown, depth = 0): unknown {
 }
 
 /**
- * Log terstruktur satu baris JSON (mudah dicari di log Vercel), dengan data
- * sensitif disamarkan. `event` = nama singkat, mis. "webhook.midtrans".
+ * Structured one-line JSON log (easy to search in Vercel logs) with sensitive data
+ * redacted. `event` is a short name, e.g. "webhook.midtrans".
  */
 export function log(level: Level, event: string, data: Record<string, unknown> = {}) {
   const line = JSON.stringify({
@@ -32,7 +32,7 @@ export function log(level: Level, event: string, data: Record<string, unknown> =
   else console.info(line);
 }
 
-/** Pesan error yang aman untuk log. */
+/** Log-safe error message. */
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }

@@ -2,7 +2,7 @@ import { MailIcon, MapPinIcon, MessageCircleIcon, PhoneIcon } from "lucide-react
 
 import { getStoreInfo, whatsappUrl } from "@/lib/store-info";
 
-/** Kontak toko dari Pengaturan toko (cached, ikut static shell). */
+/** Store contact from store settings (cached, part of the static shell). */
 export async function StoreContact() {
   const store = await getStoreInfo();
   return (

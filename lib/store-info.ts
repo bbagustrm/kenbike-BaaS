@@ -14,10 +14,10 @@ export type StoreInfo = {
 const FALLBACK: StoreInfo = { name: "KenBike", phone: null, email: null, address: null };
 
 /**
- * Info kontak toko untuk halaman publik (Kontak, kebijakan, footer).
- * store_settings admin-only → RPC public_store_info membuka kolom kontak saja,
- * sehingga cukup kunci anon (juga saat build/prerender di CI).
- * Di-cache; diperbarui lewat updateTag("store-info") saat admin menyimpan.
+ * Store contact info for public pages (Contact, policies, footer). store_settings is
+ * admin-only, so the public_store_info RPC exposes just the contact columns to the anon
+ * key (also at build/prerender in CI). Cached; refreshed via updateTag("store-info")
+ * when the admin saves.
  */
 export async function getStoreInfo(): Promise<StoreInfo> {
   "use cache";
@@ -36,7 +36,7 @@ export async function getStoreInfo(): Promise<StoreInfo> {
   };
 }
 
-/** Nomor lokal "0812…" → tautan WhatsApp "62812…". */
+/** Local "0812…" number → WhatsApp link "62812…". */
 export function whatsappUrl(phone: string): string {
   const digits = phone.replace(/\D/g, "").replace(/^0/, "62");
   return `https://wa.me/${digits}`;

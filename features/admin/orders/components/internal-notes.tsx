@@ -12,7 +12,7 @@ import { addInternalNote } from "../actions";
 
 type Note = { id: string; note: string; adminName: string | null; createdAt: string };
 
-/** Catatan internal admin (tidak terlihat pembeli, tidak bisa diubah). */
+/** Admin internal notes (hidden from buyers, immutable). */
 export function InternalNotes({ orderId, notes }: { orderId: string; notes: Note[] }) {
   const [text, setText] = useState("");
   const [pending, startTransition] = useTransition();

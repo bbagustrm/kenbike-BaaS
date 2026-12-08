@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Fallback konten admin selama data halaman dimuat. */
+/** Admin content fallback while page data loads. */
 export function AdminContentSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true">

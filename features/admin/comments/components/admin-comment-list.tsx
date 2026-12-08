@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { AdminComment } from "../queries";
 import { AdminReplyForm, CommentModeration } from "./comment-actions";
 
-/** Daftar pertanyaan + utas balasan untuk admin (server component). */
+/** Questions with their reply threads, for admins (server component). */
 export function AdminCommentList({ comments }: { comments: AdminComment[] }) {
   return (
     <ul className="divide-y rounded-xl border">

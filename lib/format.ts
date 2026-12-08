@@ -6,7 +6,7 @@ const rupiah = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 
-/** Harga disimpan sebagai rupiah utuh (bigint di DB). */
+/** Prices are whole rupiah (bigint in the DB). */
 export function formatRupiah(amount: number): string {
   return rupiah.format(amount);
 }

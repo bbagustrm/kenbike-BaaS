@@ -10,7 +10,7 @@ import "./setup";
 const PT_PER_MM = 72 / 25.4;
 const mm = (value: number) => value * PT_PER_MM;
 
-/** Barang yang muat di label lembaran (tinggi tetap); sisanya diringkas. */
+/** Items that fit on a fixed-height sheet label; the rest are summarized. */
 const maxItems = (heightMm: number) => Math.max(1, Math.floor((heightMm - 88) / 4.5));
 
 function itemLine(item: DocumentOrder["items"][number]) {
@@ -35,7 +35,7 @@ export function LabelPdf({
   const weight = totalWeightGram(order);
   const fixed = size.height !== null;
   const items = fixed ? order.items.slice(0, maxItems(size.height!)) : order.items;
-  /** Label tinggi tetap: batasi teks panjang agar semuanya muat di satu halaman. */
+  /** Fixed-height label: truncate long text so everything fits on one page. */
   const clamp = (lines: number) =>
     fixed ? { maxLines: lines, textOverflow: "ellipsis" as const } : {};
   const hidden = order.items.length - items.length;
@@ -43,7 +43,7 @@ export function LabelPdf({
 
   return (
     <Document title={`Resi ${order.orderNumber}`} author={store.name} creator={store.name}>
-      {/* Tanpa height → react-pdf menyesuaikan tinggi halaman dengan isi (kertas roll). */}
+      {/* No height: react-pdf sizes the page to its content (roll paper). */}
       <Page
         size={size.height === null ? { width: mm(size.width) } : [mm(size.width), mm(size.height)]}
         style={s.page}
@@ -56,7 +56,7 @@ export function LabelPdf({
         </View>
 
         <View style={[s.rule, { alignItems: "center" }]}>
-          {/* Image react-pdf bukan <img> HTML — tidak punya atribut alt. */}
+          {/* react-pdf's Image is not an HTML <img> and has no alt attribute. */}
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
           <Image src={{ data: barcode, format: "png" }} style={s.barcode} />
           <Text style={s.code}>{code}</Text>

@@ -10,7 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { setConversationStatus } from "../actions";
 import type { ConversationStatus } from "../schemas";
 
-/** Admin: tandai selesai / buka kembali percakapan. */
+/** Admin: mark a conversation done or reopen it. */
 export function ConversationStatusButton({
   conversationId,
   status,

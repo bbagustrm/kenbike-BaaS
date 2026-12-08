@@ -20,7 +20,7 @@ import { slugify } from "@/lib/slug";
 
 import type { ProductFormValues } from "../schemas";
 
-/** Kartu satu bagian form produk. */
+/** Card for one product form section. */
 export function FormSection({
   title,
   description,
@@ -54,7 +54,7 @@ export function ProductInfoSection({
   onSlugEdited,
 }: {
   categories: { id: string; label: string }[];
-  /** Slug mengikuti nama (produk baru, sampai slug diubah manual). */
+  /** Slug follows the name (new products, until edited manually). */
   autoSlug: boolean;
   onSlugEdited: () => void;
 }) {
@@ -185,7 +185,7 @@ export function PackagingSection() {
   );
 }
 
-/** Angka dari input number; kosong → null (untuk field opsional). */
+/** Number from a number input; empty → null (optional fields). */
 const numberOrNull = (v: unknown) => (v === "" || v === null ? null : Number(v));
 
 export function PreorderSection() {

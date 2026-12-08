@@ -42,11 +42,11 @@ export type AdminProductRow = {
   priceMax: number | null;
   stockAvailable: number;
   lowStock: boolean;
-  /** Semua varian (aktif dulu) untuk panel stok di daftar produk. */
+  /** All variants (active first) for the stock panel in the product list. */
   variants: AdminProductRowVariant[];
 };
 
-/** Daftar produk admin (termasuk nonaktif) beserta ringkasan stok. Tanpa cache. */
+/** Admin product list (including inactive) with stock summary. Uncached. */
 export async function listAdminProducts(params: AdminProductListParams) {
   const supabase = await createClient();
 
@@ -87,7 +87,7 @@ export async function listAdminProducts(params: AdminProductListParams) {
     const active = p.variants.filter((v) => v.is_active);
     const prices = active.map((v) => v.price);
     const perVariant = active.map((v) => stock.get(v.id)?.available ?? 0);
-    // Urut: aktif dulu, lalu sesuai urutan nilai opsi (Warna lalu Ukuran, dst.).
+    // Order: active first, then by option value order (Color, then Size, ...).
     const variants = [...p.variants]
       .sort(
         (a, b) =>
@@ -155,8 +155,8 @@ export type AdminProductDetail = {
 };
 
 /**
- * Produk lengkap untuk form admin. Varian nonaktif ikut dimuat; varian yang
- * mapping opsinya tidak lengkap (opsi sudah dihapus) tidak dimasukkan ke form.
+ * Full product for the admin form. Includes inactive variants; skips variants whose
+ * option mapping is incomplete (option deleted).
  */
 export async function getAdminProduct(id: string): Promise<AdminProductDetail | null> {
   const supabase = await createClient();
@@ -185,8 +185,7 @@ export async function getAdminProduct(id: string): Promise<AdminProductDetail | 
   const valueIdsOf = (v: (typeof data.variants)[number]) =>
     v.option_values.map((ov) => ov.option_value_id);
 
-  // Ukuran paket disimpan per varian di DB tetapi dikelola satu untuk produk:
-  // ambil dari varian aktif pertama.
+  // Parcel size is stored per variant but managed per product: use the first active variant.
   const pkg =
     [...data.variants].sort((a, b) => Number(b.is_active) - Number(a.is_active))[0] ?? null;
 
@@ -234,7 +233,7 @@ export async function getAdminProduct(id: string): Promise<AdminProductDetail | 
   };
 }
 
-/** Kategori untuk dropdown form (sub-kategori ditandai induknya). */
+/** Categories for the form dropdown (children labelled with their parent). */
 export async function listCategoryOptions() {
   const supabase = await createClient();
   const { data, error } = await supabase

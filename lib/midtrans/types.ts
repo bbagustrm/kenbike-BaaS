@@ -1,4 +1,4 @@
-/** Item Snap (`item_details`). Jumlah price × quantity wajib = gross_amount. */
+/** Snap item (`item_details`). The sum of price × quantity must equal gross_amount. */
 export type SnapItem = {
   id: string;
   name: string;
@@ -12,7 +12,7 @@ export type SnapCustomer = {
   phone?: string;
 };
 
-/** Notifikasi/status transaksi Midtrans (field yang dipakai saja). */
+/** Midtrans notification/transaction status (only the fields we use). */
 export type MidtransTransaction = {
   order_id: string;
   status_code: string;

@@ -13,9 +13,9 @@ import { type ProductListParams, SORT_OPTIONS, productListHref } from "../search
 import type { Category } from "../types";
 
 /**
- * Filter daftar produk sebagai form GET (next/form: navigasi client-side,
- * tetap berfungsi tanpa JavaScript), dan state-nya selalu ada di URL (bisa dibagikan/bookmark).
- * Mengubah urutan langsung mengirim form.
+ * Product list filters as a GET form (next/form: client-side navigation that also
+ * works without JS); state lives in the URL, so it can be shared. Changing the sort
+ * submits immediately.
  */
 export function CatalogFilters({
   params,

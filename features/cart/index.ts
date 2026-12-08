@@ -1,4 +1,4 @@
-// Public API keranjang (aman untuk client). Server Actions ada di ./actions.
+// Public cart API (client-safe). Server Actions live in ./actions.
 export { CartButton } from "./components/cart-button";
 export { CartLines } from "./components/cart-lines";
 export { CartSync } from "./components/cart-sync";

@@ -19,10 +19,7 @@ import type { Area } from "../types";
 const MIN_QUERY = 3;
 const DEBOUNCE_MS = 350;
 
-/**
- * Pilih kecamatan/kota dari Biteship. Hasil pencarian dimuat lewat Server
- * Action (API key tetap di server) dengan debounce.
- */
+/** Biteship district/city picker. Debounced search via a Server Action (API key stays server-side). */
 export function AreaPicker({
   value,
   onChange,

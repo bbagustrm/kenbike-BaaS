@@ -9,7 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 import { adminOpenOrderConversation, openOrderConversation } from "../actions";
 
-/** Buka chat untuk pesanan ini (dibuat bila belum ada). `admin` → inbox admin. */
+/** Opens this order's chat (created if missing). `admin` → admin inbox. */
 export function OrderChatButton({
   orderId,
   admin = false,
@@ -27,7 +27,7 @@ export function OrderChatButton({
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
-          // Sukses → redirect di server; yang kembali ke sini hanya error.
+          // Success redirects on the server; only errors come back here.
           const result = await (admin ? adminOpenOrderConversation : openOrderConversation)(
             orderId,
           );

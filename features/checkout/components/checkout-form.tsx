@@ -33,9 +33,8 @@ const rateId = (r: Pick<ShippingRate, "courierCode" | "serviceCode">) =>
   `${r.courierCode}:${r.serviceCode}`;
 
 /**
- * Checkout satu halaman: alamat → kurir → catatan → ringkasan → Bayar.
- * Total yang tampil dikirim ke server sebagai `expectedTotal`; server menolak
- * bila hitungannya berbeda (harga/ongkir berubah).
+ * One-page checkout: address → courier → note → summary → pay. The displayed total
+ * goes to the server as `expectedTotal`, which rejects it if prices or shipping changed.
  */
 export function CheckoutForm({ addresses }: { addresses: Address[] }) {
   const router = useRouter();
@@ -46,20 +45,20 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
   const [addressId, setAddressId] = useState(
     () => (shippable.find((a) => a.isDefault) ?? shippable[0])?.id ?? "",
   );
-  // Alamat terpilih bisa hilang (dihapus di tab lain) → jatuh ke alamat pertama.
+  // The selected address may vanish (deleted in another tab); fall back to the first.
   const selectedAddressId = shippable.some((a) => a.id === addressId)
     ? addressId
     : (shippable[0]?.id ?? "");
 
   const [rates, setRates] = useState<RatesState>({ status: "idle" });
-  // Dinaikkan untuk memuat ulang ongkir (tombol "Coba lagi", total berubah).
+  // Bumped to reload rates ("Coba lagi" button, total changed).
   const [attempt, setAttempt] = useState(0);
   const reloadRates = () => setAttempt((n) => n + 1);
   const [rateKey, setRateKey] = useState("");
   const [note, setNote] = useState("");
   const [paying, startPaying] = useTransition();
 
-  // Ongkir bergantung pada alamat & isi keranjang (berat) → hitung ulang bila berubah.
+  // Rates depend on the address and cart weight; recompute when they change.
   const cartKey = (lines ?? []).map((l) => `${l.variantId}:${l.quantity}`).join(",");
   const quoteKey = `${selectedAddressId}|${cartKey}|${attempt}`;
   useEffect(() => {
@@ -105,7 +104,7 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
         if ("reason" in result) {
           reloadRates();
         } else if (result.orderNumber) {
-          // Order sudah dibuat tetapi Snap gagal → lanjutkan dari halaman pesanan.
+          // Order created but Snap failed: continue from the order page.
           markCartOrdered();
           router.push(`/checkout/finish?order=${result.orderNumber}`);
         }

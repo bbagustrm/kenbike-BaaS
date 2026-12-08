@@ -18,7 +18,7 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
   if (!parsed.success) return validationError(parsed.error, values);
 
   const supabase = await createClient();
-  // RLS membatasi ke baris milik sendiri; column grant hanya mengizinkan kolom ini.
+  // RLS limits this to the user's own row; column grants allow only these columns.
   const { error } = await supabase
     .from("profiles")
     .update({ full_name: parsed.data.fullName, phone: parsed.data.phone })

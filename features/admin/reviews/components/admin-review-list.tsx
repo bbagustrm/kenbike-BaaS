@@ -12,7 +12,7 @@ import { deleteReview } from "../actions";
 import type { AdminReview } from "../queries";
 import { ReviewReplyDialog } from "./review-reply-dialog";
 
-/** Daftar ulasan admin (server component) dengan aksi balas & hapus. */
+/** Admin review list (server component) with reply and delete actions. */
 export function AdminReviewList({ reviews }: { reviews: AdminReview[] }) {
   return (
     <ul className="divide-y rounded-xl border">

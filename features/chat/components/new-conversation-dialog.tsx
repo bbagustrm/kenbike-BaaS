@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { startConversation } from "../actions";
 import { MAX_MESSAGE_LENGTH } from "../schemas";
 
-/** Pembeli: mulai chat umum (mis. tanya stok/ukuran). Sukses → diarahkan ke percakapan. */
+/** Buyer: start a general chat (e.g. stock/size questions); redirects to it on success. */
 export function NewConversationDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const id = useId();
   const [open, setOpen] = useState(defaultOpen);
@@ -46,7 +46,7 @@ export function NewConversationDialog({ defaultOpen = false }: { defaultOpen?: b
             event.preventDefault();
             const data = new FormData(event.currentTarget);
             startTransition(async () => {
-              // Sukses → redirect di server; yang kembali ke sini hanya error.
+              // Success redirects on the server; only errors come back here.
               const result = await startConversation({
                 subject: String(data.get("subject") ?? ""),
                 body: String(data.get("body") ?? ""),

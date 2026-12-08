@@ -10,8 +10,8 @@ import { useCartStore } from "../store";
 import type { CartLine } from "../types";
 
 /**
- * Subtotal + satu tombol di drawer: tamu → "Masuk untuk checkout",
- * user login → "Checkout" (/checkout mengecek alamat).
+ * Drawer subtotal with one button: guests get "Masuk untuk checkout", signed-in users
+ * "Checkout" (/checkout checks the address).
  */
 export function CartSummary({ lines, onNavigate }: { lines: CartLine[]; onNavigate?: () => void }) {
   const userId = useCartStore((s) => s.userId);

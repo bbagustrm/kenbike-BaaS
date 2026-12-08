@@ -76,7 +76,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
         </CardContent>
       </Card>
 
-      {/* key: reset form ke data terbaru setelah disimpan / di-refresh. */}
+      {/* key: reset the form to fresh data after save/refresh. */}
       <ProductForm
         key={JSON.stringify(product.form)}
         productId={product.id}

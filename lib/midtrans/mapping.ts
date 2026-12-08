@@ -6,10 +6,9 @@ type AttemptStatus = Database["public"]["Enums"]["payment_attempt_status"];
 type PaymentStatus = Database["public"]["Enums"]["payment_status"];
 
 /**
- * Status transaksi Midtrans → status attempt (`payments.status`) dan, bila
- * relevan, status order. `order: null` = status order tidak berubah:
- * attempt yang gagal/ditolak/dibatalkan tidak menggagalkan order karena
- * pembeli masih bisa membayar ulang; kadaluarsa order diurus cron.
+ * Midtrans transaction status → attempt status (`payments.status`) and, where relevant,
+ * order status. `order: null` leaves the order unchanged: a failed/denied/cancelled
+ * attempt doesn't fail the order since the buyer can pay again; cron handles expiry.
  */
 export function mapMidtransStatus(
   transactionStatus: string,
@@ -44,8 +43,8 @@ const NAME_MAX = 50;
 const ID_MAX = 50;
 
 /**
- * `item_details` Snap dari baris order + ongkir sebagai item terpisah.
- * Melempar error bila jumlahnya tidak sama dengan total (Midtrans menolaknya).
+ * Snap `item_details` from the order lines plus shipping as its own item. Throws if
+ * the sum differs from the total (Midtrans would reject it).
  */
 export function buildSnapItems(
   lines: readonly {
@@ -84,15 +83,15 @@ export function buildSnapItems(
 }
 
 const MINUTE = 60_000;
-/** Snap selalu berakhir ≥ 15 menit sebelum order kadaluarsa (docs/PRD.md §3.4). */
+/** Snap always ends ≥ 15 minutes before the order expires (docs/PRD.md §3.4). */
 export const PAYMENT_BUFFER_MS = 15 * MINUTE;
 const MAX_ATTEMPT_MS = 23 * 60 * MINUTE + 45 * MINUTE;
-/** Attempt baru minimal punya waktu bayar sepanjang ini. */
+/** Minimum payment window for a new attempt. */
 export const MIN_ATTEMPT_MS = 5 * MINUTE;
 
 /**
- * Batas waktu attempt pembayaran baru: MIN(now + 23j45m, order.expires_at − 15m),
- * dibulatkan ke bawah per menit. Null bila sisa waktunya terlalu pendek.
+ * Deadline for a new payment attempt: MIN(now + 23h45m, order.expires_at − 15m),
+ * floored to the minute. Null if too little time is left.
  */
 export function paymentAttemptExpiry(
   now: Date,
@@ -107,12 +106,12 @@ export function paymentAttemptExpiry(
   return { expiresAt: new Date(now.getTime() + durationMinutes * MINUTE), durationMinutes };
 }
 
-/** Format waktu Midtrans: "YYYY-MM-DD HH:mm:ss +0000" (UTC). */
+/** Midtrans time format: "YYYY-MM-DD HH:mm:ss +0000" (UTC). */
 export function midtransTime(date: Date): string {
   return `${date.toISOString().slice(0, 19).replace("T", " ")} +0000`;
 }
 
-/** Kanal pembayaran untuk ditampilkan/dilaporkan, mis. "bca", "permata", "indomaret", "gopay". */
+/** Payment channel for display/reporting, e.g. "bca", "permata", "indomaret", "gopay". */
 export function paymentChannel(tx: {
   payment_type?: string;
   va_numbers?: { bank?: string }[];

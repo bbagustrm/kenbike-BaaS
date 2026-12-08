@@ -30,7 +30,7 @@ type AddressFormDialogProps = {
   address?: Address;
   trigger: React.ReactElement;
   triggerLabel: React.ReactNode;
-  /** Dipanggil setelah tersimpan (mis. lanjut ke checkout). */
+  /** Called after saving (e.g. to continue to checkout). */
   onSaved?: () => void;
 };
 
@@ -52,7 +52,7 @@ export function AddressFormDialog({
             Alamat dipakai untuk menghitung ongkir dan pengiriman.
           </DialogDescription>
         </DialogHeader>
-        {/* Dirender ulang setiap dialog dibuka agar state form kembali bersih. */}
+        {/* Remounted on every open so the form state starts clean. */}
         {open && (
           <AddressForm
             address={address}

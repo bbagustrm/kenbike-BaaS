@@ -5,14 +5,14 @@ import { useEffect } from "react";
 import { syncCartSession, useCartStore } from "../store";
 
 /**
- * Menjembatani session (dibaca di server) ke store keranjang. Dirender ulang
- * oleh server setelah login/logout, sehingga perubahan userId memicu sinkronisasi.
+ * Bridges the server-read session to the cart store. The server re-renders it after
+ * sign-in/out, so a userId change triggers a sync.
  */
 export function CartSync({ userId }: { userId: string | null }) {
   const hydrated = useCartStore((s) => s.hydrated);
 
   useEffect(() => {
-    // Baca localStorage setelah mount (persist memakai skipHydration).
+    // Read localStorage after mount (persist uses skipHydration).
     void Promise.resolve(useCartStore.persist.rehydrate()).then(() =>
       useCartStore.setState({ hydrated: true }),
     );

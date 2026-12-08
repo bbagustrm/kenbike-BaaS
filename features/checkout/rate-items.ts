@@ -1,6 +1,6 @@
 import type { RateItem } from "@/lib/biteship/types";
 
-/** Baris keranjang + data paket varian (berat & dimensi per unit). */
+/** Cart line with the variant's parcel data (per-unit weight and dimensions). */
 export type ShippableLine = {
   name: string;
   price: number;
@@ -11,7 +11,7 @@ export type ShippableLine = {
   heightCm: number;
 };
 
-/** Barang untuk Rates API Biteship (berat per unit dalam gram, dimensi dalam cm). */
+/** Items for the Biteship Rates API (per-unit weight in grams, dimensions in cm). */
 export function toRateItems(lines: readonly ShippableLine[]): RateItem[] {
   return lines
     .filter((l) => l.quantity > 0)

@@ -2,7 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
-/** Batas per pengguna per menit untuk Server Action sensitif. */
+/** Per-user, per-minute limits for sensitive Server Actions. */
 export const RATE_LIMITS = {
   searchAreas: { limit: 30, windowSeconds: 60 },
   shippingRates: { limit: 20, windowSeconds: 60 },
@@ -23,9 +23,9 @@ export type RateLimitedAction = keyof typeof RATE_LIMITS;
 export const RATE_LIMITED_MESSAGE = "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
 
 /**
- * true = boleh lanjut. Fail-open: bila pengecekan gagal (DB bermasalah),
- * permintaan tetap diizinkan dan error dicatat — rate limit adalah lapisan
- * tambahan, bukan satu-satunya pengaman (RLS & validasi tetap berlaku).
+ * true = allowed. Fails open: if the check errors (DB trouble), the request proceeds
+ * and the error is logged; rate limiting is an extra layer, not the only guard (RLS
+ * and validation still apply).
  */
 export async function rateLimit(action: RateLimitedAction, subject: string): Promise<boolean> {
   const { limit, windowSeconds } = RATE_LIMITS[action];

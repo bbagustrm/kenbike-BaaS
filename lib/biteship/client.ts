@@ -9,7 +9,7 @@ import type { Area, BiteshipArea, BiteshipPricing, RateItem, ShippingRate } from
 const BASE_URL = "https://api.biteship.com";
 const TIMEOUT_MS = 10_000;
 
-/** Error Biteship dengan pesan yang aman ditampilkan ke pengguna. */
+/** Biteship error with a message safe to show users. */
 export class BiteshipError extends Error {
   constructor(
     message: string,
@@ -45,7 +45,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = (await res.json().catch(() => null)) as
     ({ success?: boolean; error?: string; code?: number } & T) | null;
   if (!res.ok || !body || body.success === false) {
-    // Detail dari Biteship dicatat di server, pesan ke pengguna tetap umum.
+    // Log Biteship's details server-side; keep the user message generic.
     log("error", "biteship.request_failed", {
       path: path.split("?")[0],
       status: res.status,
@@ -57,14 +57,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body;
 }
 
-/** Cari kecamatan/kota/kode pos untuk autocomplete alamat (Maps API). */
+/** Searches districts/cities/postal codes for address autocomplete (Maps API). */
 export async function searchAreas(input: string): Promise<Area[]> {
   const params = new URLSearchParams({ countries: "ID", input, type: "single" });
   const data = await request<{ areas?: BiteshipArea[] }>(`/v1/maps/areas?${params}`);
   return (data.areas ?? []).filter((a) => a.country_code === "ID").map(toArea);
 }
 
-/** Opsi ongkir dari area asal ke area tujuan untuk barang yang diberikan. */
+/** Shipping rates from origin to destination area for the given items. */
 export async function getRates(input: {
   originAreaId: string;
   destinationAreaId: string;
@@ -99,7 +99,7 @@ export type CreateBiteshipOrderInput = {
   items: RateItem[];
 };
 
-/** Buat order pengiriman (kurir dijadwalkan pickup). */
+/** Creates a shipment order (schedules courier pickup). */
 export async function createOrder(input: CreateBiteshipOrderInput): Promise<{
   id: string;
   status: string;
@@ -142,7 +142,7 @@ export async function createOrder(input: CreateBiteshipOrderInput): Promise<{
   };
 }
 
-/** Batalkan order pengiriman (hanya bisa sebelum kurir mengambil paket). */
+/** Cancels a shipment order (only before the courier picks it up). */
 export async function cancelOrder(biteshipOrderId: string, reason: string): Promise<void> {
   await request(`/v1/orders/${encodeURIComponent(biteshipOrderId)}`, {
     method: "DELETE",

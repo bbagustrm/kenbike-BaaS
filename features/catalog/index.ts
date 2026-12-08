@@ -1,5 +1,5 @@
-// Public API yang aman untuk client & server. Query (server-only) diimpor
-// langsung dari "@/features/catalog/queries".
+// Public API, safe for client and server. Import server-only queries from
+// "@/features/catalog/queries".
 export { CatalogFilters } from "./components/catalog-filters";
 export { CatalogPagination } from "./components/catalog-pagination";
 export { ProductCard } from "./components/product-card";

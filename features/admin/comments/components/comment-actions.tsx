@@ -12,7 +12,7 @@ import { MAX_COMMENT_LENGTH } from "@/features/comments/types";
 
 import { adminReplyComment, deleteComment, setCommentHidden } from "../actions";
 
-/** Sembunyikan/tampilkan + hapus untuk satu komentar atau balasan. */
+/** Hide/show and delete for one comment or reply. */
 export function CommentModeration({
   commentId,
   hidden,
@@ -57,7 +57,7 @@ export function CommentModeration({
   );
 }
 
-/** Form balasan admin (tampil dengan badge Admin di halaman produk). */
+/** Admin reply form (shown with an Admin badge on the product page). */
 export function AdminReplyForm({ productId, commentId }: { productId: string; commentId: string }) {
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");

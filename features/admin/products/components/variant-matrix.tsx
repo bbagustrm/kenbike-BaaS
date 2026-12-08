@@ -28,8 +28,8 @@ const BULK_FIELDS = [
 type BulkKey = (typeof BULK_FIELDS)[number]["key"];
 
 /**
- * Matriks varian. Baris dibuat otomatis dari kombinasi opsi (lihat
- * ProductForm); admin mengisi SKU, harga, stok, dan status aktif.
+ * Variant matrix. Rows come from option combinations (see ProductForm); the admin
+ * fills in SKU, price, stock, and active status.
  */
 export function VariantMatrix() {
   const { control, register, setValue, getValues, formState } = useFormContext<ProductFormValues>();

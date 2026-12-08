@@ -22,8 +22,8 @@ const NOT_LOGGED_IN: CartResult = {
 };
 
 /**
- * Lengkapi item dengan data produk & stok terbaru. Varian yang tidak lagi
- * terlihat (nonaktif / dihapus) tidak dikembalikan. Urutan mengikuti `items`.
+ * Enriches items with current product and stock data. Variants no longer visible
+ * (inactive/deleted) are dropped. Keeps the order of `items`.
  */
 async function resolveLines(supabase: Supabase, items: CartItem[]): Promise<CartLine[]> {
   if (items.length === 0) return [];
@@ -88,7 +88,7 @@ async function userLines(supabase: Supabase): Promise<CartResult> {
 }
 
 // ------------------------------------------------------------------
-// Tamu: keranjang ada di localStorage; server hanya melengkapi datanya.
+// Guests: the cart lives in localStorage; the server only enriches it.
 // ------------------------------------------------------------------
 
 export async function getGuestCartLines(input: unknown): Promise<CartResult> {
@@ -99,7 +99,7 @@ export async function getGuestCartLines(input: unknown): Promise<CartResult> {
 }
 
 // ------------------------------------------------------------------
-// User login: keranjang di tabel cart_items (RLS: hanya milik sendiri).
+// Signed-in users: the cart lives in cart_items (RLS: own rows only).
 // ------------------------------------------------------------------
 
 export async function getUserCart(): Promise<CartResult> {
@@ -109,8 +109,8 @@ export async function getUserCart(): Promise<CartResult> {
 }
 
 /**
- * Dipanggil sekali setelah login bila keranjang tamu berisi. Cart DB yang
- * sudah berisi dipertahankan; bila kosong, isi keranjang tamu dipindahkan.
+ * Called once after sign-in when the guest cart has items. A non-empty DB cart is
+ * kept; an empty one receives the guest cart.
  */
 export async function syncGuestCart(
   input: unknown,
@@ -133,8 +133,8 @@ const changeSchema = z.object({
 });
 
 /**
- * Tambah (`mode: "add"`) atau set (`mode: "set"`) jumlah varian di cart DB.
- * Jumlah dibatasi stok tersedia & MAX_PER_ITEM; jumlah 0 pada mode set = hapus.
+ * Adds to (`mode: "add"`) or sets (`mode: "set"`) a variant's quantity in the DB cart,
+ * capped by available stock and MAX_PER_ITEM; 0 in set mode removes it.
  */
 export async function changeUserCart(input: unknown, mode: "add" | "set"): Promise<CartResult> {
   const { supabase, userId } = await session();
@@ -200,8 +200,8 @@ export async function changeUserCart(input: unknown, mode: "add" | "set"): Promi
 }
 
 /**
- * "Beli lagi": masukkan barang dari order lama ke keranjang. Harga mengikuti
- * harga sekarang; varian yang tidak dijual lagi / habis dilewati.
+ * "Buy again": adds a past order's items to the cart at current prices, skipping
+ * variants that are discontinued or sold out.
  */
 export async function addOrderItemsToCart(orderNumber: string): Promise<CartResult> {
   const { supabase, userId } = await session();

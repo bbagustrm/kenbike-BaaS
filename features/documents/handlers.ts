@@ -18,7 +18,7 @@ import { pdfResponse, renderInvoicePdf, renderLabelPdf } from "./render";
 
 const notFound = () => Response.json({ error: "Tidak ditemukan" }, { status: 404 });
 
-/** Login + rate limit; `admin` = wajib admin (selain itu 404, sama seperti halaman admin). */
+/** Sign-in and rate limit; `admin` requires admin (else 404, like admin pages). */
 async function authorize(admin: boolean) {
   const user = await getCurrentUser();
   if (!user) return Response.json({ error: "Silakan masuk terlebih dahulu" }, { status: 401 });
@@ -38,7 +38,7 @@ async function render(kind: "Invoice" | "Resi", orderNumber: string, make: () =>
   }
 }
 
-/** Invoice milik pembeli yang login (RLS memastikan kepemilikan). */
+/** The signed-in buyer's invoice (RLS enforces ownership). */
 export async function customerInvoice(orderNumber: string): Promise<Response> {
   const user = await authorize(false);
   if (user instanceof Response) return user;

@@ -21,7 +21,7 @@ export const commentSchema = z
   .min(1, { error: "Tulis komentar dulu" })
   .max(MAX_COMMENT_LENGTH, { error: `Komentar maksimal ${MAX_COMMENT_LENGTH} karakter` });
 
-/** Balasan dari kolom jsonb RPC; item tidak valid dibuang. */
+/** Replies from the RPC's jsonb column; invalid items are dropped. */
 export function parseReplies(value: unknown): CommentReply[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {

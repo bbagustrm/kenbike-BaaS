@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Area Biteship yang dipilih lewat autocomplete (kecamatan, kota, provinsi, kode pos). */
+/** Biteship area picked via autocomplete (district, city, province, postal code). */
 export const areaSchema = z.object(
   {
     id: z.string().trim().min(1).max(100),

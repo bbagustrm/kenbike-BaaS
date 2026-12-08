@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { inboxQuery } from "../inbox-params";
 import type { InboxItem, InboxParams } from "../queries";
 
-/** Daftar percakapan admin (server component). */
+/** Admin conversation list (server component). */
 export function InboxList({
   items,
   params,

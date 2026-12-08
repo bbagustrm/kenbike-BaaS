@@ -60,7 +60,7 @@ export function AdminSidebar() {
               <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
                 K
               </span>
-              {/* Saat sidebar diciutkan hanya logo "K" yang tampil. */}
+              {/* Only the "K" logo shows when the sidebar is collapsed. */}
               <span className="truncate font-semibold group-data-[collapsible=icon]:hidden">
                 KenBike Admin
               </span>
@@ -83,8 +83,8 @@ export function AdminSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>Kelola</SidebarGroupLabel>
           <SidebarGroupContent>
-            {/* usePathname() adalah data request pada route dinamis → di dalam Suspense;
-                fallback-nya menu yang sama tanpa sorotan aktif (masuk static shell). */}
+            {/* usePathname() is request data on dynamic routes, hence Suspense; the fallback
+                is the same menu without the active highlight (static shell). */}
             <Suspense fallback={<NavItems pathname={null} />}>
               <ActiveNavItems />
             </Suspense>

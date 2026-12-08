@@ -24,7 +24,7 @@ import { ProductGallery } from "./product-gallery";
 
 type ProductViewProps = {
   product: ProductDetail;
-  /** Stok tersedia per varian; tidak di-cache sehingga di-stream terpisah. */
+  /** Available stock per variant; uncached, so it streams separately. */
   availabilityPromise: Promise<Record<string, number>>;
 };
 
@@ -107,7 +107,7 @@ export function ProductView({ product, availabilityPromise }: ProductViewProps) 
   );
 }
 
-/** Di bawah/sama dengan angka ini stok ditampilkan menonjol ("Stok tinggal N"). */
+/** At or below this, stock is highlighted ("Stok tinggal N"). */
 const LOW_STOCK_NOTICE = 10;
 
 function PurchaseOptions({
@@ -126,7 +126,7 @@ function PurchaseOptions({
   const [adding, startAdding] = useTransition();
   const variant = findVariant(product.options, product.variants, selection);
   const stock = variant ? (availability[variant.id] ?? 0) : 0;
-  // Jumlah yang sudah di keranjang ikut membatasi, agar total tidak melebihi stok.
+  // Count what's already in the cart so the total never exceeds stock.
   const inCart = useCartStore((s) => {
     if (!variant) return 0;
     const items = s.lines ?? s.guestItems;

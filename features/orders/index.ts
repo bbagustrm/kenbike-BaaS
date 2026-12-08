@@ -1,4 +1,4 @@
-// Public API pesanan customer. Query server-only ada di ./queries.
+// Public customer orders API. Server-only queries live in ./queries.
 export { BuyAgainButton } from "./components/buy-again-button";
 export { OrderFilters, ordersHref } from "./components/order-filters";
 export { OrderList } from "./components/order-list";

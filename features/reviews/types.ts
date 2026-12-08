@@ -1,9 +1,9 @@
 import { publicEnv } from "@/lib/env/public";
 
 export const REVIEW_PHOTO_BUCKET = "review-photos";
-/** Ulasan yang tampil langsung di halaman produk; sisanya lewat "Tampilkan semua". */
+/** Reviews shown inline on the product page; the rest via "Tampilkan semua". */
 export const REVIEW_PREVIEW_COUNT = 2;
-/** Jumlah per muat di modal (infinite scroll). */
+/** Page size in the modal (infinite scroll). */
 export const REVIEW_PAGE_SIZE = 5;
 
 export type ProductReview = {
@@ -22,7 +22,7 @@ export type ReviewCursor = { at: string; id: string };
 
 export type RatingDistribution = Record<1 | 2 | 3 | 4 | 5, number>;
 
-/** URL publik foto ulasan (bucket publik → bisa lewat next/image). */
+/** Public review photo URL (public bucket, so next/image works). */
 export function reviewPhotoUrl(path: string): string {
   return `${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${REVIEW_PHOTO_BUCKET}/${path
     .split("/")
@@ -54,7 +54,7 @@ export function toProductReview(row: {
   };
 }
 
-/** Distribusi dari jsonb {"1": n, ...}; nilai tak dikenal → 0. */
+/** Distribution from jsonb {"1": n, ...}; unknown values → 0. */
 export function toDistribution(value: unknown): RatingDistribution {
   const source = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const pick = (star: number) => {

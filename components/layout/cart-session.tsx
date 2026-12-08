@@ -2,8 +2,8 @@ import { CartSync } from "@/features/cart";
 import { getCurrentUser } from "@/lib/auth/session";
 
 /**
- * Memberi tahu store keranjang siapa user saat ini. Membaca session, jadi
- * dirender di dalam <Suspense>; dirender ulang setelah login/logout.
+ * Tells the cart store who the current user is. Reads the session, so it renders
+ * inside <Suspense> and re-renders after sign-in/out.
  */
 export async function CartSession() {
   const user = await getCurrentUser();

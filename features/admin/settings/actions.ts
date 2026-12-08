@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { assertAdminAction } from "../guard";
 import { storeSettingsSchema } from "./schemas";
 
-/** Simpan alamat toko: ubah baris aktif bila ada, selain itu buat baru. */
+/** Saves the store address: update the active row if any, else insert one. */
 export async function saveStoreSettings(input: unknown): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;

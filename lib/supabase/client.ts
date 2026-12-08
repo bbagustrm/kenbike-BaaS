@@ -3,7 +3,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env/public";
 import type { Database } from "@/types/database.types";
 
-/** Client untuk Client Components. Utamakan Server Actions untuk mutasi. */
+/** Client for Client Components. Prefer Server Actions for mutations. */
 export function createClient() {
   return createBrowserClient<Database>(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,

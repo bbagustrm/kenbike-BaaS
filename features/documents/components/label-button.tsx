@@ -36,7 +36,7 @@ import {
   parseLabelSize,
 } from "../label-size";
 
-/** Ukuran terakhir disimpan per perangkat (printer admin biasanya tetap). */
+/** Last size is saved per device (the admin's printer rarely changes). */
 const STORAGE_KEY = "kenbike:label-size";
 const CHANGE_EVENT = "kenbike:label-size";
 
@@ -61,7 +61,7 @@ function remember(query: string) {
   try {
     localStorage.setItem(STORAGE_KEY, query);
   } catch {
-    // Mode privat / storage diblokir — cukup tidak diingat.
+    // Private mode or blocked storage: just don't remember it.
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
@@ -157,7 +157,7 @@ function CustomSizeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <form
-          // key: isi ulang nilai awal setiap kali dialog dibuka.
+          // key: reset initial values each time the dialog opens.
           key={String(open)}
           className="space-y-4"
           onSubmit={(event) => {

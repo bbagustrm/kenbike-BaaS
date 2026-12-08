@@ -1,25 +1,25 @@
 import type { NextConfig } from "next";
 
 /**
- * Security headers untuk semua route.
- * Didefinisikan di file ini (bukan di lib/) karena `next start` di Node tidak
- * bisa me-require modul TypeScript lain dari next.config.ts.
+ * Security headers for every route.
+ * Defined here (not in lib/) because `next start` on Node can't require other
+ * TypeScript modules from next.config.ts.
  *
- * CSP tanpa nonce: nonce mewajibkan render dinamis dan tidak kompatibel dengan
- * Partial Prerendering (lihat docs Next "content-security-policy"), jadi
- * script inline diizinkan tetapi semua SUMBER eksternal dibatasi ke daftar ini.
+ * CSP without nonces: nonces force dynamic rendering and break Partial Prerendering
+ * (see the Next "content-security-policy" docs), so inline scripts are allowed but
+ * every external SOURCE is limited to this list.
  */
 type HeaderOptions = {
   supabaseUrl: string;
   isDev: boolean;
-  /** Situs dilayani lewat HTTPS → paksa HTTPS (HSTS, upgrade-insecure-requests). */
+  /** Site served over HTTPS → enforce HTTPS (HSTS, upgrade-insecure-requests). */
   https: boolean;
 };
 
 export function contentSecurityPolicy({ supabaseUrl, isDev, https }: HeaderOptions): string {
   const supabase = new URL(supabaseUrl);
   const supabaseWs = `wss://${supabase.host}`;
-  // Snap.js + popup pembayaran (sandbox & produksi).
+  // Snap.js + payment popup (sandbox and production).
   const midtrans = "https://*.midtrans.com";
 
   const directives: Record<string, string[]> = {
@@ -36,9 +36,9 @@ export function contentSecurityPolicy({ supabaseUrl, isDev, https }: HeaderOptio
     ],
     "font-src": ["'self'", "data:"],
     "connect-src": ["'self'", supabase.origin, supabaseWs, midtrans],
-    // Video YouTube di deskripsi produk (mode privasi, tanpa cookie pelacak).
+    // YouTube videos in product descriptions (privacy mode, no tracking cookies).
     "frame-src": [midtrans, "https://www.youtube-nocookie.com"],
-    // Login Google & redirect auth Supabase bisa terjadi lewat form (tanpa JS).
+    // Google sign-in and Supabase auth redirects may happen via form posts (no JS).
     "form-action": ["'self'", supabase.origin, "https://accounts.google.com"],
     "frame-ancestors": ["'none'"],
     "object-src": ["'none'"],
@@ -46,7 +46,7 @@ export function contentSecurityPolicy({ supabaseUrl, isDev, https }: HeaderOptio
   };
 
   const policy = Object.entries(directives).map(([key, values]) => `${key} ${values.join(" ")}`);
-  // Hanya di HTTPS: di http://localhost (next start, E2E) upgrade memutus redirect.
+  // HTTPS only: on http://localhost (next start, E2E) the upgrade breaks redirects.
   if (https) policy.push("upgrade-insecure-requests");
   return policy.join("; ");
 }
@@ -103,7 +103,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
-      // Gambar produk dari Supabase Storage (bucket publik) dan avatar Google.
+      // Product images from Supabase Storage (public bucket) and Google avatars.
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],

@@ -1,6 +1,6 @@
 import { formatRupiah } from "@/lib/format";
 
-/** Escape teks yang masuk ke HTML email (isi pesan, nama, dll. berasal dari pengguna). */
+/** Escapes text for email HTML (messages, names, etc. come from users). */
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -12,15 +12,15 @@ export function escapeHtml(value: string): string {
 
 type Layout = {
   title: string;
-  /** Paragraf teks polos (di-escape). */
+  /** Plain-text paragraphs (escaped). */
   paragraphs: string[];
-  /** Kutipan opsional, mis. potongan pesan. */
+  /** Optional quote, e.g. a message excerpt. */
   quote?: string;
   cta: { label: string; url: string };
   footer?: string;
 };
 
-/** HTML email sederhana (tabel + inline style agar tampil di Gmail/Outlook) + versi teks. */
+/** Simple email HTML (tables + inline styles for Gmail/Outlook) plus a text version. */
 export function renderEmail({ title, paragraphs, quote, cta, footer }: Layout) {
   const p = (text: string) =>
     `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#374151">${escapeHtml(text)}</p>`;

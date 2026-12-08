@@ -25,7 +25,7 @@ function paymentCustomer(user: { fullName: string | null; email: string | null }
   };
 }
 
-/** Cek ongkir isi keranjang ke alamat terpilih (dipanggil dari halaman checkout). */
+/** Shipping rates for the cart to the chosen address (from the checkout page). */
 export async function getShippingRates(addressId: string): Promise<ShippingQuote> {
   if (!z.uuid().safeParse(addressId).success) {
     return { ok: false, message: "Alamat tidak ditemukan." };
@@ -49,19 +49,19 @@ const checkoutSchema = z.object({
   courierCode: z.string().trim().min(1).max(50),
   serviceCode: z.string().trim().min(1).max(50),
   note: z.string().trim().max(500).optional(),
-  /** Total yang dilihat pembeli; ditolak bila berbeda dari hitungan server. */
+  /** Total the buyer saw; rejected if it differs from the server's. */
   expectedTotal: z.number().int().nonnegative(),
 });
 
 export type CheckoutResult =
   PaymentResult | { ok: false; reason: "total_changed" | "rate_unavailable"; message: string };
 
-/** Pesanan pending milik user yang baru saja dibuat (dianggap submit ganda). */
+/** The user's just-created pending order (treated as a double submit). */
 const DUPLICATE_WINDOW_MS = 2 * 60_000;
 
 /**
- * Inti checkout (docs/PRD.md §3.6 langkah 2–3): hitung ulang ongkir & total di
- * server → create_order (service role, profile_id dari session) → siapkan Snap.
+ * Core checkout (docs/PRD.md §3.6 steps 2–3): recompute shipping and total on the
+ * server → create_order (service role, profile_id from the session) → prepare Snap.
  */
 export async function createOrderAndPay(input: unknown): Promise<CheckoutResult> {
   const user = await getCurrentUser();
@@ -74,10 +74,10 @@ export async function createOrderAndPay(input: unknown): Promise<CheckoutResult>
   const supabase = await createClient();
   const customer = paymentCustomer(user);
 
-  // Ongkir dihitung ulang ke Biteship — angka dari client tidak dipakai.
+  // Shipping is re-quoted from Biteship; client numbers are not used.
   const quote = await quoteShipping(supabase, addressId);
   if (!quote.ok) {
-    // Keranjang kosong bisa berarti order sudah dibuat oleh klik sebelumnya.
+    // An empty cart may mean a previous click already created the order.
     const recent = await recentPendingOrder(user.id);
     if (recent) return preparePayment(recent, customer, { reuse: true });
     return { ok: false, message: quote.message };
@@ -149,7 +149,7 @@ async function recentPendingOrder(profileId: string): Promise<string | null> {
   return data?.id ?? null;
 }
 
-/** Order milik user yang login (RLS) berdasarkan nomor order. */
+/** The signed-in user's order by order number (RLS). */
 async function myOrderId(orderNumber: string): Promise<string | null> {
   if (!/^[A-Z0-9-]{1,30}$/.test(orderNumber)) return null;
   const { data } = await (
@@ -163,8 +163,8 @@ async function myOrderId(orderNumber: string): Promise<string | null> {
 }
 
 /**
- * Bayar order pending: `changeMethod` false = buka ulang Snap yang masih
- * berlaku; true = batalkan attempt lama lalu buat attempt baru (§3.6 langkah 8).
+ * Pays a pending order: `changeMethod` false reopens the still-valid Snap; true
+ * cancels the old attempt and creates a new one (§3.6 step 8).
  */
 export async function payOrder(orderNumber: string, changeMethod = false): Promise<PaymentResult> {
   const user = await getCurrentUser();
@@ -178,7 +178,7 @@ export async function payOrder(orderNumber: string, changeMethod = false): Promi
   return result;
 }
 
-/** Batalkan order yang belum dibayar: batalkan attempt Midtrans → RPC cancel_order. */
+/** Cancels an unpaid order: cancel the Midtrans attempt → cancel_order RPC. */
 export async function cancelMyOrder(
   orderNumber: string,
 ): Promise<{ status: "success" | "error"; message: string }> {
@@ -199,7 +199,7 @@ export async function cancelMyOrder(
     return { status: "error", message: "Gagal menghubungi layanan pembayaran. Coba lagi." };
   }
 
-  // RPC memeriksa kepemilikan (auth.uid()) & status pending_payment.
+  // The RPC checks ownership (auth.uid()) and pending_payment status.
   const { error } = await (await createClient()).rpc("cancel_order", { p_order_id: orderId });
   if (error) return { status: "error", message: dbErrorMessage(error) };
 
@@ -208,9 +208,9 @@ export async function cancelMyOrder(
 }
 
 /**
- * Tanyakan status attempt terakhir ke Midtrans (Status API) lalu terapkan
- * dengan logika yang sama seperti webhook. Cadangan bila webhook terlambat
- * dan agar development lokal tanpa tunnel tetap bisa melihat status "Lunas".
+ * Asks Midtrans (Status API) for the latest attempt's status and applies it like the
+ * webhook does. A fallback for late webhooks, and lets local dev without a tunnel
+ * reach "Lunas".
  */
 export async function syncPaymentStatus(orderNumber: string): Promise<{ changed: boolean }> {
   const user = await getCurrentUser();

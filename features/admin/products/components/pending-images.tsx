@@ -12,13 +12,12 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ALLOWED_IMAGE_TYPES, validateImageFile } from "../images";
 import { MAX_FILES_PER_UPLOAD } from "../upload";
 
-/** Foto yang belum diunggah. `variantKey` = comboKey varian (id varian belum ada). */
+/** Not-yet-uploaded photo. `variantKey` = the variant's comboKey (no id yet). */
 export type PendingImage = { file: File; alt: string; variantKey: string | null };
 
 /**
- * Pilih foto sebelum produk dibuat. File disimpan di memori browser dan
- * diunggah setelah produk tersimpan (butuh id produk untuk path Storage).
- * Tampilan disamakan dengan ImageManager di halaman edit.
+ * Photo picker before the product exists. Files stay in browser memory and upload
+ * after saving (the Storage path needs the product id). Mirrors ImageManager.
  */
 export function PendingImages({
   images,
@@ -99,7 +98,7 @@ export function PendingImages({
               className="space-y-2 rounded-lg border p-3"
             >
               <div className="relative aspect-square overflow-hidden rounded-md bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element -- pratinjau blob lokal */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
                 <img src={previews[index]} alt="" className="size-full object-cover" />
                 {index === 0 && <Badge className="absolute top-2 left-2">Utama</Badge>}
               </div>

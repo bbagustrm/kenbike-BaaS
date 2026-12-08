@@ -27,7 +27,7 @@ export function formatDuration(pricing: BiteshipPricing): string {
   return `${span} ${UNIT[unit] ?? unit}`;
 }
 
-/** Normalisasi & urutkan opsi ongkir: termurah dulu, lalu nama kurir. */
+/** Normalizes and sorts rates: cheapest first, then courier name. */
 export function toShippingRates(pricing: readonly BiteshipPricing[]): ShippingRate[] {
   return pricing
     .filter((p) => Number.isFinite(p.price) && p.price >= 0)
@@ -60,7 +60,7 @@ const STATUS_MAP: Record<string, ShippingStatus> = {
   disposed: "cancelled",
 };
 
-/** Status order Biteship → enum `shipping_status`; null bila status tidak dikenal. */
+/** Biteship order status → `shipping_status` enum; null if unknown. */
 export function mapBiteshipStatus(status: string): ShippingStatus | null {
   return STATUS_MAP[status.trim().toLowerCase()] ?? null;
 }
@@ -75,8 +75,8 @@ const RANK: Record<ShippingStatus, number> = {
 };
 
 /**
- * Status pengiriman hanya boleh maju (webhook bisa datang tidak berurutan).
- * delivered/returned/cancelled final; returned hanya setelah diproses/dikirim.
+ * Shipping status only moves forward (webhooks can arrive out of order).
+ * delivered/returned/cancelled are final; returned only after processing/shipping.
  */
 export function canAdvanceShipping(from: ShippingStatus | null, to: ShippingStatus): boolean {
   if (from === null) return true;

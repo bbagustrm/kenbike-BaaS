@@ -9,7 +9,7 @@ import { REFUND_STATUS_LABEL } from "../schemas";
 import { CompleteRefundDialog } from "./complete-refund-dialog";
 import { RefundAccountDialog } from "./refund-account-dialog";
 
-/** Status refund sebuah pesanan; `admin` menampilkan aksi penyelesaian. */
+/** An order's refund status; `admin` shows the completion actions. */
 export function RefundPanel({
   orderId,
   refund,

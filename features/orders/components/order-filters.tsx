@@ -12,7 +12,7 @@ export function ordersHref(filter?: OrderFilter, page = 1) {
   return qs ? `/account/orders?${qs}` : "/account/orders";
 }
 
-/** Filter status sebagai tautan (bisa dibagikan & tetap jalan tanpa JS). */
+/** Status filters as links (shareable, work without JS). */
 export function OrderFilters({ active }: { active?: OrderFilter }) {
   const items: [OrderFilter | undefined, string][] = [
     [undefined, "Semua"],

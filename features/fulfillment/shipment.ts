@@ -23,11 +23,11 @@ export type ShipmentResult =
   { ok: true; biteshipOrderId: string; created: boolean } | { ok: false; message: string };
 
 /**
- * Buat order pengiriman Biteship untuk order yang sudah lunas (docs/PRD.md §3.6
- * langkah 6). Idempoten: baris `shipments` (unik per order) dibuat dulu sebagai
- * klaim; bila sudah punya biteship_order_id, tidak membuat order ganda.
- * Gagal → `attention_reason = shipment_create_failed` (admin retry, M9).
- * Dipanggil dari webhook via after() dan dari aksi admin.
+ * Creates the Biteship shipment for a paid order (docs/PRD.md §3.6 step 6).
+ * Idempotent: a `shipments` row (unique per order) is claimed first, and an existing
+ * biteship_order_id prevents duplicates. On failure sets
+ * `attention_reason = shipment_create_failed` (admin retry, M9). Called from the
+ * webhook via after() and from the admin action.
  */
 export async function createShipmentForOrder(orderId: string): Promise<ShipmentResult> {
   const admin = createAdminClient();
@@ -78,7 +78,7 @@ export async function createShipmentForOrder(orderId: string): Promise<ShipmentR
     biteship_area_id: store.biteship_area_id,
   };
 
-  // Klaim: insert baris shipments (unik per order). Bila sudah ada → cek status.
+  // Claim: insert the shipments row (unique per order); if it exists, check its status.
   const { error: claimError } = await admin.from("shipments").insert({
     order_id: order.id,
     courier_code: order.courier_code,
@@ -165,7 +165,7 @@ export async function createShipmentForOrder(orderId: string): Promise<ShipmentR
     .update({ shipping_status: "processing" })
     .eq("id", order.id)
     .in("shipping_status", ["pending"]);
-  // Retry berhasil → hapus tanda "perlu tindakan" pengiriman.
+  // Retry succeeded: clear the shipment "needs attention" flag.
   await admin
     .from("orders")
     .update({ attention_reason: null })

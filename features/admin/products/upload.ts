@@ -17,9 +17,9 @@ export const MAX_FILES_PER_UPLOAD = MAX_PRODUCT_IMAGES;
 export type UploadItem = File | { file: File; alt?: string; variantId?: string | null };
 
 /**
- * Unggah foto langsung dari browser ke Storage (policy hanya admin), lalu
- * catat lewat Server Action. Jika ada yang gagal, file yang sudah terunggah
- * dihapus agar tidak tertinggal tanpa baris di DB.
+ * Uploads photos from the browser straight to Storage (admin-only policy), then
+ * records them via a Server Action. On failure, already-uploaded files are removed
+ * so none are left without a DB row.
  */
 export async function uploadProductImages(
   productId: string,

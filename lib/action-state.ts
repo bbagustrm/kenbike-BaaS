@@ -1,9 +1,9 @@
-/** Bentuk hasil standar Server Action yang dipakai bersama useActionState. */
+/** Standard Server Action result, used with useActionState. */
 export type ActionState = {
   status: "idle" | "success" | "error";
   message?: string;
   fieldErrors?: Record<string, string[] | undefined>;
-  /** Nilai yang dikirim (tanpa password) agar form tidak kosong setelah gagal. */
+  /** Submitted values (without passwords) so the form isn't emptied on failure. */
   values?: Record<string, string>;
 };
 

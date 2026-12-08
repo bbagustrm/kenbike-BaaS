@@ -25,8 +25,8 @@ import { type LightboxState, PhotoLightbox } from "./photo-lightbox";
 import { ReviewItem } from "./review-item";
 
 /**
- * Semua ulasan dalam modal: filter bintang, terbaru dulu, 5 per muat
- * (infinite scroll). Isi modal baru dirender — dan datanya diambil — saat dibuka.
+ * All reviews in a modal: star filter, newest first, 5 per page (infinite scroll).
+ * Content renders, and data loads, only when opened.
  */
 export function AllReviewsDialog({
   productId,
@@ -79,7 +79,7 @@ export function AllReviewsDialog({
               ))}
             </div>
           </DialogHeader>
-          {/* key: ganti filter → daftar baru dari awal. */}
+          {/* key: a new filter starts a fresh list. */}
           <ReviewList
             key={rating ?? "all"}
             productId={productId}
@@ -137,7 +137,7 @@ function ReviewList({
     [productId, rating],
   );
 
-  // Muat halaman pertama saat daftar ditampilkan.
+  // Load the first page when the list mounts.
   useEffect(() => {
     let cancelled = false;
     fetchProductReviews({ productId, limit: REVIEW_PAGE_SIZE, rating })
@@ -155,7 +155,7 @@ function ReviewList({
     };
   }, [productId, rating]);
 
-  // Infinite scroll: muat berikutnya saat penanda di bawah daftar terlihat.
+  // Infinite scroll: load more when the sentinel below the list is visible.
   useEffect(() => {
     const el = sentinel.current;
     if (!el || state.status !== "idle") return;

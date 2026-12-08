@@ -27,7 +27,7 @@ export type AdminOrderRow = {
 
 const DAY_MS = 86_400_000;
 
-/** Daftar order untuk admin (RLS admin membaca semua). Tanpa cache. */
+/** Order list for admins (admin RLS reads all). Uncached. */
 export async function listAdminOrders(params: AdminOrderListParams) {
   const supabase = await createClient();
   let query = supabase.from("orders").select(
@@ -42,7 +42,7 @@ export async function listAdminOrders(params: AdminOrderListParams) {
 
   if (params.q) {
     const q = escapeLike(params.q);
-    // Nomor order atau nama penerima (snapshot alamat). Pencarian email lewat menu Pengguna.
+    // Order number or recipient name (address snapshot). Search by email via Users.
     query = query.or(
       `order_number.ilike.%${q}%,shipping_address_snapshot->>recipient_name.ilike.%${q}%`,
     );
@@ -141,9 +141,9 @@ export type AdminOrderDetail = {
 };
 
 /**
- * Detail order untuk admin. Kolom mentah (payments.raw_response,
- * order_status_history.raw_payload) tidak dibuka lewat RLS → service role.
- * Pemanggil WAJIB sudah memastikan admin (layout admin / assertAdminAction).
+ * Order detail for admins. Raw columns (payments.raw_response,
+ * order_status_history.raw_payload) are not exposed via RLS, so this uses the
+ * service role. Callers MUST have verified admin (admin layout / assertAdminAction).
  */
 export async function getAdminOrder(orderNumber: string): Promise<AdminOrderDetail | null> {
   if (!/^[A-Z0-9-]{1,30}$/.test(orderNumber)) return null;

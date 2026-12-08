@@ -4,9 +4,9 @@ import { safeNextPath } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Tujuan redirect Google OAuth dan tautan email bawaan Supabase (alur PKCE,
- * `?code=`). Menukar code dengan session lalu mengarahkan ke `next`.
- * PKCE butuh code verifier di cookie browser yang sama dengan saat memulai.
+ * Redirect target for Google OAuth and Supabase's default email links (PKCE,
+ * `?code=`). Exchanges the code for a session, then redirects to `next`.
+ * PKCE needs the code verifier cookie from the browser that started the flow.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;

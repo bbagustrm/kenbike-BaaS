@@ -2,7 +2,7 @@ import { formatDateTime, formatRupiah } from "@/lib/format";
 
 import type { RefundAccount } from "./schemas";
 
-/** "1234567890" → "••••7890" (nomor lengkap hanya di panel Refund, tidak di chat). */
+/** "1234567890" → "••••7890" (full number only in the Refund panel, never in chat). */
 export function maskAccountNumber(number: string): string {
   return number.length <= 4 ? number : `••••${number.slice(-4)}`;
 }
@@ -11,7 +11,7 @@ export function accountLine(account: RefundAccount): string {
   return `${account.bankName} ${maskAccountNumber(account.accountNumber)} a.n. ${account.accountHolder}`;
 }
 
-/** Isi pesan sistem di chat pesanan untuk setiap tahap refund. */
+/** System chat message for each refund stage. */
 export const refundMessages = {
   cancelled(input: {
     actor: "customer" | "admin";

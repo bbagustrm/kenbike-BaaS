@@ -11,12 +11,12 @@ export function validationError(error: z.ZodError, values?: Record<string, strin
   };
 }
 
-/** Buang field rahasia sebelum nilai form dikembalikan ke client. */
+/** Drops secret fields before form values go back to the client. */
 export function withoutSecrets(values: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(values).filter(([key]) => !/password/i.test(key)));
 }
 
-/** Ambil field teks dari FormData (File diabaikan) untuk divalidasi Zod. */
+/** Text fields from FormData (Files ignored) for Zod validation. */
 export function formDataToObject(formData: FormData): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of formData) {
@@ -26,8 +26,8 @@ export function formDataToObject(formData: FormData): Record<string, string> {
 }
 
 /**
- * Teks opsional: kosong → null. Menerima null juga, karena form client
- * mengirim hasil parse (output) yang lalu di-parse ulang di Server Action.
+ * Optional text: empty → null. Also accepts null, because client forms send parsed
+ * output that the Server Action parses again.
  */
 export const optionalText = (max: number, label: string) =>
   z

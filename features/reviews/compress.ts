@@ -1,7 +1,6 @@
 /**
- * Perkecil foto di browser sebelum diunggah (foto HP bisa 5–10 MB): sisi
- * terpanjang maks. `maxSize` px, disimpan sebagai WebP. Bila browser tidak
- * mendukung, file asli dipakai.
+ * Shrinks photos in the browser before upload (phone photos can be 5–10 MB): longest
+ * side at most `maxSize` px, saved as WebP. Falls back to the original file if unsupported.
  */
 export async function compressImage(file: File, maxSize = 1600, quality = 0.85): Promise<File> {
   try {

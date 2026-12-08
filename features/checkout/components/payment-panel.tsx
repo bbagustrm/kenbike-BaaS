@@ -15,9 +15,8 @@ const POLL_MS = 5_000;
 const POLL_LIMIT_MS = 10 * 60_000;
 
 /**
- * Aksi untuk order `pending_payment`: bayar (buka ulang Snap), ganti metode
- * (attempt baru), batalkan. Status dibaca ulang dari server berkala karena
- * sumber kebenaran pembayaran adalah webhook Midtrans.
+ * Actions for a `pending_payment` order: pay (reopen Snap), change method (new
+ * attempt), cancel. Polls the server because the Midtrans webhook is the source of truth.
  */
 export function PaymentPanel({
   orderNumber,
@@ -28,7 +27,7 @@ export function PaymentPanel({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  // Status dari DB tiap 5 detik; tiap 15 detik juga tanya Midtrans (cadangan webhook).
+  // DB status every 5 s; every 15 s also ask Midtrans (webhook fallback).
   usePolling((tick) => {
     if (tick % 3 === 0) void syncPaymentStatus(orderNumber).then(() => router.refresh());
     else router.refresh();
@@ -81,7 +80,7 @@ export function PaymentPanel({
   );
 }
 
-/** Muat ulang status selama tab terlihat, maksimal 10 menit. */
+/** Refreshes status while the tab is visible, for up to 10 minutes. */
 function usePolling(callback: (tick: number) => void) {
   const onTick = useEffectEvent(callback);
   useEffect(() => {
@@ -108,7 +107,7 @@ function Countdown({ expiresAt }: { expiresAt: string }) {
     };
   }, []);
 
-  // Render pertama (server/hidrasi) tanpa jam agar tidak mismatch.
+  // First render (server/hydration) has no clock, to avoid a mismatch.
   if (now === null) return <p className="h-5" />;
   const left = Math.max(0, end - now);
   const h = Math.floor(left / 3_600_000);

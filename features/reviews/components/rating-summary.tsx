@@ -2,7 +2,7 @@ import { formatRating, RatingStars } from "@/components/shared/rating-stars";
 
 import type { RatingDistribution } from "../types";
 
-/** Rata-rata besar + bar distribusi bintang (distribusi null = sedang dimuat). */
+/** Large average with star distribution bars (null distribution = loading). */
 export function RatingSummary({
   avg,
   count,

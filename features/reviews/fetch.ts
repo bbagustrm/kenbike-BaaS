@@ -9,8 +9,8 @@ import {
 } from "./types";
 
 /**
- * Dipanggil dari Client Component saat section/modal ulasan dibuka (lazy).
- * RPC publik (anon) → tidak butuh login dan tidak membuka kolom pribadi.
+ * Called lazily from Client Components when the reviews section/modal opens. Public
+ * (anon) RPC: no sign-in needed and no private columns exposed.
  */
 export async function fetchProductReviews(params: {
   productId: string;
@@ -21,7 +21,7 @@ export async function fetchProductReviews(params: {
   const { data, error } = await createClient().rpc("list_product_reviews", {
     p_product_id: params.productId,
     p_rating: params.rating ?? undefined,
-    // Ambil satu lebih untuk mengetahui masih ada halaman berikutnya.
+    // Fetch one extra to know whether another page exists.
     p_limit: params.limit + 1,
     p_before_at: params.before?.at,
     p_before_id: params.before?.id,

@@ -14,17 +14,17 @@ export type MidtransOutcome =
   | { outcome: "duplicate" }
   | { outcome: "amount_mismatch"; orderId: string }
   | { outcome: "updated"; orderId: string }
-  /** Order baru saja lunas → buat pengiriman (lihat createShipmentForOrder). */
+  /** The order just got paid: create the shipment (see createShipmentForOrder). */
   | { outcome: "paid"; orderId: string; needsShipment: boolean };
 
-/** Status final attempt: notifikasi yang datang terlambat tidak boleh menurunkannya. */
+/** Final attempt statuses: late notifications must not downgrade them. */
 const FINAL: ReadonlySet<AttemptStatus> = new Set(["settlement", "capture", "refund"]);
 
 /**
- * Terapkan satu transaksi Midtrans (dari webhook ATAU Status API) ke DB.
- * Pemanggil webhook wajib sudah memverifikasi signature. Idempoten:
- * event yang sama dicatat sekali di order_status_history (source, event_key).
- * Alur: docs/PRD.md §3.6 langkah 6 & §3.4 (bayar telat).
+ * Applies one Midtrans transaction (from the webhook OR the Status API) to the DB.
+ * Webhook callers must have verified the signature. Idempotent: each event is recorded
+ * once in order_status_history (source, event_key). Flow: docs/PRD.md §3.6 step 6 and
+ * §3.4 (late payment).
  */
 export async function applyMidtransTransaction(tx: MidtransTransaction): Promise<MidtransOutcome> {
   const admin = createAdminClient();
@@ -40,7 +40,7 @@ export async function applyMidtransTransaction(tx: MidtransTransaction): Promise
   const mapping = mapMidtransStatus(tx.transaction_status, tx.fraud_status);
   if (!mapping) return { outcome: "ignored", reason: `status ${tx.transaction_status}` };
 
-  // Idempotensi: kunci unik (source, event_key). Duplikat → tidak ada efek.
+  // Idempotency: unique (source, event_key); duplicates are no-ops.
   const eventKey = [
     tx.transaction_id ?? tx.order_id,
     tx.transaction_status,
@@ -66,7 +66,7 @@ export async function applyMidtransTransaction(tx: MidtransTransaction): Promise
   if (historyError) throw new Error(`order_status_history: ${historyError.message}`);
   if (!inserted || inserted.length === 0) return { outcome: "duplicate" };
 
-  // Nominal harus sama persis dengan attempt yang kita buat.
+  // The amount must exactly match the attempt we created.
   if (Math.round(Number(tx.gross_amount)) !== payment.amount) {
     await flagAttention(payment.order_id, "amount_mismatch");
     log("error", "payment.amount_mismatch", {
@@ -92,7 +92,7 @@ export async function applyMidtransTransaction(tx: MidtransTransaction): Promise
   }
 
   if (mapping.order === "paid") {
-    // Attempt lain sudah lunas → pembayaran dobel, perlu refund manual.
+    // Another attempt is already paid: double payment, needs a manual refund.
     const { count } = await admin
       .from("payments")
       .select("id", { count: "exact", head: true })
@@ -121,14 +121,14 @@ export async function applyMidtransTransaction(tx: MidtransTransaction): Promise
     return {
       outcome: "paid",
       orderId: payment.order_id,
-      // Bayar telat tanpa stok → admin memutuskan (refund), jangan kirim.
+      // Late payment without stock: the admin decides (refund); don't ship.
       needsShipment: order.attention_reason !== "late_payment_out_of_stock",
     };
   }
 
   if (mapping.order === "refunded") {
-    // Refund dari dashboard Midtrans (kartu/e-wallet): order lunas atau yang
-    // sudah dibatalkan (menunggu refund) → selesai, termasuk catatan refund-nya.
+    // Refund from the Midtrans dashboard (card/e-wallet) on a paid or cancelled
+    // (awaiting refund) order: finish it, including the refund record.
     await admin
       .from("orders")
       .update({ payment_status: "refunded" })
@@ -148,7 +148,7 @@ export async function applyMidtransTransaction(tx: MidtransTransaction): Promise
   return { outcome: "updated", orderId: payment.order_id };
 }
 
-/** Tandai order "perlu tindakan" tanpa menimpa alasan yang sudah ada. */
+/** Flags an order as "needs attention" without overwriting an existing reason. */
 export async function flagAttention(
   orderId: string,
   reason: Database["public"]["Enums"]["attention_reason"],
@@ -160,6 +160,6 @@ export async function flagAttention(
     .is("attention_reason", null)
     .select("order_number")
     .maybeSingle();
-  // Hanya saat tanda baru dipasang (bukan bila sudah ada alasan lain).
+  // Only when the flag is newly set (not if another reason exists).
   if (data) await opsAlert("Pesanan perlu tindakan", { order: data.order_number, reason });
 }

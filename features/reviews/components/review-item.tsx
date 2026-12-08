@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 
 import { type ProductReview, reviewPhotoUrl } from "../types";
 
-/** Satu ulasan + balasan admin (menjorok, badge Admin). */
+/** One review with the admin reply (indented, Admin badge). */
 export function ReviewItem({
   review,
   onPhotoClick,

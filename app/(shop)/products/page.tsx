@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function ProductsPage({ searchParams }: PageProps<"/products">) {
   return (
     <Container className="space-y-8 py-10">
-      {/* searchParams adalah data request → semua yang membacanya di dalam Suspense. */}
+      {/* searchParams is request data, so everything reading it sits in Suspense. */}
       <Suspense fallback={<CatalogSkeleton />}>
         {searchParams.then((raw) => (
           <Catalog raw={raw} />
@@ -46,7 +46,7 @@ async function Catalog({ raw }: { raw: Record<string, string | string[] | undefi
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
         <p className="text-sm text-muted-foreground">{result.total} produk</p>
       </div>
-      {/* key: reset nilai form saat URL berubah lewat navigasi lain (mis. menu). */}
+      {/* key: reset form values when the URL changes via other navigation (e.g. the menu). */}
       <CatalogFilters key={JSON.stringify(params)} params={params} categories={categories} />
       {result.items.length > 0 ? (
         <>

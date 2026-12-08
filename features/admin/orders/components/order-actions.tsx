@@ -15,11 +15,11 @@ type OrderActionsProps = {
   orderId: string;
   canCreateShipment: boolean;
   hasAttention: boolean;
-  /** Slot aksi lain (mis. "Batalkan & refund") agar tampil dalam satu baris. */
+  /** Extra actions (e.g. "Cancel & refund") rendered on the same row. */
   children?: React.ReactNode;
 };
 
-/** Aksi admin pada satu order; setiap aksi dicatat di timeline. */
+/** Admin actions for one order; each is logged on the timeline. */
 export function OrderActions(props: OrderActionsProps) {
   const [pending, startTransition] = useTransition();
   const run = (action: (id: string) => Promise<ActionState>) =>

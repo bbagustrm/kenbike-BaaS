@@ -17,7 +17,7 @@ import { assertAdminAction } from "../guard";
 const uuid = z.uuid();
 const INVALID: ActionState = { status: "error", message: "Pesanan tidak ditemukan." };
 
-/** Catat aksi admin di timeline order (source = system, kunci unik per kejadian). */
+/** Logs an admin action on the order timeline (source = system, unique key per event). */
 async function recordEvent(orderId: string, type: "payment" | "shipping", value: string) {
   await createAdminClient()
     .from("order_status_history")
@@ -42,7 +42,7 @@ const noteSchema = z
   .min(1, { error: "Catatan tidak boleh kosong" })
   .max(2000, { error: "Catatan maksimal 2000 karakter" });
 
-/** Catatan internal (hanya terlihat admin; tidak bisa diubah/dihapus — audit trail). */
+/** Internal note: admin-only and immutable (audit trail). */
 export async function addInternalNote(orderId: string, note: string): Promise<ActionState> {
   const denied = await guard(orderId);
   if (denied) return denied;
@@ -53,7 +53,7 @@ export async function addInternalNote(orderId: string, note: string): Promise<Ac
 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
-  // RLS: admin saja & admin_id wajib = pemanggil.
+  // RLS: admins only, and admin_id must be the caller.
   const { error } = await supabase
     .from("order_internal_notes")
     .insert({ order_id: orderId, admin_id: claims!.claims.sub, note: parsed.data });
@@ -63,7 +63,7 @@ export async function addInternalNote(orderId: string, note: string): Promise<Ac
   return { status: "success", message: "Catatan ditambahkan." };
 }
 
-/** Buat ulang order Biteship (idempoten) — jalur untuk shipment_create_failed. */
+/** Recreates the Biteship order (idempotent); the fix for shipment_create_failed. */
 export async function retryShipment(orderId: string): Promise<ActionState> {
   const denied = await guard(orderId);
   if (denied) return denied;
@@ -76,7 +76,7 @@ export async function retryShipment(orderId: string): Promise<ActionState> {
   };
 }
 
-/** Hapus tanda "perlu tindakan" setelah ditangani (dicatat di timeline). */
+/** Clears the "needs attention" flag once handled (logged on the timeline). */
 export async function resolveAttention(orderId: string): Promise<ActionState> {
   const denied = await guard(orderId);
   if (denied) return denied;
@@ -103,7 +103,7 @@ export async function resolveAttention(orderId: string): Promise<ActionState> {
   return { status: "success", message: "Tanda perlu tindakan dihapus." };
 }
 
-/** Tarik status attempt terakhir dari Midtrans (cadangan bila webhook terlewat). */
+/** Pulls the latest attempt's status from Midtrans (fallback for a missed webhook). */
 export async function syncOrderPayment(orderId: string): Promise<ActionState> {
   const denied = await guard(orderId);
   if (denied) return denied;

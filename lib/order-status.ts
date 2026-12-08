@@ -5,7 +5,7 @@ type ShippingStatus = Database["public"]["Enums"]["shipping_status"];
 
 export type Tone = "neutral" | "warning" | "info" | "success" | "danger";
 
-/** Status gabungan (bayar + kirim) yang ditampilkan ke pembeli. */
+/** Combined (payment + shipping) status shown to buyers. */
 export function orderDisplayStatus(
   payment: PaymentStatus,
   shipping: ShippingStatus | null,
@@ -39,7 +39,7 @@ export function orderDisplayStatus(
   }
 }
 
-/** Filter riwayat order (nilai = query string `?status=`). */
+/** Order history filter (value = `?status=` query string). */
 export const ORDER_FILTERS = {
   unpaid: "Menunggu bayar",
   processing: "Diproses",
@@ -54,7 +54,7 @@ export function parseOrderFilter(value: string | undefined): OrderFilter | undef
   return value && value in ORDER_FILTERS ? (value as OrderFilter) : undefined;
 }
 
-/** Kondisi PostgREST (`or(...)`) untuk tiap filter. */
+/** PostgREST condition (`or(...)`) per filter. */
 export const ORDER_FILTER_QUERY: Record<OrderFilter, string> = {
   unpaid: "payment_status.eq.pending_payment",
   processing: "and(payment_status.eq.paid,shipping_status.in.(pending,processing))",
@@ -73,10 +73,10 @@ export type HistoryRow = {
 
 export type TimelineEntry = { label: string; at: string; tone: Tone };
 
-/** Label ramah untuk event riwayat; null = event teknis yang tidak ditampilkan. */
+/** Friendly label for a history event; null = hidden technical event. */
 function labelFor(row: HistoryRow): { label: string; tone: Tone } | null {
   if (row.status_type === "payment") {
-    if (row.source !== "system") return null; // attempt Midtrans: detail teknis
+    if (row.source !== "system") return null; // Midtrans attempt: technical detail
     switch (row.status_value) {
       case "pending_payment":
         return { label: "Pesanan dibuat", tone: "neutral" };
@@ -111,7 +111,7 @@ function labelFor(row: HistoryRow): { label: string; tone: Tone } | null {
   return SHIPPING[row.status_value] ?? null;
 }
 
-/** Timeline order: urut waktu, event teknis disaring, label berurutan yang sama digabung. */
+/** Order timeline: chronological, technical events filtered, consecutive duplicate labels merged. */
 export function buildTimeline(rows: readonly HistoryRow[]): TimelineEntry[] {
   const sorted = [...rows].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const out: TimelineEntry[] = [];

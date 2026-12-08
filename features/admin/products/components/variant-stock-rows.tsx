@@ -23,7 +23,7 @@ import { adjustStock } from "../actions";
 import { LOW_STOCK_THRESHOLD } from "../constants";
 import type { AdminProductRowVariant } from "../queries";
 
-/** Varian satu produk di daftar produk: harga, stok, dan ubah stok fisik langsung. */
+/** A product's variants in the product list: price, stock, and inline stock edits. */
 export function VariantStockRows({ variants }: { variants: AdminProductRowVariant[] }) {
   return (
     <div className="overflow-hidden rounded-md border bg-background">
@@ -63,7 +63,7 @@ export function VariantStockRows({ variants }: { variants: AdminProductRowVarian
                 )}
               </TableCell>
               <TableCell>
-                {/* key: reset isian ke angka terbaru setelah disimpan. */}
+                {/* key: reset the input to the latest value after saving. */}
                 <StockInput key={v.quantity} variant={v} />
               </TableCell>
             </TableRow>
@@ -88,8 +88,7 @@ function StockInput({ variant }: { variant: AdminProductRowVariant }) {
   const save = () => {
     if (!changed) return;
     startTransition(async () => {
-      // Disimpan sebagai selisih dari angka yang terlihat, agar penjualan yang
-      // terjadi sementara itu tidak tertimpa.
+      // Saved as a delta from the displayed value so concurrent sales are not overwritten.
       const result = await adjustStock({
         variantId: variant.variantId,
         delta: next - variant.quantity,

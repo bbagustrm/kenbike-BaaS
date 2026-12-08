@@ -1,5 +1,5 @@
-// Uji konfigurasi Resend: kirim satu email contoh ke MAIL_DEV_TO.
-// Pemakaian: bun run email:test
+// Resend config check: sends one sample email to MAIL_DEV_TO.
+// Usage: bun run email:test
 import { chatReplyEmail } from "../lib/email/templates";
 
 const key = process.env.RESEND_API_KEY;

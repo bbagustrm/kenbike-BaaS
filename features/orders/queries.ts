@@ -25,7 +25,7 @@ export type OrderListItem = {
   firstItem: { name: string; imagePath: string | null } | null;
 };
 
-/** Riwayat order milik user yang login (RLS), terbaru dulu. Tanpa cache. */
+/** The signed-in user's orders (RLS), newest first. Uncached. */
 export async function listMyOrders(params: { filter?: OrderFilter; page: number }) {
   const supabase = await createClient();
   let query = supabase.from("orders").select(
@@ -87,7 +87,7 @@ export type OrderDetail = {
   address: AddressSnapshot;
   items: {
     id: string;
-    /** null bila produknya sudah dihapus permanen (data diambil dari snapshot). */
+    /** null if the product was permanently deleted (data comes from the snapshot). */
     variantId: string | null;
     name: string;
     variantLabel: string | null;
@@ -96,7 +96,7 @@ export type OrderDetail = {
     price: number;
     preorderDays: number | null;
   }[];
-  /** Attempt pembayaran terakhir. */
+  /** Latest payment attempt. */
   payment: {
     status: string;
     type: string | null;
@@ -111,7 +111,7 @@ export type OrderDetail = {
   timeline: TimelineEntry[];
 };
 
-/** Detail order milik user yang login (RLS). Null bila bukan miliknya / tidak ada. */
+/** The signed-in user's order detail (RLS). Null if not theirs or missing. */
 export async function getMyOrder(orderNumber: string): Promise<OrderDetail | null> {
   if (!/^[A-Z0-9-]{1,30}$/.test(orderNumber)) return null;
   const supabase = await createClient();

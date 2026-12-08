@@ -6,8 +6,8 @@ import { UserMenu } from "@/features/auth";
 import { getCurrentUser } from "@/lib/auth/session";
 
 /**
- * Slot user di navbar. Membaca session (cookies), jadi harus dirender di
- * dalam <Suspense> agar sisa halaman tetap masuk static shell.
+ * Navbar user slot. Reads the session (cookies), so it renders inside <Suspense>
+ * to keep the rest of the page in the static shell.
  */
 export async function UserSlot() {
   const user = await getCurrentUser();

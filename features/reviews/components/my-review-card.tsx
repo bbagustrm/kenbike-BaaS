@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import type { MyOrderReview } from "../queries";
 import { reviewPhotoUrl } from "../types";
 
-/** Ulasan milik pembeli di detail pesanan (read-only; tidak bisa diubah). */
+/** The buyer's own review on the order detail (read-only). */
 export function MyReviewCard({ review }: { review: MyOrderReview }) {
   return (
     <Card>

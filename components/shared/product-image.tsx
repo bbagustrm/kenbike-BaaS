@@ -9,12 +9,12 @@ type ProductImageProps = {
   path: string | null;
   alt: string;
   sizes: string;
-  /** Gambar di atas lipatan (LCP): muat segera dengan prioritas tinggi. */
+  /** Above-the-fold (LCP) image: load eagerly with high priority. */
   priority?: boolean;
   className?: string;
 };
 
-/** Gambar produk persegi; placeholder ikon jika produk belum punya foto. */
+/** Square product image, with an icon placeholder when there is no photo. */
 export function ProductImage({ path, alt, sizes, priority, className }: ProductImageProps) {
   return (
     <div className={cn("relative aspect-square overflow-hidden rounded-lg bg-muted", className)}>

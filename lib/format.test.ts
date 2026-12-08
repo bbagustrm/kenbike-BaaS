@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { formatDate, formatDateTime, formatRupiah } from "./format";
 
-// Intl memakai spasi tak terputus (U+00A0) antara "Rp" dan angka.
+// Intl puts a non-breaking space (U+00A0) between "Rp" and the number.
 const normalize = (s: string) => s.replace(/ /g, " ");
 
 describe("formatRupiah", () => {

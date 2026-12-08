@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 
-/** Muat ulang data server (mis. daftar inbox) saat ada perubahan percakapan via Realtime. */
+/** Refreshes server data (e.g. the inbox) on conversation changes via Realtime. */
 export function ConversationsLiveRefresh() {
   const router = useRouter();
 

@@ -8,7 +8,7 @@ export type Category = {
   sortOrder: number;
 };
 
-/** Rata-rata bintang & jumlah ulasan (count 0 = belum ada ulasan). */
+/** Average stars and review count (count 0 = no reviews yet). */
 export type RatingSummary = { avg: number; count: number };
 
 export type ProductCardData = {
@@ -19,7 +19,7 @@ export type ProductCardData = {
   priceMin: number;
   priceMax: number;
   imagePath: string | null;
-  /** Estimasi hari kirim bila produk pre-order, selain itu null. */
+  /** Days to ship for pre-order products, else null. */
   preorderDays: number | null;
   rating: RatingSummary;
 };
@@ -51,9 +51,9 @@ export type ProductDetail = {
   slug: string;
   name: string;
   description: string | null;
-  /** Dokumen rich text yang sudah dibersihkan (null = pakai teks polos/kosong). */
+  /** Sanitized rich text document (null = use plain text/empty). */
   descriptionDoc: DocNode | null;
-  /** Estimasi hari kirim bila produk pre-order, selain itu null. */
+  /** Days to ship for pre-order products, else null. */
   preorderDays: number | null;
   breadcrumb: Category[];
   options: ProductOption[];

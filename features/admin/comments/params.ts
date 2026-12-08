@@ -18,7 +18,7 @@ export type AdminCommentParams = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Default: pertanyaan yang belum dijawab admin. */
+/** Default: questions the admin has not answered. */
 export function parseAdminCommentParams(
   raw: Record<string, string | string[] | undefined>,
 ): AdminCommentParams {

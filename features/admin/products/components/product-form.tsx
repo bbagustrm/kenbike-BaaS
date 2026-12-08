@@ -41,7 +41,7 @@ const EMPTY: ProductFormValues = {
   isActive: true,
   isPreorder: false,
   preorderDays: null,
-  // Pengemasan sengaja kosong: admin wajib mengisi ukuran paket sebenarnya.
+  // Packaging is left empty on purpose: the admin must enter real parcel dimensions.
   weightGram: undefined as unknown as number,
   lengthCm: undefined as unknown as number,
   widthCm: undefined as unknown as number,
@@ -50,7 +50,7 @@ const EMPTY: ProductFormValues = {
   variants: [],
 };
 
-/** Opsi yang sudah lengkap (punya nama & nilai) — yang lain diabaikan di matriks. */
+/** Complete options (name and values); others are ignored by the matrix. */
 const completeOptions = (options: OptionFormValues[] | undefined) =>
   (options ?? []).filter((o) => o.name.trim() && o.values.length > 0);
 
@@ -64,9 +64,9 @@ export function ProductForm({ productId, initial, categories }: ProductFormProps
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [formError, setFormError] = useState<ActionState | null>(null);
-  // Foto untuk produk baru disimpan dulu di browser, diunggah setelah produk dibuat.
+  // New-product photos stay in the browser and upload after the product is created.
   const [newImages, setNewImages] = useState<PendingImage[]>([]);
-  // Slug otomatis dari nama hanya untuk produk baru, sampai slug diubah manual.
+  // Auto slug from name for new products only, until edited manually.
   const [slugEdited, setSlugEdited] = useState(Boolean(productId));
 
   const form = useForm<ProductFormValues>({
@@ -92,12 +92,12 @@ export function ProductForm({ productId, initial, categories }: ProductFormProps
       if (!result.productId) return;
       if (productId) {
         form.reset(values);
-        // Sebagian stok gagal diubah → tetap di form agar admin bisa melihat & mengulang.
+        // Some stock updates failed: stay on the form so the admin can review and retry.
         if (result.status === "success") router.push("/admin/products");
         return;
       }
       if (newImages.length > 0) {
-        // Foto ditautkan ke varian lewat SKU (id varian baru ada setelah dibuat).
+        // Photos link to variants by SKU (new variant ids exist only after creation).
         const valid = completeOptions(values.options);
         const skuByKey = new Map(
           values.variants.map((v) => [comboKey(valid, v.options), v.sku.toLowerCase()]),
@@ -116,8 +116,8 @@ export function ProductForm({ productId, initial, categories }: ProductFormProps
           toast.error(`Produk dibuat, tetapi foto gagal diunggah: ${upload.message}`);
         }
       }
-      // Halaman tetap hidup di cache router (Activity) — kosongkan agar
-      // "Tambah produk" berikutnya mulai dari form baru.
+      // The page stays alive in the router cache (Activity); reset it so the next
+      // "Add product" starts with a fresh form.
       form.reset(EMPTY);
       setNewImages([]);
       setSlugEdited(false);
@@ -171,12 +171,12 @@ export function ProductForm({ productId, initial, categories }: ProductFormProps
   );
 }
 
-/** Susun ulang matriks varian setiap kali opsi berubah (baris lama dipertahankan). */
+/** Rebuilds the variant matrix when options change (existing rows are kept). */
 function useVariantRowsSync({ control, getValues, setValue }: UseFormReturn<ProductFormValues>) {
   const options = useWatch({ control, name: "options" });
   const slug = useWatch({ control, name: "slug" });
-  // SKU yang dibuat otomatis (belum diketik admin) ikut diperbarui saat slug/opsi
-  // berubah — mis. baris pertama dibuat ketika slug masih kosong ("KB").
+  // Auto-generated SKUs (not typed by the admin) follow slug/option changes, e.g. a
+  // first row created while the slug was still empty ("KB").
   const autoSkus = useRef(new Set<string>());
 
   useEffect(() => {
@@ -185,7 +185,7 @@ function useVariantRowsSync({ control, getValues, setValue }: UseFormReturn<Prod
     const valid = completeOptions(options);
     const typed = new Set(current.map((r) => r.sku));
     const next = buildVariantRows(options ?? [], current, base, NEW_VARIANT_DEFAULTS).map((row) => {
-      // Baris baru (SKU saran dari buildVariantRows) atau SKU otomatis sebelumnya.
+      // New row (SKU suggested by buildVariantRows) or a previous auto SKU.
       const auto = !typed.has(row.sku) || autoSkus.current.has(row.sku);
       if (row.id || !auto) return row;
       const sku = suggestSku(base, valid, row.options);
@@ -205,7 +205,7 @@ function useVariantRowsSync({ control, getValues, setValue }: UseFormReturn<Prod
   }, [options, slug, getValues, setValue]);
 }
 
-/** Pilihan "foto untuk varian" pada produk baru: dikunci per kombinasi opsi. */
+/** "Photo for variant" choices on new products, keyed by option combination. */
 function useVariantChoices(control: Control<ProductFormValues>) {
   const options = useWatch({ control, name: "options" });
   const variants = useWatch({ control, name: "variants" });

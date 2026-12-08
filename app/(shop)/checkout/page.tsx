@@ -10,7 +10,7 @@ import { requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
-/** Syarat checkout: login + punya alamat kirim (alamat dengan area Biteship). */
+/** Checkout requires a signed-in user with a shipping address (Biteship area). */
 export default function CheckoutPage() {
   return (
     <Container className="space-y-6 py-10">

@@ -37,7 +37,7 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
       return next;
     });
 
-  // Pilihan hanya untuk baris di halaman ini; id yang sudah tidak tampil diabaikan.
+  // Selection covers only rows on this page; ids no longer shown are ignored.
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const selectedRows = rows.filter((row) => selected.has(row.id));
   const allSelected = rows.length > 0 && selectedRows.length === rows.length;

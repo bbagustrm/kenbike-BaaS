@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 import { type ReviewableOrder, ReviewFormDialog } from "./review-form-dialog";
 
-/** Tombol "Beri ulasan" di detail pesanan delivered yang belum diulas. */
+/** "Beri ulasan" button on a delivered, unreviewed order. */
 export function ReviewOrderButton({ order, userId }: { order: ReviewableOrder; userId: string }) {
   const [open, setOpen] = useState(false);
   return (

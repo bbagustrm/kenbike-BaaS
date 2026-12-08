@@ -9,10 +9,10 @@ import { createClient } from "@/lib/supabase/server";
 import { isCancellable } from "./schemas";
 
 /**
- * Batalkan pesanan lunas sebagai pengguna yang login (pembeli pemilik atau
- * admin): order Biteship dibatalkan lebih dulu, lalu RPC cancel_paid_order
- * (stok kembali, refund dibuat). Order dibaca lewat session → RLS memastikan
- * pembeli tidak bisa membatalkan Biteship milik orang lain.
+ * Cancels a paid order as the signed-in user (owning buyer or admin): the Biteship
+ * order is cancelled first, then the cancel_paid_order RPC restocks and creates the
+ * refund. The order is read with the session, so RLS stops buyers from cancelling
+ * someone else's shipment.
  */
 export async function cancelPaidOrder(params: {
   orderId: string;

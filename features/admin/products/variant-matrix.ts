@@ -2,7 +2,7 @@ import type { OptionFormValues, VariantFormValues } from "./schemas";
 
 type Defaults = Pick<VariantFormValues, "price" | "stock">;
 
-/** Semua kombinasi nilai opsi; satu kombinasi kosong jika tanpa opsi. */
+/** All option value combinations; one empty combination when there are no options. */
 export function combinations(options: OptionFormValues[]): Record<string, string>[] {
   return options.reduce<Record<string, string>[]>(
     (acc, option) =>
@@ -11,12 +11,12 @@ export function combinations(options: OptionFormValues[]): Record<string, string
   );
 }
 
-/** Kunci baris berdasarkan nilai (bukan nama opsi) agar mengganti nama opsi tidak menghapus data. */
+/** Row key from values (not option names), so renaming an option keeps the data. */
 export function comboKey(options: OptionFormValues[], combo: Record<string, string>): string {
   return options.map((o) => (combo[o.name] ?? "").toLowerCase()).join("|");
 }
 
-/** Label varian, mis. "Merah / M". */
+/** Variant label, e.g. "Merah / M". */
 export function comboLabel(options: OptionFormValues[], combo: Record<string, string>): string {
   return (
     options
@@ -49,11 +49,10 @@ export function suggestSku(
 }
 
 /**
- * Susun ulang baris varian setelah opsi berubah. Baris dengan kombinasi nilai
- * yang sama dipertahankan (id, SKU, harga, stok); baris baru mewarisi harga
- * dari baris pertama yang ada (atau `defaults`), stok dari `defaults`, dan
- * mendapat saran SKU.
- * Opsi tanpa nama atau tanpa nilai diabaikan sampai lengkap.
+ * Rebuilds variant rows after options change. Rows with the same value combination
+ * keep their id, SKU, price, and stock; new rows take the first existing row's price
+ * (or `defaults`), stock from `defaults`, and a suggested SKU. Options missing a name
+ * or values are ignored until complete.
  */
 export function buildVariantRows(
   rawOptions: OptionFormValues[],
@@ -66,7 +65,7 @@ export function buildVariantRows(
   const byKey = new Map(current.map((row) => [comboKey(previousOptions, row.options), row]));
   const template = current[0] ?? null;
   const used = new Set<VariantFormValues>();
-  // Tambah opsi pertama ke produk tanpa opsi: varian "Default" dipakai sekali.
+  // First option on an option-less product: reuse the "Default" variant once.
   let defaultRow = previousOptions.length === 0 && current.length === 1 ? current[0] : undefined;
 
   return combinations(options).map((combo) => {
@@ -91,13 +90,13 @@ export function buildVariantRows(
   });
 }
 
-/** Urutan opsi pada baris lama, direkonstruksi dari kunci `options` baris. */
+/** Option order of existing rows, rebuilt from the row's `options` keys. */
 function rawOptionsOf(rows: VariantFormValues[]): OptionFormValues[] {
   const names = rows[0] ? Object.keys(rows[0].options) : [];
   return names.map((name) => ({ name, values: [] }));
 }
 
-/** Basis SKU dari slug: huruf pertama tiap kata, mis. "polygon-xtrada-5" → "KB-PX5". */
+/** SKU base from the slug's word initials, e.g. "polygon-xtrada-5" → "KB-PX5". */
 export function skuBaseFromSlug(slug: string): string {
   const initials = slug
     .split("-")

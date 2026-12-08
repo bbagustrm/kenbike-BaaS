@@ -29,8 +29,8 @@ type ListState = {
 };
 
 /**
- * Isi section Komentar. Dirender hanya saat panel accordion dibuka, jadi
- * komentar baru diambil saat itu (5 per muat, infinite scroll).
+ * Comments section body. Renders only when its accordion panel opens, so comments load
+ * then (5 per page, infinite scroll).
  */
 export function ProductComments({
   productId,
@@ -46,7 +46,7 @@ export function ProductComments({
   const sentinel = useRef<HTMLDivElement>(null);
   const loadingMore = useRef(false);
 
-  // Status login hanya untuk UI (form vs ajakan masuk); server tetap memeriksa.
+  // Sign-in state is UI-only (form vs sign-in prompt); the server still checks.
   useEffect(() => {
     let cancelled = false;
     createClient()
@@ -57,7 +57,7 @@ export function ProductComments({
     };
   }, []);
 
-  // Halaman pertama.
+  // First page.
   useEffect(() => {
     let cancelled = false;
     fetchProductComments(productId, null)
@@ -71,7 +71,7 @@ export function ProductComments({
     };
   }, [productId]);
 
-  // Infinite scroll: muat 5 berikutnya saat penanda di bawah daftar terlihat.
+  // Infinite scroll: load 5 more when the sentinel below the list is visible.
   useEffect(() => {
     const el = sentinel.current;
     if (!el || state.status !== "idle" || !state.next) return;
@@ -103,7 +103,7 @@ export function ProductComments({
     return () => observer.disconnect();
   }, [state.status, state.next, productId]);
 
-  // Hanya bila pasti tamu; saat status belum diketahui, server yang menolak (needsLogin).
+  // Only when surely a guest; while unknown, the server rejects (needsLogin).
   const requireLogin = () => {
     if (signedIn !== false) return false;
     setLoginOpen(true);
@@ -244,7 +244,7 @@ function CommentComposer({
   placeholder: string;
   autoFocus?: boolean;
   onCancel?: () => void;
-  /** Tamu menyentuh kolom → tampilkan ajakan masuk (true = sudah ditangani). */
+  /** Guest touched the field: show the sign-in prompt (true = handled). */
   onFocusGuest: () => boolean;
   onNeedsLogin: () => void;
   onPosted: (comment: CommentReply) => void;

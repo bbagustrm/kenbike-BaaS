@@ -4,8 +4,8 @@ import { log } from "@/lib/log";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Kirim pesan sistem ke chat pesanan (dibuat bila belum ada) lewat service role.
- * Gagal tidak menggagalkan aksi utama — cukup dicatat.
+ * Posts a system message to the order chat (created if missing) with the service role.
+ * Failures are logged and never fail the main action.
  */
 export async function postRefundMessage(orderId: string, body: string): Promise<void> {
   const { error } = await createAdminClient().rpc("post_system_message", {

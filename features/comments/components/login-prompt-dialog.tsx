@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-/** Tamu yang ingin berkomentar: ajak masuk lalu kembali ke produk. */
+/** Guests who want to comment: prompt sign-in, then return to the product. */
 export function LoginPromptDialog({
   open,
   onOpenChange,

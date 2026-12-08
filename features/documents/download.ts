@@ -3,10 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-/**
- * Unduh PDF lewat fetch agar error (429, 404, 500) tampil sebagai toast,
- * bukan file JSON yang ikut terunduh.
- */
+/** Downloads the PDF via fetch so errors (429, 404, 500) show as toasts, not a downloaded JSON file. */
 export function useDownload() {
   const [pending, setPending] = useState(false);
 

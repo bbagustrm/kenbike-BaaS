@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 import type { MyConversation } from "../queries";
 
-/** Daftar percakapan pembeli (server component). */
+/** Buyer conversation list (server component). */
 export function MyConversationList({ conversations }: { conversations: MyConversation[] }) {
   return (
     <ul className="divide-y overflow-hidden rounded-xl border">

@@ -21,7 +21,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { saveRefundAccount } from "../actions";
 import type { RefundAccount } from "../schemas";
 
-/** Isi / ubah rekening tujuan refund (pembeli pemilik order atau admin). */
+/** Add or edit refund bank details (the order's buyer or an admin). */
 export function RefundAccountDialog({
   orderId,
   initial,

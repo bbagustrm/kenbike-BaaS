@@ -25,7 +25,7 @@ const NOT_LOGGED_IN: ActionState = {
 
 const searchSchema = z.string().trim().min(3).max(60);
 
-/** Autocomplete kecamatan/kota (Biteship Maps). Hanya untuk user login agar API key tidak disalahgunakan. */
+/** District/city autocomplete (Biteship Maps). Signed-in users only, to protect the API key. */
 export async function searchAreas(query: string): Promise<{ areas: Area[]; error?: string }> {
   const { userId } = await session();
   if (!userId) return { areas: [], error: NOT_LOGGED_IN.message };
@@ -67,7 +67,7 @@ function invalid(error: z.ZodError): ActionState {
   };
 }
 
-/** Tambah (`id` null) atau ubah alamat milik sendiri. */
+/** Create (`id` null) or update one of the user's addresses. */
 export async function saveAddress(id: string | null, input: unknown): Promise<ActionState> {
   const { supabase, userId } = await session();
   if (!userId) return NOT_LOGGED_IN;
@@ -82,7 +82,7 @@ export async function saveAddress(id: string | null, input: unknown): Promise<Ac
     const { error } = await supabase.from("addresses").insert({ ...row, profile_id: userId });
     if (error) return { status: "error", message: dbErrorMessage(error) };
   } else {
-    // Alamat utama tidak bisa dilepas langsung (lihat trigger); abaikan is_default=false.
+    // The default address cannot be unset directly (see trigger); ignore is_default=false.
     const { is_default, ...rest } = row;
     const { data, error } = await supabase
       .from("addresses")

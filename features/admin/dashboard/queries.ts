@@ -36,13 +36,13 @@ export type Dashboard = {
   }[];
 };
 
-/** Awal hari ini (WIB) dalam ISO UTC. */
+/** Start of today (WIB) as a UTC ISO string. */
 function todayStartWib(now = new Date()): string {
   const wib = new Date(now.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
   return new Date(`${wib}T00:00:00+07:00`).toISOString();
 }
 
-/** Ringkasan dashboard; agregasi di DB lewat RPC admin_dashboard_stats. Tanpa cache. */
+/** Dashboard summary, aggregated in the DB by the admin_dashboard_stats RPC. Uncached. */
 export async function getDashboard(): Promise<Dashboard> {
   const supabase = await createClient();
   const stats = async (days: number) => {

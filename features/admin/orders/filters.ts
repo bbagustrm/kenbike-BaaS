@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ORDER_FILTER_QUERY, ORDER_FILTERS, type OrderFilter } from "@/lib/order-status";
 import { firstParam } from "@/lib/search";
 
-/** Filter daftar order admin: status customer + "perlu tindakan" + "menunggu refund". */
+/** Admin order list filters: customer status, "needs attention", "awaiting refund". */
 export const ADMIN_ORDER_FILTERS = {
   attention: "Perlu tindakan",
   refund: "Menunggu refund",
@@ -36,7 +36,7 @@ export function parseAdminOrderParams(
   const to = firstParam(raw.to);
   return {
     filter: filter && filter in ADMIN_ORDER_FILTERS ? (filter as AdminOrderFilter) : undefined,
-    // Koma/kurung adalah sintaks filter or() PostgREST → dibuang.
+    // Commas/parentheses are PostgREST or() syntax, so strip them.
     q:
       firstParam(raw.q)?.replace(/[,()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100) ||
       undefined,
@@ -57,7 +57,7 @@ export function adminOrdersHref(params: Partial<AdminOrderListParams>) {
   return qs ? `/admin/orders?${qs}` : "/admin/orders";
 }
 
-/** Awal hari (WIB) dalam ISO UTC, untuk filter created_at. */
+/** Start of day (WIB) as a UTC ISO string, for created_at filters. */
 export function wibDayStart(day: string): string {
   return new Date(`${day}T00:00:00+07:00`).toISOString();
 }

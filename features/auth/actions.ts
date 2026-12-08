@@ -17,7 +17,7 @@ function callbackUrl(nextPath: string) {
   return siteUrl(`/auth/callback?next=${encodeURIComponent(nextPath)}`);
 }
 
-/** Pesan ramah tanpa membocorkan apakah email terdaftar. */
+/** Friendly message that doesn't reveal whether the email is registered. */
 function authErrorMessage(error: AuthError): string {
   switch (error.code) {
     case "invalid_credentials":
@@ -64,8 +64,8 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
       emailRedirectTo: callbackUrl(safeNextPath(formData.get("next"))),
     },
   });
-  // Email yang sudah terdaftar tidak menghasilkan error (Supabase menyamarkannya),
-  // sehingga pesan sukses yang sama tidak membocorkan keberadaan akun.
+  // Supabase returns no error for an existing email, so the same success message
+  // doesn't reveal whether the account exists.
   if (error) {
     return { status: "error", message: authErrorMessage(error), values: withoutSecrets(values) };
   }
@@ -108,7 +108,7 @@ export async function requestPasswordReset(
     return { status: "error", message: authErrorMessage(error) };
   }
 
-  // Selalu sukses agar tidak membocorkan apakah email terdaftar.
+  // Always succeed so we don't reveal whether the email is registered.
   return {
     status: "success",
     message: `Jika ${parsed.data.email} terdaftar, tautan untuk mengatur ulang password sudah dikirim.`,

@@ -7,7 +7,7 @@ import {
   toProductComment,
 } from "./types";
 
-/** Dipanggil dari Client Component saat section Komentar dibuka / di-scroll (RPC publik). */
+/** Called from the Client Component when Comments opens or scrolls (public RPC). */
 export async function fetchProductComments(
   productId: string,
   before: CommentCursor | null,

@@ -1,4 +1,4 @@
-/** Error PostgREST/Postgres minimal yang dibutuhkan untuk memetakan pesan. */
+/** The minimal PostgREST/Postgres error shape needed to map messages. */
 type DbError = { code?: string; message: string; details?: string | null };
 
 const UNIQUE_MESSAGES: Record<string, string> = {
@@ -59,13 +59,10 @@ const RAISED_MESSAGES: Record<string, string> = {
   user_not_found: "Pengguna tidak ditemukan.",
 };
 
-/**
- * Ubah error DB menjadi pesan untuk pengguna. Pesan asli tidak diteruskan ke
- * client agar detail skema tidak bocor.
- */
+/** Maps a DB error to a user-facing message. The raw message never reaches the client, so schema details don't leak. */
 export function dbErrorMessage(error: DbError, fallback = "Terjadi kesalahan. Coba lagi."): string {
-  // Exception dari RPC kita (raise exception '<kode>') didahulukan karena
-  // beberapa memakai SQLSTATE umum (mis. 23505 untuk kombinasi varian ganda).
+  // Our RPC exceptions (raise exception '<code>') go first because some reuse generic
+  // SQLSTATEs (e.g. 23505 for a duplicate variant combination).
   const raised = Object.keys(RAISED_MESSAGES).find(
     (key) => error.message === key || error.message.startsWith(`${key}:`),
   );

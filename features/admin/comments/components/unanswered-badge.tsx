@@ -7,8 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 const REFRESH_MS = 60_000;
 
 /**
- * Jumlah pertanyaan produk yang belum dijawab admin (sidebar). Dimuat saat
- * tampil, saat tab kembali aktif, dan berkala. Tidak tampil bila 0.
+ * Sidebar count of unanswered product questions. Loads on mount, on tab focus, and
+ * periodically. Hidden when 0.
  */
 export function UnansweredCommentsBadge() {
   const [count, setCount] = useState(0);

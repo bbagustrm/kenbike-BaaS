@@ -4,7 +4,7 @@ import type { Database } from "@/types/database.types";
 
 type PaymentStatus = Database["public"]["Enums"]["payment_status"];
 
-/** Data satu pesanan dalam bentuk yang dipakai invoice & resi (tanpa query). */
+/** One order's data shaped for the invoice and label (no queries). */
 export type DocumentOrder = {
   orderNumber: string;
   createdAt: string;
@@ -29,12 +29,12 @@ export type DocumentOrder = {
   total: number;
 };
 
-/** Invoice hanya untuk pesanan yang sudah dibayar (termasuk yang kemudian dibatalkan/di-refund). */
+/** Invoices only for paid orders (including ones later cancelled/refunded). */
 export function canDownloadInvoice(status: PaymentStatus): boolean {
   return status === "paid" || status === "refund_pending" || status === "refunded";
 }
 
-/** Resi hanya untuk pesanan dibayar yang pengirimannya belum dibatalkan/diretur. */
+/** Labels only for paid orders whose shipment isn't cancelled/returned. */
 export function canDownloadLabel(
   status: PaymentStatus,
   shipping: Database["public"]["Enums"]["shipping_status"] | null,
@@ -121,7 +121,7 @@ export function fromAdminOrder(order: AdminOrderDetail): DocumentOrder {
   };
 }
 
-/** Total berat (gram) bila diketahui. */
+/** Total weight (grams), if known. */
 export function totalWeightGram(order: DocumentOrder): number | null {
   let total = 0;
   for (const item of order.items) {
@@ -131,12 +131,12 @@ export function totalWeightGram(order: DocumentOrder): number | null {
   return total;
 }
 
-/** "Jl. X, Kec. Y, Kota Z, Provinsi 12345" dari snapshot alamat. */
+/** "Jl. X, Kec. Y, Kota Z, Provinsi 12345" from the address snapshot. */
 export function formatAddress(a: AddressSnapshot): string {
   return `${a.address_line}, ${[a.district, a.city, a.province].filter(Boolean).join(", ")} ${a.postal_code}`;
 }
 
-/** Nama file aman: "Invoice-KB-20261014-0001.pdf". */
+/** Safe file name: "Invoice-KB-20261014-0001.pdf". */
 export function documentFileName(kind: "Invoice" | "Resi", orderNumber: string): string {
   return `${kind}-${orderNumber.replace(/[^A-Z0-9-]/gi, "")}.pdf`;
 }

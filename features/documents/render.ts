@@ -11,7 +11,7 @@ import type { LabelSize } from "./label-size";
 import { InvoicePdf } from "./pdf/invoice-pdf";
 import { LabelPdf } from "./pdf/label-pdf";
 
-/** Komponen kita membungkus <Document>; tipe renderToBuffer meminta elemen Document langsung. */
+/** Our components wrap <Document>, but renderToBuffer's type expects a Document element. */
 const asDocument = (element: ReactElement) => element as ReactElement<DocumentProps>;
 
 export async function renderInvoicePdf(order: DocumentOrder): Promise<Buffer> {
@@ -33,7 +33,7 @@ export async function renderLabelPdf(order: DocumentOrder, size: LabelSize): Pro
   return renderToBuffer(asDocument(createElement(LabelPdf, { order, store, size, barcode })));
 }
 
-/** Respons unduhan PDF; tidak di-cache (berisi data pribadi). */
+/** PDF download response; not cached (contains personal data). */
 export function pdfResponse(pdf: Buffer, fileName: string): Response {
   return new Response(new Uint8Array(pdf), {
     headers: {

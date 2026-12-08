@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import type { StoreSettingsInput } from "./schemas";
 
-/** Pengaturan toko aktif untuk form admin (RLS: admin saja). Null bila belum diisi. */
+/** Active store settings for the admin form (RLS: admins only). Null if unset. */
 export async function getStoreSettingsForm(): Promise<StoreSettingsInput | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -25,7 +25,7 @@ export async function getStoreSettingsForm(): Promise<StoreSettingsInput | null>
     area: {
       id: data.biteship_area_id,
       label: `${data.city}, ${data.province}. ${data.postal_code}`,
-      // Kecamatan tidak disimpan di store_settings; cukup untuk tampilan.
+      // The district isn't stored in store_settings; this is for display only.
       district: "",
       city: data.city,
       province: data.province,

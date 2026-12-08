@@ -20,7 +20,7 @@ import { MAX_REVIEW_LENGTH } from "@/features/reviews/schemas";
 
 import { replyReview } from "../actions";
 
-/** Balas / ubah balasan ulasan. Mengosongkan teks menghapus balasan. */
+/** Reply to a review or edit the reply; clearing the text removes it. */
 export function ReviewReplyDialog({
   reviewId,
   reviewerName,

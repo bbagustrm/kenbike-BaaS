@@ -1,9 +1,6 @@
 import { Container } from "@/components/layout/container";
 
-/**
- * Kerangka halaman informasi/legal: judul, tanggal pembaruan, dan isi teks
- * dengan gaya tipografi sederhana (tanpa plugin typography).
- */
+/** Info/legal page layout: title, last-updated date, and simple prose styles. */
 export function InfoPage({
   title,
   description,
@@ -12,7 +9,7 @@ export function InfoPage({
 }: {
   title: string;
   description?: string;
-  /** mis. "14 Oktober 2026" */
+  /** e.g. "14 Oktober 2026" */
   updatedAt?: string;
   children: React.ReactNode;
 }) {

@@ -29,12 +29,12 @@ export type ChatMessage = {
   createdAt: string;
 };
 
-/** Path lampiran: `{conversationId}/{uuid}.{ext}` (policy Storage & RPC memeriksa folder). */
+/** Attachment path: `{conversationId}/{uuid}.{ext}` (Storage policy and RPC check the folder). */
 export function attachmentPath(conversationId: string, id: string, ext: string): string {
   return `${conversationId}/${id}.${ext}`;
 }
 
-/** Pesan error validasi file lampiran, atau null bila valid. */
+/** Attachment validation error message, or null if valid. */
 export function validateAttachmentFile(file: { type: string; size: number }): string | null {
   if (!(file.type in ATTACHMENT_TYPES)) return "Lampiran harus gambar (JPG/PNG/WEBP) atau PDF.";
   if (file.size > MAX_ATTACHMENT_BYTES) return "Ukuran lampiran maksimal 5 MB.";
@@ -71,7 +71,7 @@ export const startSchema = z.object({
   body: z.string().trim().min(1, { error: "Tulis pesanmu" }).max(MAX_MESSAGE_LENGTH),
 });
 
-/** Ubah kolom `attachments` (jsonb) menjadi daftar yang aman dipakai UI. */
+/** Parses the `attachments` jsonb column into a UI-safe list. */
 export function parseAttachments(value: unknown): Attachment[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
@@ -98,7 +98,7 @@ export function toChatMessage(row: {
   };
 }
 
-/** Filter inbox admin (nilai = `?status=`). */
+/** Admin inbox filter (value = `?status=`). */
 export const INBOX_FILTERS = {
   needs_reply: "Butuh balasan",
   open: "Terbuka",

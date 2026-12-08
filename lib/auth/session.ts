@@ -16,9 +16,9 @@ export type CurrentUser = {
 };
 
 /**
- * Data Access Layer untuk session. Memverifikasi JWT (getClaims) lalu membaca
- * profile; di-dedupe per request dengan React cache(). Membaca cookies(), jadi
- * pemanggilnya harus berada di dalam <Suspense>.
+ * Session data access layer. Verifies the JWT (getClaims), then reads the profile;
+ * deduped per request with React cache(). Reads cookies(), so callers must be inside
+ * <Suspense>.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
@@ -42,7 +42,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   };
 });
 
-/** Wajib login; jika tidak, arahkan ke /login dengan tujuan kembali. */
+/** Requires sign-in; otherwise redirects to /login with a return path. */
 export async function requireUser(nextPath?: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
@@ -51,7 +51,7 @@ export async function requireUser(nextPath?: string): Promise<CurrentUser> {
   return user;
 }
 
-/** Wajib admin; selain itu 404 agar keberadaan halaman admin tidak terungkap. */
+/** Requires admin; otherwise 404 so admin pages stay hidden. */
 export async function requireAdmin(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user || user.role !== "admin") notFound();

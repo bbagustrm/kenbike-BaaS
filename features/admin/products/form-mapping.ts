@@ -1,13 +1,13 @@
 import type { VariantFormValues } from "./schemas";
 
-/** Baris opsi dari DB (embed `product_options (… values:product_option_values (…))`). */
+/** Option rows from the DB (embed `product_options (… values:product_option_values (…))`). */
 export type DbOption = {
   name: string;
   sort_order: number;
   values: { id: string; value: string; sort_order: number }[];
 };
 
-/** Baris varian dari DB dengan id nilai opsinya. */
+/** Variant rows from the DB with their option value ids. */
 export type DbVariant = {
   id: string;
   sku: string;
@@ -19,7 +19,7 @@ export type DbVariant = {
 
 const bySort = <T extends { sort_order: number }>(a: T, b: T) => a.sort_order - b.sort_order;
 
-/** Opsi & nilainya sesuai urutan yang diatur admin. */
+/** Options and values in the admin-defined order. */
 export function sortOptions(options: readonly DbOption[]) {
   return [...options]
     .sort(bySort)
@@ -28,7 +28,7 @@ export function sortOptions(options: readonly DbOption[]) {
 
 type SortedOption = ReturnType<typeof sortOptions>[number];
 
-/** Kombinasi opsi sebuah varian, mis. { Warna: "Merah", Ukuran: "M" }. */
+/** A variant's option combination, e.g. { Warna: "Merah", Ukuran: "M" }. */
 export function comboOf(options: readonly SortedOption[], valueIds: readonly string[]) {
   const combo: Record<string, string> = {};
   for (const option of options) {
@@ -38,7 +38,7 @@ export function comboOf(options: readonly SortedOption[], valueIds: readonly str
   return combo;
 }
 
-/** Label varian, mis. "Merah / M"; "Default" untuk produk tanpa opsi. */
+/** Variant label, e.g. "Merah / M"; "Default" for products without options. */
 export function labelOf(options: readonly SortedOption[], valueIds: readonly string[]) {
   const combo = comboOf(options, valueIds);
   return (
@@ -50,10 +50,9 @@ export function labelOf(options: readonly SortedOption[], valueIds: readonly str
 }
 
 /**
- * Baris matriks varian untuk form: satu baris per kombinasi (varian aktif
- * didahulukan bila ada kombinasi ganda), varian dengan mapping opsi tidak
- * lengkap (opsinya sudah dihapus) dilewati, urut sesuai urutan nilai opsi.
- * `quantityOf` mengisi stok fisik saat ini (juga sebagai `stockOriginal`).
+ * Variant matrix rows for the form: one per combination (active variants win on
+ * duplicates), skipping variants with incomplete option mappings, ordered by option
+ * value order. `quantityOf` supplies current physical stock (also `stockOriginal`).
  */
 export function toFormVariants(
   options: readonly SortedOption[],
