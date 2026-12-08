@@ -2,11 +2,20 @@ import { z } from "zod";
 
 const email = z.email({ error: "Format email tidak valid" }).trim().toLowerCase();
 
+/** New-password rules; shown as a live checklist under the field and enforced by Zod. */
+export const PASSWORD_RULES = [
+  { label: "Minimal 8 karakter", test: (v: string) => v.length >= 8 },
+  { label: "Mengandung huruf", test: (v: string) => /\p{L}/u.test(v) },
+  { label: "Mengandung angka", test: (v: string) => /\d/.test(v) },
+] as const;
+
 // Supabase caps passwords at 72 bytes (bcrypt).
 const newPassword = z
   .string()
   .min(8, { error: "Password minimal 8 karakter" })
-  .max(72, { error: "Password maksimal 72 karakter" });
+  .max(72, { error: "Password maksimal 72 karakter" })
+  .regex(/\p{L}/u, { error: "Password harus mengandung huruf" })
+  .regex(/\d/, { error: "Password harus mengandung angka" });
 
 export const loginSchema = z.object({
   email,
