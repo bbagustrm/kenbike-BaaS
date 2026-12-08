@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 import "./globals.css";
 
-/** Menangkap error di root layout (di luar jangkauan app/error.tsx). */
+/** Catches root layout errors (outside app/error.tsx's reach). */
 export default function GlobalError({
   error,
   retry,

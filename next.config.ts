@@ -75,9 +75,9 @@ export function securityHeaders(options: HeaderOptions) {
 }
 
 /**
- * Nilai publik (dikirim ke browser) boleh disimpan di Vercel tanpa awalan
- * NEXT_PUBLIC_ — mis. SUPABASE_URL/SUPABASE_ANON_KEY dari integrasi Supabase.
- * Di sini dipetakan ke nama NEXT_PUBLIC_* yang dibaca lib/env/public.ts.
+ * Public (browser-visible) values may be stored in Vercel without the NEXT_PUBLIC_
+ * prefix, e.g. SUPABASE_URL/SUPABASE_ANON_KEY from the Supabase integration. They are
+ * mapped here to the NEXT_PUBLIC_* names read by lib/env/public.ts.
  */
 const PUBLIC_ALIASES = {
   NEXT_PUBLIC_SUPABASE_URL: "SUPABASE_URL",
@@ -137,7 +137,7 @@ const nextConfig: NextConfig = {
 export default withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
-  // Upload source map hanya bila token ada (Vercel); di lokal/CI dilewati.
+  // Upload source maps only when a token is present (Vercel); skipped locally/in CI.
   authToken: process.env.SENTRY_AUTH_TOKEN,
   sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
   silent: !process.env.CI,

@@ -5,5 +5,5 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === "edge") await import("./sentry.edge.config");
 }
 
-/** Error Server Components, Route Handlers, Server Actions, dan proxy. */
+/** Errors from Server Components, Route Handlers, Server Actions, and the proxy. */
 export const onRequestError = Sentry.captureRequestError;
