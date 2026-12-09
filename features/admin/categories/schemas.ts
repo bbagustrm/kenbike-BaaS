@@ -22,4 +22,9 @@ export const categorySchema = z.object({
     .regex(SLUG_PATTERN, { error: "Hanya huruf kecil, angka, dan tanda hubung" }),
   parentId: optionalUuid,
   sortOrder: z.coerce.number().int().min(0).max(9999).catch(0),
+  // Switch field: "on" when checked, absent otherwise.
+  showInNav: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
 });

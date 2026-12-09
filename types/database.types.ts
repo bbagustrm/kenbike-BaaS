@@ -156,6 +156,7 @@ export type Database = {
           id: string
           name: string
           parent_id: string | null
+          show_in_nav: boolean
           slug: string
           sort_order: number
         }
@@ -164,6 +165,7 @@ export type Database = {
           id?: string
           name: string
           parent_id?: string | null
+          show_in_nav?: boolean
           slug: string
           sort_order?: number
         }
@@ -172,6 +174,7 @@ export type Database = {
           id?: string
           name?: string
           parent_id?: string | null
+          show_in_nav?: boolean
           slug?: string
           sort_order?: number
         }

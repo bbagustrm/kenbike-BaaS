@@ -8,7 +8,7 @@ import { escapeLike } from "@/lib/search";
 import { createPublicClient } from "@/lib/supabase/public";
 
 import { PAGE_SIZE, type ProductListParams } from "./search-params";
-import type { Category, ProductCardData, ProductDetail } from "./types";
+import type { Category, ProductCardData, ProductDetail, SearchSuggestions } from "./types";
 
 /**
  * Public catalog queries. All are cached ("use cache") with a cookieless anon client,
@@ -24,7 +24,7 @@ export async function listCategories(): Promise<Category[]> {
 
   const { data, error } = await createPublicClient()
     .from("categories")
-    .select("id, name, slug, parent_id, sort_order")
+    .select("id, name, slug, parent_id, sort_order, show_in_nav")
     .order("sort_order")
     .order("name");
   if (error) throw new Error(`listCategories: ${error.message}`);
@@ -35,6 +35,7 @@ export async function listCategories(): Promise<Category[]> {
     slug: c.slug,
     parentId: c.parent_id,
     sortOrder: c.sort_order,
+    showInNav: c.show_in_nav,
   }));
 }
 
@@ -252,4 +253,40 @@ export async function getVariantAvailability(
   });
   if (error) throw new Error(`getVariantAvailability: ${error.message}`);
   return Object.fromEntries(data.map((row) => [row.variant_id, row.available]));
+}
+
+const SUGGESTION_LIMIT = 6;
+
+/** Search-as-you-type suggestions for the navbar search box. */
+export async function searchSuggestions(q: string): Promise<SearchSuggestions> {
+  "use cache";
+  cacheTag("products", "categories");
+  cacheLife("minutes");
+
+  const term = q.trim().toLowerCase();
+  if (term.length < 2) return { products: [], categories: [] };
+
+  const [categories, { data, error }] = await Promise.all([
+    listCategories(),
+    createPublicClient()
+      .from("product_listings")
+      .select("slug, name, price_min, image_path")
+      .ilike("name", `%${escapeLike(term)}%`)
+      .order("name")
+      .limit(SUGGESTION_LIMIT),
+  ]);
+  if (error) throw new Error(`searchSuggestions: ${error.message}`);
+
+  return {
+    products: (data ?? []).map((row) => ({
+      slug: row.slug!,
+      name: row.name!,
+      priceMin: row.price_min ?? 0,
+      imagePath: row.image_path,
+    })),
+    categories: categories
+      .filter((c) => c.name.toLowerCase().includes(term))
+      .slice(0, 3)
+      .map((c) => ({ slug: c.slug, name: c.name })),
+  };
 }

@@ -1,11 +1,8 @@
-import { SearchIcon } from "lucide-react";
-import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CartButton } from "@/features/cart";
 
@@ -13,20 +10,22 @@ import { CartSession } from "./cart-session";
 import { ReviewPromptSession } from "./review-prompt-session";
 import { Container } from "./container";
 import { MobileNav } from "./mobile-nav";
-import { NAV_LINKS } from "./nav-links";
+import { getNavLinks } from "./nav-links";
+import { SearchBox } from "./search-box";
 import { UserSlot } from "./user-slot";
 
-export function Navbar() {
+export async function Navbar() {
+  const links = await getNavLinks();
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
       <Container className="flex h-16 items-center gap-4">
-        <MobileNav />
+        <MobileNav links={links} />
         <Link href="/" className="text-lg font-bold tracking-tight">
           KenBike
         </Link>
 
         <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -37,21 +36,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* GET form (next/form): client-side navigation that also works without JS. */}
-        <Form
-          action="/products"
-          role="search"
-          className="relative ml-auto hidden max-w-xs flex-1 sm:block"
-        >
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            name="q"
-            type="search"
-            placeholder="Cari sepeda, sparepart…"
-            aria-label="Cari produk"
-            className="pl-8"
-          />
-        </Form>
+        <SearchBox className="ml-auto hidden max-w-xs flex-1 sm:block" />
 
         <div className="ml-auto flex items-center gap-1 sm:ml-0">
           <ThemeToggle />

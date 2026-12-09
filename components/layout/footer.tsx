@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Container } from "./container";
-import { NAV_LINKS } from "./nav-links";
+import { getNavLinks } from "./nav-links";
 
 const INFO_LINKS = [
   { href: "/about", label: "Tentang Kami" },
@@ -11,7 +11,8 @@ const INFO_LINKS = [
   { href: "/returns", label: "Pengembalian & Refund" },
 ] as const;
 
-export function Footer() {
+export async function Footer() {
+  const links = await getNavLinks();
   return (
     <footer className="mt-auto border-t bg-muted/30">
       <Container className="grid gap-8 py-10 sm:grid-cols-3">
@@ -21,7 +22,7 @@ export function Footer() {
             Sepeda, sparepart, dan aksesoris — dikirim ke seluruh Indonesia.
           </p>
         </div>
-        <FooterColumn title="Belanja" links={NAV_LINKS} />
+        <FooterColumn title="Belanja" links={links} />
         <FooterColumn title="Informasi" links={INFO_LINKS} />
       </Container>
       <Container className="border-t py-4 text-xs text-muted-foreground">

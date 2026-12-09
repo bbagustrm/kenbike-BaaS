@@ -8,6 +8,7 @@ export type AdminCategory = {
   slug: string;
   parentId: string | null;
   sortOrder: number;
+  showInNav: boolean;
   productCount: number;
 };
 
@@ -16,7 +17,7 @@ export async function listAdminCategories(): Promise<AdminCategory[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("categories")
-    .select("id, name, slug, parent_id, sort_order, products(count)")
+    .select("id, name, slug, parent_id, sort_order, show_in_nav, products(count)")
     .order("sort_order")
     .order("name");
   if (error) throw new Error(`listAdminCategories: ${error.message}`);
@@ -27,6 +28,7 @@ export async function listAdminCategories(): Promise<AdminCategory[]> {
     slug: c.slug,
     parentId: c.parent_id,
     sortOrder: c.sort_order,
+    showInNav: c.show_in_nav,
     productCount: c.products[0]?.count ?? 0,
   }));
 }
