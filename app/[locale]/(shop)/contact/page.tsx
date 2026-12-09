@@ -1,39 +1,46 @@
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
 import { InfoPage } from "@/components/shared/info-page";
 import { StoreContact } from "@/components/shared/store-contact";
 import { Link } from "@/i18n/navigation";
 
-export const metadata: Metadata = {
-  title: "Kontak",
-  description: "Hubungi KenBike untuk pertanyaan produk, pesanan, atau pengembalian.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Contact");
+  return { title: t("metaTitle"), description: t("metaDescription") };
+}
 
 export default function ContactPage() {
+  const t = useTranslations("Contact");
   return (
-    <InfoPage title="Kontak" description="Ada pertanyaan soal produk atau pesanan? Hubungi kami.">
+    <InfoPage title={t("title")} description={t("description")}>
       <StoreContact />
 
-      <h2>Chat dengan kami</h2>
+      <h2>{t("chatTitle")}</h2>
       <p>
-        Punya akun? Kirim pesan langsung lewat <Link href="/account/messages?new=1">Pesan</Link> —
-        balasan kami muncul di akunmu. Untuk pertanyaan soal pesanan, buka chat dari detail
-        pesanannya.
+        {t.rich("chat", {
+          messages: (chunks) => <Link href="/account/messages?new=1">{chunks}</Link>,
+        })}
       </p>
 
-      <h2>Saat menghubungi kami</h2>
+      <h2>{t("tipsTitle")}</h2>
       <ul>
         <li>
-          Sertakan <strong>nomor pesanan</strong> (mis. KB-20261014-0001) bila pertanyaannya soal
-          pesanan — nomornya ada di <Link href="/account/orders">Pesanan saya</Link>.
+          {t.rich("tips.orderNumber", {
+            b: (chunks) => <strong>{chunks}</strong>,
+            orders: (chunks) => <Link href="/account/orders">{chunks}</Link>,
+          })}
         </li>
-        <li>Untuk barang rusak atau tidak sesuai, lampirkan foto dan video unboxing.</li>
-        <li>Kami membalas pada hari kerja secepatnya.</li>
+        <li>{t("tips.damaged")}</li>
+        <li>{t("tips.hours")}</li>
       </ul>
 
       <p>
-        Lihat juga <Link href="/returns">Kebijakan Pengembalian &amp; Refund</Link> dan{" "}
-        <Link href="/terms">Syarat &amp; Ketentuan</Link>.
+        {t.rich("policies", {
+          returns: (chunks) => <Link href="/returns">{chunks}</Link>,
+          terms: (chunks) => <Link href="/terms">{chunks}</Link>,
+        })}
       </p>
     </InfoPage>
   );

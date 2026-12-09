@@ -1,4 +1,5 @@
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { ClientMessages } from "@/i18n/client-messages";
 import { Link } from "@/i18n/navigation";
 
 export default function AuthLayout({ children }: LayoutProps<"/[locale]">) {
@@ -11,7 +12,7 @@ export default function AuthLayout({ children }: LayoutProps<"/[locale]">) {
         KenBike
       </Link>
       <div className="w-full max-w-sm rounded-xl border bg-background p-6 shadow-sm sm:p-8">
-        {children}
+        <ClientMessages namespaces={["Auth", "Validation"]}>{children}</ClientMessages>
       </div>
     </main>
   );

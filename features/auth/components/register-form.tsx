@@ -22,17 +22,16 @@ import { ResendEmailButton } from "./resend-email-button";
 export function RegisterForm() {
   const next = useSearchParams().get("next") ?? undefined;
   const [state, action, pending] = useActionState(signUp, initialActionState);
+  const t = useTranslations("Auth");
   const tv = useTranslations("Validation");
 
   if (state.status === "success") {
     return (
       <div className="space-y-4 text-center">
         <MailCheckIcon className="mx-auto size-10 text-muted-foreground" aria-hidden="true" />
-        <h2 className="text-lg font-semibold">Cek email kamu</h2>
+        <h2 className="text-lg font-semibold">{t("register.checkEmail")}</h2>
         <p className="text-sm text-muted-foreground">{state.message}</p>
-        <p className="text-xs text-muted-foreground">
-          Tidak menerima email? Periksa folder spam, atau kirim ulang setelah 1 menit.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("register.noEmail")}</p>
         <ResendEmailButton onResend={() => resendSignupEmail(state.values?.email ?? "", next)} />
       </div>
     );
@@ -41,7 +40,7 @@ export function RegisterForm() {
   return (
     <div className="flex flex-col gap-6">
       <GoogleButton next={next} />
-      <FieldSeparator className="my-0">atau dengan email</FieldSeparator>
+      <FieldSeparator className="my-0">{t("orEmail")}</FieldSeparator>
 
       <form action={action} noValidate>
         {next && <input type="hidden" name="next" value={next} />}
@@ -49,7 +48,7 @@ export function RegisterForm() {
           <FormAlert state={state} />
           <FormField
             name="fullName"
-            label="Nama lengkap"
+            label={t("register.fullName")}
             autoComplete="name"
             required
             defaultValue={state.values?.fullName}
@@ -58,7 +57,7 @@ export function RegisterForm() {
           <FormField
             name="email"
             type="email"
-            label="Email"
+            label={t("email")}
             autoComplete="email"
             required
             defaultValue={state.values?.email}
@@ -66,7 +65,7 @@ export function RegisterForm() {
           />
           <PasswordField
             name="password"
-            label="Password"
+            label={t("password")}
             autoComplete="new-password"
             required
             rules={passwordRules(tv)}
@@ -74,25 +73,25 @@ export function RegisterForm() {
           />
           <PasswordField
             name="confirmPassword"
-            label="Ulangi password"
+            label={t("register.confirmPassword")}
             autoComplete="new-password"
             required
             errors={state.fieldErrors?.confirmPassword}
           />
           <Button type="submit" className="w-full" disabled={pending}>
             {pending && <Spinner />}
-            Daftar
+            {t("register.submit")}
           </Button>
         </FieldGroup>
       </form>
 
       <p className="text-center text-sm text-muted-foreground">
-        Sudah punya akun?{" "}
+        {t("register.hasAccount")}{" "}
         <Link
           href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
           className="font-medium text-foreground underline-offset-4 hover:underline"
         >
-          Masuk
+          {t("register.login")}
         </Link>
       </p>
     </div>

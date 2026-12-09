@@ -15,6 +15,7 @@ import { passwordRules } from "../schemas";
 
 export function ResetPasswordForm() {
   const [state, action, pending] = useActionState(updatePassword, initialActionState);
+  const t = useTranslations("Auth.reset");
   const tv = useTranslations("Validation");
 
   return (
@@ -23,7 +24,7 @@ export function ResetPasswordForm() {
         <FormAlert state={state} />
         <PasswordField
           name="password"
-          label="Password baru"
+          label={t("newPassword")}
           autoComplete="new-password"
           required
           rules={passwordRules(tv)}
@@ -31,14 +32,14 @@ export function ResetPasswordForm() {
         />
         <PasswordField
           name="confirmPassword"
-          label="Ulangi password baru"
+          label={t("confirmPassword")}
           autoComplete="new-password"
           required
           errors={state.fieldErrors?.confirmPassword}
         />
         <Button type="submit" className="w-full" disabled={pending}>
           {pending && <Spinner />}
-          Simpan password
+          {t("submit")}
         </Button>
       </FieldGroup>
     </form>

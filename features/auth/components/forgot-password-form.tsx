@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { FormAlert } from "@/components/shared/form-alert";
@@ -14,6 +15,7 @@ import { requestPasswordReset, resendPasswordReset } from "../actions";
 import { ResendEmailButton } from "./resend-email-button";
 
 export function ForgotPasswordForm() {
+  const t = useTranslations("Auth");
   const [state, action, pending] = useActionState(requestPasswordReset, initialActionState);
 
   return (
@@ -29,7 +31,7 @@ export function ForgotPasswordForm() {
               <FormField
                 name="email"
                 type="email"
-                label="Email"
+                label={t("email")}
                 autoComplete="email"
                 required
                 defaultValue={state.values?.email}
@@ -37,19 +39,19 @@ export function ForgotPasswordForm() {
               />
               <Button type="submit" className="w-full" disabled={pending}>
                 {pending && <Spinner />}
-                Kirim tautan reset
+                {t("forgot.submit")}
               </Button>
             </>
           )}
         </FieldGroup>
       </form>
       <p className="text-center text-sm text-muted-foreground">
-        Ingat password?{" "}
+        {t("forgot.remember")}{" "}
         <Link
           href="/login"
           className="font-medium text-foreground underline-offset-4 hover:underline"
         >
-          Masuk
+          {t("forgot.login")}
         </Link>
       </p>
     </div>

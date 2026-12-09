@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -9,12 +11,16 @@ import { getCurrentUser } from "@/lib/auth/session";
 
 import { AuthHeading } from "../auth-heading";
 
-export const metadata: Metadata = { title: "Atur ulang password" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Auth.reset");
+  return { title: t("metaTitle") };
+}
 
 export default function ResetPasswordPage() {
+  const t = useTranslations("Auth.reset");
   return (
     <>
-      <AuthHeading title="Atur ulang password" />
+      <AuthHeading title={t("title")} />
       <Suspense fallback={<Skeleton className="h-56 w-full" />}>
         <ResetGate />
       </Suspense>
@@ -27,13 +33,12 @@ async function ResetGate() {
   const user = await getCurrentUser();
   if (user) return <ResetPasswordForm />;
 
+  const t = await getTranslations("Auth.reset");
   return (
     <div className="space-y-4 text-center">
-      <p className="text-sm text-muted-foreground">
-        Tautan reset password tidak valid atau sudah kedaluwarsa.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("invalidLink")}</p>
       <Link href="/forgot-password" className={buttonVariants({ className: "w-full" })}>
-        Minta tautan baru
+        {t("requestNew")}
       </Link>
     </div>
   );

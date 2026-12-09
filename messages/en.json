@@ -102,7 +102,9 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "retry": "Try again",
-    "unreadConversations": "{count, plural, one {# unread conversation} other {# unread conversations}}"
+    "unreadConversations": "{count, plural, one {# unread conversation} other {# unread conversations}}",
+    "ruleMet": "(met)",
+    "ruleNotMet": "(not met yet)"
   },
   "RatingStars": {
     "label": "{rating} out of 5 stars"
@@ -730,5 +732,108 @@
       "reopened": "Conversation reopened.",
       "openFailed": "Couldn’t open the conversation."
     }
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Password",
+    "orEmail": "or with email",
+    "google": "Continue with Google",
+    "login": {
+      "metaTitle": "Sign in",
+      "title": "Sign in to KenBike",
+      "description": "Welcome back!",
+      "forgot": "Forgot password?",
+      "submit": "Sign in",
+      "noAccount": "Don’t have an account?",
+      "register": "Sign up",
+      "errors": {
+        "link": "The link is invalid or has expired. Please try again.",
+        "oauth": "Signing in with Google failed. Please try again."
+      }
+    },
+    "register": {
+      "metaTitle": "Sign up",
+      "title": "Create an account",
+      "description": "Check out faster and keep track of your orders.",
+      "fullName": "Full name",
+      "confirmPassword": "Repeat password",
+      "submit": "Sign up",
+      "hasAccount": "Already have an account?",
+      "login": "Sign in",
+      "checkEmail": "Check your email",
+      "noEmail": "Didn’t get the email? Check your spam folder, or resend it after 1 minute."
+    },
+    "forgot": {
+      "metaTitle": "Forgot password",
+      "title": "Forgot password",
+      "description": "Enter your account email and we’ll send you a link to reset your password.",
+      "submit": "Send reset link",
+      "remember": "Remembered your password?",
+      "login": "Sign in"
+    },
+    "reset": {
+      "metaTitle": "Reset password",
+      "title": "Reset password",
+      "invalidLink": "The password reset link is invalid or has expired.",
+      "requestNew": "Request a new link",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat new password",
+      "submit": "Save password"
+    },
+    "resend": {
+      "button": "Resend email",
+      "cooldown": "Resend email ({seconds}s)",
+      "left": "{count, plural, one {# resend left.} other {# resends left.}}",
+      "limit": "Resend limit reached. Try again later or contact us.",
+      "failed": "Couldn’t resend the email."
+    },
+    "errors": {
+      "invalidCredentials": "Incorrect email or password.",
+      "emailNotConfirmed": "Your email isn’t verified yet. Check your inbox for the verification link.",
+      "rateLimited": "Too many attempts. Try again in a few minutes.",
+      "weakPassword": "That password is too weak. Use a mix of letters and numbers.",
+      "samePassword": "Your new password can’t be the same as your old one.",
+      "emailTaken": "This email is already registered. Sign in, or use “Continue with Google” if you signed up with Google.",
+      "emailTakenField": "Email already registered.",
+      "emailNotRegistered": "This email isn’t registered. Sign up first or check the spelling.",
+      "emailNotRegisteredField": "Email not registered.",
+      "resetExpired": "Your password reset session has expired. Request a new link."
+    },
+    "notices": {
+      "verificationSent": "We sent a verification link to {email}. Open it to activate your account.",
+      "verificationResent": "Verification email resent to {email}.",
+      "resetSent": "A password reset link has been sent to {email}."
+    }
+  },
+  "About": {
+    "metaTitle": "About Us",
+    "metaDescription": "KenBike — a shop for bikes, spare parts, and accessories, shipping across Indonesia.",
+    "title": "About KenBike",
+    "description": "Hand-picked bikes, spare parts, and accessories — shipped across Indonesia.",
+    "intro": "KenBike is an online bike shop with bikes, spare parts, and accessories for everyday riders and enthusiasts alike. We choose products whose quality we trust, and we show stock, variants, and shipping costs clearly before you pay.",
+    "whyTitle": "Why shop at KenBike",
+    "why": {
+      "stock": "Live stock — the items you order are held just for you.",
+      "payment": "Secure payment through Midtrans (virtual account, QRIS, e-wallets, cards).",
+      "shipping": "Shipping is calculated automatically across several couriers; pick the one that suits you.",
+      "tracking": "Follow your order status and tracking number from your account."
+    },
+    "helpTitle": "Need help?",
+    "help": "Our team is happy to help with bike sizing, part compatibility, or order status. Reach us on the <contact>Contact</contact> page."
+  },
+  "Contact": {
+    "metaTitle": "Contact",
+    "metaDescription": "Contact KenBike with questions about products, orders, or returns.",
+    "title": "Contact",
+    "description": "Questions about a product or an order? Get in touch.",
+    "chatTitle": "Chat with us",
+    "chat": "Have an account? Send us a message from <messages>Messages</messages> — our replies show up in your account. For questions about an order, open the chat from its order details.",
+    "tipsTitle": "When you contact us",
+    "tips": {
+      "orderNumber": "Include your <b>order number</b> (e.g. KB-20261014-0001) if your question is about an order — you’ll find it under <orders>My orders</orders>.",
+      "damaged": "For damaged or incorrect items, attach photos and an unboxing video.",
+      "hours": "We reply as soon as we can on working days."
+    },
+    "policies": "See also our <returns>Returns & Refund Policy</returns> and <terms>Terms & Conditions</terms>."
   }
 }

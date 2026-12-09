@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -15,6 +16,7 @@ const COOLDOWN_SECONDS = 60;
  * and at most 3 resends. Supabase and the server rate limit still apply.
  */
 export function ResendEmailButton({ onResend }: { onResend: () => Promise<ActionState> }) {
+  const t = useTranslations("Auth.resend");
   const [left, setLeft] = useState(MAX_RESENDS);
   const [cooldown, setCooldown] = useState(COOLDOWN_SECONDS);
   const [pending, startTransition] = useTransition();
@@ -26,11 +28,7 @@ export function ResendEmailButton({ onResend }: { onResend: () => Promise<Action
   }, [cooldown]);
 
   if (left === 0) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        Batas kirim ulang tercapai. Coba lagi nanti atau hubungi kami.
-      </p>
-    );
+    return <p className="text-xs text-muted-foreground">{t("limit")}</p>;
   }
 
   const resend = () =>
@@ -41,7 +39,7 @@ export function ResendEmailButton({ onResend }: { onResend: () => Promise<Action
         setLeft((n) => n - 1);
         setCooldown(COOLDOWN_SECONDS);
       } else {
-        toast.error(result.message ?? "Gagal mengirim ulang email.");
+        toast.error(result.message ?? t("failed"));
       }
     });
 
@@ -55,9 +53,9 @@ export function ResendEmailButton({ onResend }: { onResend: () => Promise<Action
         onClick={resend}
       >
         {pending && <Spinner />}
-        {cooldown > 0 ? `Kirim ulang email (${cooldown} dtk)` : "Kirim ulang email"}
+        {cooldown > 0 ? t("cooldown", { seconds: cooldown }) : t("button")}
       </Button>
-      <p className="text-xs text-muted-foreground">Sisa {left}x kirim ulang.</p>
+      <p className="text-xs text-muted-foreground">{t("left", { count: left })}</p>
     </div>
   );
 }

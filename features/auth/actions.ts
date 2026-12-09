@@ -2,7 +2,7 @@
 
 import type { AuthError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { getPathname, redirect } from "@/i18n/navigation";
 import type { ActionState } from "@/lib/action-state";
@@ -38,22 +38,28 @@ async function clientIp() {
 }
 
 /** Friendly message for Supabase auth errors. */
-function authErrorMessage(error: AuthError): string {
+async function authErrorMessage(error: AuthError): Promise<string> {
+  const t = await getTranslations("Auth.errors");
   switch (error.code) {
     case "invalid_credentials":
-      return "Email atau password salah.";
+      return t("invalidCredentials");
     case "email_not_confirmed":
-      return "Email belum diverifikasi. Cek kotak masuk kamu untuk tautan verifikasi.";
+      return t("emailNotConfirmed");
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
-      return "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.";
+      return t("rateLimited");
     case "weak_password":
-      return "Password terlalu lemah. Gunakan kombinasi huruf dan angka.";
+      return t("weakPassword");
     case "same_password":
-      return "Password baru tidak boleh sama dengan password lama.";
+      return t("samePassword");
     default:
-      return "Terjadi kesalahan. Silakan coba lagi.";
+      return serverError("generic");
   }
+}
+
+/** First validation issue (already in the reader's language), for toasts without fields. */
+async function firstIssue(error: { issues: { message: string }[] }): Promise<string> {
+  return error.issues[0]?.message ?? serverError("checkForm");
 }
 
 export async function signIn(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -64,7 +70,11 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
-    return { status: "error", message: authErrorMessage(error), values: withoutSecrets(values) };
+    return {
+      status: "error",
+      message: await authErrorMessage(error),
+      values: withoutSecrets(values),
+    };
   }
 
   redirect({ href: safeNextPath(formData.get("next")), locale: await getLocale() });
@@ -85,23 +95,27 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     },
   });
   if (error) {
-    return { status: "error", message: authErrorMessage(error), values: withoutSecrets(values) };
+    return {
+      status: "error",
+      message: await authErrorMessage(error),
+      values: withoutSecrets(values),
+    };
   }
   // An existing email gets a fake success with no identities (and no email is sent).
   // We reveal it on purpose so the user knows to sign in instead (incl. via Google).
+  const t = await getTranslations("Auth");
   if (data.user?.identities?.length === 0) {
     return {
       status: "error",
-      message:
-        'Email ini sudah terdaftar. Silakan masuk, atau pakai "Lanjutkan dengan Google" bila dulu mendaftar lewat Google.',
-      fieldErrors: { email: ["Email sudah terdaftar."] },
+      message: t("errors.emailTaken"),
+      fieldErrors: { email: [t("errors.emailTakenField")] },
       values: withoutSecrets(values),
     };
   }
 
   return {
     status: "success",
-    message: `Kami sudah mengirim tautan verifikasi ke ${parsed.data.email}. Buka tautan itu untuk mengaktifkan akun.`,
+    message: t("notices.verificationSent", { email: parsed.data.email }),
     values: { email: parsed.data.email },
   };
 }
@@ -147,13 +161,14 @@ async function sendPasswordReset(email: string): Promise<ActionState> {
   });
   if (rpcError) {
     log("error", "auth.email_registered_failed", { message: rpcError.message });
-    return { status: "error", message: "Terjadi kesalahan. Silakan coba lagi." };
+    return { status: "error", message: await serverError("generic") };
   }
+  const t = await getTranslations("Auth");
   if (!registered) {
     return {
       status: "error",
-      message: "Email ini belum terdaftar. Daftar dulu atau periksa lagi ejaannya.",
-      fieldErrors: { email: ["Email belum terdaftar."] },
+      message: t("errors.emailNotRegistered"),
+      fieldErrors: { email: [t("errors.emailNotRegisteredField")] },
     };
   }
 
@@ -161,11 +176,11 @@ async function sendPasswordReset(email: string): Promise<ActionState> {
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: await callbackUrl("/reset-password"),
   });
-  if (error) return { status: "error", message: authErrorMessage(error) };
+  if (error) return { status: "error", message: await authErrorMessage(error) };
 
   return {
     status: "success",
-    message: `Tautan untuk mengatur ulang password sudah dikirim ke ${email}.`,
+    message: t("notices.resetSent", { email }),
     values: { email },
   };
 }
@@ -173,14 +188,14 @@ async function sendPasswordReset(email: string): Promise<ActionState> {
 /** "Resend" on the forgot-password success screen. */
 export async function resendPasswordReset(email: string): Promise<ActionState> {
   const parsed = forgotPasswordSchema(await getValidationT()).safeParse({ email });
-  if (!parsed.success) return { status: "error", message: "Format email tidak valid." };
+  if (!parsed.success) return { status: "error", message: await firstIssue(parsed.error) };
   return sendPasswordReset(parsed.data.email);
 }
 
 /** "Resend" on the sign-up success screen. */
 export async function resendSignupEmail(email: string, next?: string): Promise<ActionState> {
   const parsed = forgotPasswordSchema(await getValidationT()).safeParse({ email });
-  if (!parsed.success) return { status: "error", message: "Format email tidak valid." };
+  if (!parsed.success) return { status: "error", message: await firstIssue(parsed.error) };
   if (!(await rateLimit("authEmail", await clientIp()))) {
     return { status: "error", message: await serverError("rateLimited") };
   }
@@ -191,9 +206,10 @@ export async function resendSignupEmail(email: string, next?: string): Promise<A
     email: parsed.data.email,
     options: { emailRedirectTo: await callbackUrl(safeNextPath(next ?? null)) },
   });
-  if (error) return { status: "error", message: authErrorMessage(error) };
+  if (error) return { status: "error", message: await authErrorMessage(error) };
 
-  return { status: "success", message: `Email verifikasi dikirim ulang ke ${parsed.data.email}.` };
+  const t = await getTranslations("Auth.notices");
+  return { status: "success", message: t("verificationResent", { email: parsed.data.email }) };
 }
 
 export async function updatePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -203,11 +219,12 @@ export async function updatePassword(_prev: ActionState, formData: FormData): Pr
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) {
-    return { status: "error", message: "Sesi reset password sudah habis. Minta tautan baru." };
+    const t = await getTranslations("Auth.errors");
+    return { status: "error", message: t("resetExpired") };
   }
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { status: "error", message: authErrorMessage(error) };
+  if (error) return { status: "error", message: await authErrorMessage(error) };
 
   redirect({ href: "/account?password=updated", locale: await getLocale() });
 }

@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
 import { ForgotPasswordForm } from "@/features/auth";
 
 import { AuthHeading } from "../auth-heading";
 
-export const metadata: Metadata = { title: "Lupa password" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Auth.forgot");
+  return { title: t("metaTitle") };
+}
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations("Auth.forgot");
   return (
     <>
-      <AuthHeading
-        title="Lupa password"
-        description="Masukkan email akunmu, kami kirimkan tautan untuk mengatur ulang password."
-      />
+      <AuthHeading title={t("title")} description={t("description")} />
       <ForgotPasswordForm />
     </>
   );
