@@ -1,5 +1,5 @@
 -- #34 — Transaction RPCs: create_order, confirm_payment, expire, late payment, cancel.
--- Test variant: KB-PSS-50 (Polygon Strattos S3, size 50) with seed stock = 2.
+-- Test variant: a fixture product "Sepeda Uji", size 50, price 12,900,000, stock 2.
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', 'authenticated', 'authenticated'),
@@ -13,7 +13,8 @@ insert into public.addresses (id, profile_id, recipient_name, phone, address_lin
 
 create temp table _ctx (key text primary key, id uuid) on commit drop;
 grant all on _ctx to public;
-insert into _ctx values ('v', (select id from public.product_variants where sku = 'KB-PSS-50'));
+insert into _ctx values ('v', pg_temp.fixture_variant('UJI-ORDER',
+  p_price => 12900000, p_stock => 2, p_label => '50', p_product_name => 'Sepeda Uji'));
 
 create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select id from _ctx where key = p_key $$;
 create function pg_temp.avail() returns int language sql as $$
@@ -63,7 +64,7 @@ select pg_temp.eq('create_order: snapshot alamat tersimpan',
   (pg_temp.order_of('orderA')).shipping_address_snapshot ->> 'biteship_area_id', 'AREA-A');
 select pg_temp.eq('create_order: snapshot nama & label varian',
   (select product_name_snapshot || ' / ' || variant_label_snapshot from public.order_items where order_id = pg_temp.ctx('orderA')),
-  'Polygon Strattos S3 / 50');
+  'Sepeda Uji / 50');
 select pg_temp.eq('create_order: cart dikosongkan',
   (select count(*) from public.cart_items ci join public.carts c on c.id = ci.cart_id
    where c.profile_id = '00000000-0000-0000-0000-00000000000a'), 0::bigint);

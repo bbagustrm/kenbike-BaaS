@@ -9,7 +9,7 @@ insert into public.addresses (id, profile_id, recipient_name, phone, address_lin
 values ('00000000-0000-0000-0000-0000000000f9', '00000000-0000-0000-0000-0000000000f1',
         'F1', '08123456780', 'Jl. F No. 1', 'Semarang', 'Jawa Tengah', '50111', 'AREA-F');
 insert into public.cart_items (cart_id, variant_id, quantity)
-select c.id, (select id from public.product_variants where sku = 'KB-PSS-50'), 1
+select c.id, pg_temp.fixture_variant('UJI-DASHBOARD', p_price => 12900000), 1
 from public.carts c where c.profile_id = '00000000-0000-0000-0000-0000000000f1';
 
 set local role service_role;

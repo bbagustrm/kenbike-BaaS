@@ -12,7 +12,7 @@ create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select i
 
 create function pg_temp.payload(p_slug text) returns jsonb language sql as $$
   select jsonb_build_object(
-    'category_id', (select id from public.categories where slug = 'aksesoris'),
+    'category_id', pg_temp.fixture_category(),
     'name', 'Produk Hapus ' || p_slug,
     'slug', p_slug,
     'options', '[]'::jsonb,
