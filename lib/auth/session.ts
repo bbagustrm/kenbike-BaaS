@@ -11,7 +11,6 @@ export type CurrentUser = {
   email: string | null;
   fullName: string | null;
   avatarUrl: string | null;
-  phone: string | null;
   role: Database["public"]["Enums"]["user_role"];
 };
 
@@ -27,7 +26,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, avatar_url, phone, role")
+    .select("full_name, avatar_url, role")
     .eq("id", data.claims.sub)
     .maybeSingle();
   if (!profile) return null;
@@ -37,7 +36,6 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     email: typeof data.claims.email === "string" ? data.claims.email : null,
     fullName: profile.full_name,
     avatarUrl: profile.avatar_url,
-    phone: profile.phone,
     role: profile.role,
   };
 });
