@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { RatingStars } from "@/components/shared/rating-stars";
@@ -7,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { reviewPhotoUrl } from "@/features/reviews/types";
 import { MasterDetailItem } from "@/features/admin/components/master-detail";
+import { Link } from "@/i18n/navigation";
 import { formatDate, formatDateTime } from "@/lib/format";
 
 import { deleteReview } from "../actions";

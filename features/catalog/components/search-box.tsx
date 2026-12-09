@@ -3,11 +3,12 @@
 import { FolderIcon, ImageIcon, SearchIcon } from "lucide-react";
 import Image from "next/image";
 import Form from "next/form";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { getPathname, useRouter } from "@/i18n/navigation";
 import { formatRupiah } from "@/lib/format";
 import { productImageUrl } from "@/lib/product-images";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ type Option = { href: string; key: string };
 
 /**
  * Navbar search with a suggestions dropdown (ARIA combobox). Submitting still goes
- * to /products?q=… via a GET form, so it also works without JS.
+ * to /products?q=… (in the current language) via a GET form, so it also works without JS.
  */
 export function SearchBox({
   className,
@@ -30,6 +31,8 @@ export function SearchBox({
   className?: string;
   onNavigate?: () => void;
 }) {
+  const t = useTranslations("Search");
+  const locale = useLocale();
   const router = useRouter();
   const listId = useId();
   const rootRef = useRef<HTMLFormElement>(null);
@@ -127,7 +130,7 @@ export function SearchBox({
   return (
     <Form
       ref={rootRef}
-      action="/products"
+      action={getPathname({ href: "/products", locale })}
       role="search"
       className={cn("relative", className)}
       onSubmit={() => {
@@ -139,8 +142,8 @@ export function SearchBox({
       <Input
         name="q"
         type="search"
-        placeholder="Cari sepeda, sparepart…"
-        aria-label="Cari produk"
+        placeholder={t("placeholder")}
+        aria-label={t("label")}
         autoComplete="off"
         role="combobox"
         aria-expanded={showList}
@@ -161,17 +164,19 @@ export function SearchBox({
         <div
           id={listId}
           role="listbox"
-          aria-label="Saran pencarian"
+          aria-label={t("suggestions")}
           className="absolute top-full right-0 left-0 z-50 mt-1 max-h-[70vh] overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
         >
           {loading && !results && (
             <div className="flex items-center gap-2 px-2 py-2 text-sm text-muted-foreground">
-              <Spinner /> Mencari…
+              <Spinner /> {t("searching")}
             </div>
           )}
           {results && results.categories.length > 0 && (
-            <div role="group" aria-label="Kategori">
-              <p className="px-2 pt-1 pb-0.5 text-xs font-medium text-muted-foreground">Kategori</p>
+            <div role="group" aria-label={t("categories")}>
+              <p className="px-2 pt-1 pb-0.5 text-xs font-medium text-muted-foreground">
+                {t("categories")}
+              </p>
               {results.categories.map((c) => (
                 <div
                   key={c.slug}
@@ -184,8 +189,10 @@ export function SearchBox({
             </div>
           )}
           {results && results.products.length > 0 && (
-            <div role="group" aria-label="Produk">
-              <p className="px-2 pt-1 pb-0.5 text-xs font-medium text-muted-foreground">Produk</p>
+            <div role="group" aria-label={t("products")}>
+              <p className="px-2 pt-1 pb-0.5 text-xs font-medium text-muted-foreground">
+                {t("products")}
+              </p>
               {results.products.map((p) => (
                 <div key={p.slug} {...itemProps(`/products/${p.slug}`)}>
                   <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
@@ -212,15 +219,16 @@ export function SearchBox({
             </div>
           )}
           {results && results.products.length === 0 && results.categories.length === 0 && (
-            <p className="px-2 py-2 text-sm text-muted-foreground">
-              Tidak ada produk yang cocok dengan “{term}”.
-            </p>
+            <p className="px-2 py-2 text-sm text-muted-foreground">{t("noResults", { term })}</p>
           )}
           <div className="mt-1 border-t pt-1">
             <div {...itemProps(searchAllHref)}>
               <SearchIcon className="size-4 text-muted-foreground" aria-hidden="true" />
               <span className="truncate">
-                Lihat semua hasil untuk “<span className="font-medium">{term}</span>”
+                {t.rich("seeAll", {
+                  term,
+                  b: (chunks) => <span className="font-medium">{chunks}</span>,
+                })}
               </span>
             </div>
           </div>

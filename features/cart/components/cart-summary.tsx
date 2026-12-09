@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-
 import { Price } from "@/components/shared/price";
 import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 
 import { isPurchasable, subtotal } from "../items";
 import { useCartStore } from "../store";

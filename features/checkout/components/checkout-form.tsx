@@ -1,8 +1,6 @@
 "use client";
 
 import { MapPinIcon, PlusIcon, TruckIcon } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -18,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { type Address, AddressFormDialog } from "@/features/address";
 import { CartLines, isPurchasable, markCartOrdered, subtotal, useCartStore } from "@/features/cart";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { ShippingRate } from "@/lib/biteship/types";
 import { cn } from "@/lib/utils";
 

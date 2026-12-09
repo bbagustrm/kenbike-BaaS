@@ -1,11 +1,10 @@
 "use client";
 
 import { MapPinIcon, MessagesSquareIcon, PackageIcon, UserIcon } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 import { UnreadBadge } from "@/features/chat/components/unread-badge";
+import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [

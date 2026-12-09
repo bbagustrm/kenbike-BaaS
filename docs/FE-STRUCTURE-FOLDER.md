@@ -28,52 +28,60 @@ Aturan emas:
 
 ## 2. Struktur Folder
 
-Project memakai `app/` di **root** (tanpa `src/`). Alias `@/*` → root.
+Project memakai `app/` di **root** (tanpa `src/`). Alias `@/*` → root. Semua halaman ada di bawah
+`app/[locale]/` (`id` tanpa prefix URL, `en` di `/en/…`) — lihat [I18N.md](I18N.md).
 
 ```
 kenbike-baas/
 ├── app/
-│   ├── layout.tsx                  # Root layout (Server Component)
-│   ├── providers.tsx               # Provider client (theme, toaster, dst)
-│   ├── globals.css
-│   ├── (shop)/                     # Route group publik/customer
-│   │   ├── layout.tsx              # Navbar + footer
-│   │   ├── page.tsx                # Beranda
-│   │   ├── products/
-│   │   │   ├── page.tsx            # Daftar + filter + pencarian
-│   │   │   └── [slug]/page.tsx     # Detail produk
-│   │   ├── checkout/page.tsx       # Wajib login: tinjau keranjang → alamat & ongkir → bayar
-│   │   ├── checkout/finish/page.tsx
-│   │   ├── about/ contact/ privacy/ terms/ returns/
-│   │   └── account/                # Wajib login (menu kiri, konten kanan)
-│   │       ├── page.tsx            # Profil
-│   │       ├── orders/page.tsx
-│   │       ├── orders/[orderNumber]/page.tsx
-│   │       ├── addresses/page.tsx
-│   │       └── messages/…          # Chat dengan admin
-│   ├── (auth)/                     # Route group auth
-│   │   ├── login/page.tsx
-│   │   ├── register/page.tsx
-│   │   ├── forgot-password/page.tsx
-│   │   ├── reset-password/page.tsx
-│   │   ├── auth/callback/route.ts  # exchangeCodeForSession (Google OAuth & tautan email PKCE)
-│   │   └── auth/confirm/route.ts   # verifyOtp(token_hash) untuk tautan dari supabase/templates
-│   ├── (admin)/
-│   │   └── admin/
-│   │       ├── layout.tsx          # Cek role admin di server (requireAdmin)
-│   │       ├── page.tsx            # Dashboard
-│   │       ├── products/…
-│   │       ├── categories/…
-│   │       └── orders/…            # incl. filter "perlu tindakan" (attention_reason)
-│   └── api/
-│       ├── search/route.ts         # Saran pencarian (dropdown SearchBox)
-│       ├── orders/[orderNumber]/invoice/route.ts
-│       ├── admin/orders/[orderNumber]/{invoice,label}/route.ts
-│       └── webhooks/
-│           ├── midtrans/route.ts
-│           └── biteship/route.ts
+│   ├── [locale]/                   # Root param bahasa (next/root-params)
+│   │   ├── layout.tsx              # Root layout (Server Component): <html lang>, NextIntlClientProvider
+│   │   ├── providers.tsx           # Provider client (theme, toaster, dst)
+│   │   ├── not-found.tsx  error.tsx
+│   │   ├── [...rest]/page.tsx      # Path tak dikenal → notFound() (404 dalam bahasa URL)
+│   │   ├── (shop)/                 # Route group publik/customer
+│   │   │   ├── layout.tsx          # Navbar + footer
+│   │   │   ├── page.tsx            # Beranda
+│   │   │   ├── products/
+│   │   │   │   ├── page.tsx        # Daftar + filter + pencarian
+│   │   │   │   └── [slug]/page.tsx # Detail produk
+│   │   │   ├── checkout/page.tsx   # Wajib login: tinjau keranjang → alamat & ongkir → bayar
+│   │   │   ├── checkout/finish/page.tsx
+│   │   │   ├── about/ contact/ privacy/ terms/ returns/
+│   │   │   └── account/            # Wajib login (menu kiri, konten kanan)
+│   │   │       ├── page.tsx        # Profil
+│   │   │       ├── orders/page.tsx
+│   │   │       ├── orders/[orderNumber]/page.tsx
+│   │   │       ├── addresses/page.tsx
+│   │   │       └── messages/…      # Chat dengan admin
+│   │   ├── (auth)/                 # Route group auth
+│   │   │   ├── login/page.tsx
+│   │   │   ├── register/page.tsx
+│   │   │   ├── forgot-password/page.tsx
+│   │   │   └── reset-password/page.tsx
+│   │   └── (admin)/
+│   │       └── admin/
+│   │           ├── layout.tsx      # Cek role admin di server (requireAdmin)
+│   │           ├── page.tsx        # Dashboard
+│   │           ├── products/…
+│   │           ├── categories/…
+│   │           └── orders/…        # incl. filter "perlu tindakan" (attention_reason)
+│   ├── auth/                       # Di luar [locale]: URL-nya terdaftar di Supabase
+│   │   ├── callback/route.ts       # exchangeCodeForSession (Google OAuth & tautan email PKCE)
+│   │   └── confirm/route.ts        # verifyOtp(token_hash) untuk tautan dari supabase/templates
+│   ├── api/
+│   │   ├── search/route.ts         # Saran pencarian (dropdown SearchBox)
+│   │   ├── orders/[orderNumber]/invoice/route.ts
+│   │   ├── admin/orders/[orderNumber]/{invoice,label}/route.ts
+│   │   └── webhooks/
+│   │       ├── midtrans/route.ts
+│   │       └── biteship/route.ts
+│   ├── global-error.tsx            # Fallback terakhir (punya <html> sendiri)
+│   └── globals.css  robots.ts  sitemap.ts  favicon.ico
 │
-├── proxy.ts                        # (ex-middleware) refresh session + optimistic redirect
+├── i18n/                           # next-intl: routing, navigation (Link/redirect), request, proxy
+├── messages/                       # Teks UI: id.json & en.json
+├── proxy.ts                        # (ex-middleware) refresh session + redirect optimistik + routing bahasa
 │
 ├── features/
 │   ├── auth/                       # login, daftar, lupa/reset password, UserMenu
@@ -188,7 +196,7 @@ Komponen dari CommerCN (cart, checkout, product-card, dst) diperlakukan sebagai 
 - **Tag:** `products`, `product:<slug>`, `categories`.
 - Rujukan: `node_modules/next/dist/docs/01-app/01-getting-started/08-caching.md` dan `02-guides/authentication-with-cache-components.md`.
 
-`proxy.ts` hanya me-refresh session dan melakukan redirect optimistik (belum login → `/login`). **Bukan** sarana otorisasi.
+`proxy.ts` hanya me-refresh session, melakukan redirect optimistik (belum login → `/login`, dengan prefix bahasa), lalu routing bahasa (next-intl). **Bukan** sarana otorisasi.
 
 ---
 
@@ -208,7 +216,7 @@ Komponen dari CommerCN (cart, checkout, product-card, dst) diperlakukan sebagai 
 
 ---
 
-## 6. Providers (`app/providers.tsx`)
+## 6. Providers (`app/[locale]/providers.tsx`)
 
 Hanya provider **client** yang benar-benar dibutuhkan:
 
@@ -238,7 +246,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
 - **Export seperlunya:** simbol yang hanya dipakai di filenya sendiri tidak di-`export`. Pengecualian: `types.ts` (kosakata tipe feature).
 - **Upload ke Storage:** tipe & batas ukuran dari `lib/uploads.ts`, kompresi foto dari `lib/compress-image.ts` — jangan menulis ulang per feature.
 - **Logika lintas-feature** yang murni (tanpa UI/domain state) taruh di `lib/` (mis. `product-images.ts`, `variant-options.ts`), bukan diduplikasi per feature.
-- **Bahasa:** kode, identifier, dan komentar Inggris; teks UI Indonesia (siapkan agar mudah dipindah ke i18n bila perlu).
+- **Bahasa:** kode, identifier, dan komentar Inggris. Teks UI ditulis di `messages/id.json` + `messages/en.json` (Indonesia = bahasa default); bagian yang belum dimigrasi masih hardcode Indonesia — lihat [I18N.md](I18N.md).
+- **Link & redirect:** `Link`, `redirect`, `useRouter`, `usePathname`, `getPathname` dari `@/i18n/navigation` agar prefix bahasa ikut terpasang. ESLint memblokir `next/link` dan versi `next/navigation`-nya.
 - **Jangan** buat folder kosong / abstraksi "just in case". Tambah folder saat ada kode pertama yang membutuhkannya.
 - **Env:** akses lewat `lib/env/public.ts` (`publicEnv`) dan `lib/env/server.ts` (`supabaseServerEnv()`, `midtransEnv()`, `biteshipEnv()`, `emailEnv()`, `opsEnv()`), bukan `process.env` tersebar. Pengecualian: konfigurasi Sentry & `instrumentation.ts` (berjalan saat inisialisasi di semua runtime; DSN opsional).
 - **Log server:** pakai `log()` dari `lib/log.ts`, bukan `console.error`, agar formatnya seragam dan data sensitif disamarkan.

@@ -1,12 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { getLocale } from "next-intl/server";
 import { z } from "zod";
 
 import { assertAdminAction } from "@/features/admin/guard";
 import { notifyAdminNewMessage, notifyChatReply } from "@/features/notifications/notify";
+import { redirect } from "@/i18n/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbErrorMessage } from "@/lib/db-errors";
@@ -138,7 +139,7 @@ export async function startConversation(input: {
   if (sendError) return { status: "error", message: dbErrorMessage(sendError) };
 
   after(() => notifyAdminNewMessage(conversation.id, parsed.data.body));
-  redirect(`/account/messages/${conversation.id}`);
+  redirect({ href: `/account/messages/${conversation.id}`, locale: await getLocale() });
 }
 
 /** Buyer: open (or create) the chat for one of their orders. */
@@ -158,7 +159,7 @@ export async function openOrderConversation(orderId: string): Promise<ActionStat
     p_order_id: orderId,
   });
   if (error) return { status: "error", message: dbErrorMessage(error) };
-  redirect(`/account/messages/${data.id}`);
+  redirect({ href: `/account/messages/${data.id}`, locale: await getLocale() });
 }
 
 /**
@@ -194,5 +195,5 @@ export async function adminOpenOrderConversation(orderId: string): Promise<Actio
     .eq("order_id", orderId)
     .single();
   if (!conversation) return { status: "error", message: "Gagal membuka percakapan." };
-  redirect(`/admin/messages/${conversation.id}`);
+  redirect({ href: `/admin/messages/${conversation.id}`, locale: await getLocale() });
 }

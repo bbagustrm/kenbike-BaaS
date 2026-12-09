@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronDownIcon, ChevronRightIcon, PencilIcon } from "lucide-react";
-import Link from "next/link";
 import { Fragment, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -19,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ProductImage } from "@/components/shared/product-image";
+import { Link } from "@/i18n/navigation";
 
 import { setProductActive } from "../actions";
 import type { AdminProductRow } from "../queries";

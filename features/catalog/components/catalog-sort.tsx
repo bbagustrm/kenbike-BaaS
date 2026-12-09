@@ -1,8 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useRouter } from "@/i18n/navigation";
 
 import {
   type ProductListParams,

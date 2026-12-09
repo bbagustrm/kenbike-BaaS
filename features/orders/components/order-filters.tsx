@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import { ORDER_FILTERS, type OrderFilter } from "@/lib/order-status";

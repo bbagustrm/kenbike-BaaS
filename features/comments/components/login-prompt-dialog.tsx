@@ -1,7 +1,6 @@
 "use client";
 
 import { LogInIcon } from "lucide-react";
-import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -12,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Link } from "@/i18n/navigation";
 
 /** Guests who want to comment: prompt sign-in, then return to the product. */
 export function LoginPromptDialog({

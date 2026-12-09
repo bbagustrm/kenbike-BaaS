@@ -2,8 +2,9 @@
 
 import type { AuthError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 
+import { getPathname, redirect } from "@/i18n/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { publicEnv } from "@/lib/env/public";
@@ -21,10 +22,12 @@ import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema 
  * callback on another domain (other Vercel alias, preview URL) can't exchange the code.
  * Origin is safe here: Next rejects Server Actions whose Origin doesn't match Host.
  * The domain must still be in Supabase's Redirect URLs.
+ * The callback route has no language of its own, so `next` is sent localized.
  */
 async function callbackUrl(nextPath: string) {
   const origin = (await headers()).get("origin") ?? publicEnv.NEXT_PUBLIC_SITE_URL;
-  return new URL(`/auth/callback?next=${encodeURIComponent(nextPath)}`, origin).toString();
+  const next = getPathname({ href: nextPath, locale: await getLocale() });
+  return new URL(`/auth/callback?next=${encodeURIComponent(next)}`, origin).toString();
 }
 
 /** Client IP for rate limiting anonymous actions (Vercel sets x-forwarded-for). */
@@ -63,7 +66,7 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
     return { status: "error", message: authErrorMessage(error), values: withoutSecrets(values) };
   }
 
-  redirect(safeNextPath(formData.get("next")));
+  redirect({ href: safeNextPath(formData.get("next")), locale: await getLocale() });
 }
 
 export async function signUp(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -108,14 +111,15 @@ export async function signInWithGoogle(formData: FormData): Promise<void> {
     provider: "google",
     options: { redirectTo: await callbackUrl(safeNextPath(formData.get("next"))) },
   });
-  if (error || !data.url) redirect("/login?error=oauth");
-  redirect(data.url);
+  if (error || !data.url) redirect({ href: "/login?error=oauth", locale: await getLocale() });
+  // External Google URL: left as is (no locale prefix).
+  redirect({ href: data.url, locale: await getLocale() });
 }
 
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/");
+  redirect({ href: "/", locale: await getLocale() });
 }
 
 export async function requestPasswordReset(
@@ -204,5 +208,5 @@ export async function updatePassword(_prev: ActionState, formData: FormData): Pr
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { status: "error", message: authErrorMessage(error) };
 
-  redirect("/account?password=updated");
+  redirect({ href: "/account?password=updated", locale: await getLocale() });
 }

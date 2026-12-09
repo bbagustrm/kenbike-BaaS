@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { Badge } from "@/components/ui/badge";
 import { MasterDetailItem } from "@/features/admin/components/master-detail";
+import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 

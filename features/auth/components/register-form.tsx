@@ -1,7 +1,6 @@
 "use client";
 
 import { MailCheckIcon } from "lucide-react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 
@@ -11,6 +10,7 @@ import { PasswordField } from "@/components/shared/password-field";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSeparator } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { Link } from "@/i18n/navigation";
 import { initialActionState } from "@/lib/action-state";
 
 import { resendSignupEmail, signUp } from "../actions";

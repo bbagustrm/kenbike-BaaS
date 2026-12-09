@@ -1,0 +1,83 @@
+{
+  "Metadata": {
+    "title": "KenBike — Toko Sepeda & Aksesoris",
+    "description": "Belanja sepeda, sparepart, dan aksesoris dengan pengiriman ke seluruh Indonesia."
+  },
+  "Navigation": {
+    "mainNav": "Navigasi utama",
+    "openMenu": "Buka menu",
+    "allProducts": "Semua Produk",
+    "signIn": "Masuk"
+  },
+  "LocaleSwitcher": {
+    "label": "Bahasa: {language}",
+    "title": "Bahasa",
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  },
+  "ThemeToggle": {
+    "label": "Ganti tema terang/gelap"
+  },
+  "Search": {
+    "placeholder": "Cari sepeda, sparepart…",
+    "label": "Cari produk",
+    "suggestions": "Saran pencarian",
+    "searching": "Mencari…",
+    "categories": "Kategori",
+    "products": "Produk",
+    "noResults": "Tidak ada produk yang cocok dengan “{term}”.",
+    "seeAll": "Lihat semua hasil untuk “<b>{term}</b>”"
+  },
+  "Cart": {
+    "button": "{count, plural, =0 {Keranjang} other {Keranjang, # barang}}",
+    "title": "Keranjang",
+    "titleWithCount": "Keranjang ({count})",
+    "emptyTitle": "Keranjang masih kosong",
+    "emptyDescription": "Yuk, cari sepeda atau sparepart favoritmu.",
+    "startShopping": "Mulai belanja"
+  },
+  "UserMenu": {
+    "label": "Menu akun",
+    "fallbackName": "Pengguna",
+    "account": "Akun saya",
+    "orders": "Pesanan saya",
+    "messages": "Pesan",
+    "admin": "Panel admin",
+    "signOut": "Keluar"
+  },
+  "Footer": {
+    "tagline": "Sepeda, sparepart, dan aksesoris — dikirim ke seluruh Indonesia.",
+    "shop": "Belanja",
+    "info": "Informasi",
+    "about": "Tentang Kami",
+    "contact": "Kontak",
+    "terms": "Syarat & Ketentuan",
+    "privacy": "Kebijakan Privasi",
+    "returns": "Pengembalian & Refund",
+    "copyright": "KenBike. Semua hak dilindungi."
+  },
+  "NotFound": {
+    "title": "Halaman tidak ditemukan",
+    "description": "Halaman yang kamu cari tidak ada atau sudah dipindahkan.",
+    "home": "Kembali ke beranda"
+  },
+  "Error": {
+    "title": "Terjadi kesalahan",
+    "description": "Maaf, ada yang tidak beres. Silakan coba lagi.",
+    "code": "Kode: {digest}",
+    "retry": "Coba lagi"
+  },
+  "Common": {
+    "cancel": "Batal",
+    "failed": "Gagal.",
+    "succeeded": "Berhasil.",
+    "showPassword": "Tampilkan password",
+    "hidePassword": "Sembunyikan password"
+  },
+  "RatingStars": {
+    "label": "{rating} dari 5 bintang"
+  },
+  "StoreContact": {
+    "empty": "Kontak toko belum diatur."
+  }
+}

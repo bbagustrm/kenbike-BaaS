@@ -8,6 +8,9 @@ export default defineConfig({
     environment: "node",
     include: ["**/*.test.{ts,tsx}"],
     exclude: ["node_modules", ".next"],
+    // next-intl's ESM imports "next/server" without an extension, which Node's resolver
+    // rejects; bundling it through Vite resolves it like Next does.
+    server: { deps: { inline: ["next-intl"] } },
     // Dummy values so modules that read lib/env/public can be imported in tests.
     env: {
       NEXT_PUBLIC_SITE_URL: "http://localhost:3000",

@@ -1,0 +1,83 @@
+{
+  "Metadata": {
+    "title": "KenBike — Bikes & Accessories",
+    "description": "Shop bikes, spare parts, and accessories with delivery across Indonesia."
+  },
+  "Navigation": {
+    "mainNav": "Main navigation",
+    "openMenu": "Open menu",
+    "allProducts": "All Products",
+    "signIn": "Sign in"
+  },
+  "LocaleSwitcher": {
+    "label": "Language: {language}",
+    "title": "Language",
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  },
+  "ThemeToggle": {
+    "label": "Toggle light/dark theme"
+  },
+  "Search": {
+    "placeholder": "Search bikes, parts…",
+    "label": "Search products",
+    "suggestions": "Search suggestions",
+    "searching": "Searching…",
+    "categories": "Categories",
+    "products": "Products",
+    "noResults": "No products match “{term}”.",
+    "seeAll": "See all results for “<b>{term}</b>”"
+  },
+  "Cart": {
+    "button": "{count, plural, =0 {Cart} one {Cart, # item} other {Cart, # items}}",
+    "title": "Cart",
+    "titleWithCount": "Cart ({count})",
+    "emptyTitle": "Your cart is empty",
+    "emptyDescription": "Find your next bike or the parts you need.",
+    "startShopping": "Start shopping"
+  },
+  "UserMenu": {
+    "label": "Account menu",
+    "fallbackName": "User",
+    "account": "My account",
+    "orders": "My orders",
+    "messages": "Messages",
+    "admin": "Admin panel",
+    "signOut": "Sign out"
+  },
+  "Footer": {
+    "tagline": "Bikes, spare parts, and accessories — shipped across Indonesia.",
+    "shop": "Shop",
+    "info": "Information",
+    "about": "About Us",
+    "contact": "Contact",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "returns": "Returns & Refunds",
+    "copyright": "KenBike. All rights reserved."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you’re looking for doesn’t exist or has moved.",
+    "home": "Back to home"
+  },
+  "Error": {
+    "title": "Something went wrong",
+    "description": "Sorry, something broke on our end. Please try again.",
+    "code": "Code: {digest}",
+    "retry": "Try again"
+  },
+  "Common": {
+    "cancel": "Cancel",
+    "failed": "Failed.",
+    "succeeded": "Done.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "RatingStars": {
+    "label": "{rating} out of 5 stars"
+  },
+  "StoreContact": {
+    "empty": "The store’s contact details haven’t been set yet."
+  }
+}

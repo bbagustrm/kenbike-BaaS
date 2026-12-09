@@ -1,8 +1,9 @@
 import { UserIcon } from "lucide-react";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { buttonVariants } from "@/components/ui/button";
 import { UserMenu } from "@/features/auth";
+import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 
 /**
@@ -13,10 +14,11 @@ export async function UserSlot() {
   const user = await getCurrentUser();
 
   if (!user) {
+    const t = await getTranslations("Navigation");
     return (
       <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
         <UserIcon />
-        Masuk
+        {t("signIn")}
       </Link>
     );
   }

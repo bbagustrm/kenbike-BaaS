@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -6,16 +6,18 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CartButton } from "@/features/cart";
 import { SearchBox } from "@/features/catalog/components/search-box";
+import { Link } from "@/i18n/navigation";
 
 import { CartSession } from "./cart-session";
 import { ReviewPromptSession } from "./review-prompt-session";
 import { Container } from "./container";
+import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNav } from "./mobile-nav";
 import { getNavLinks } from "./nav-links";
 import { UserSlot } from "./user-slot";
 
 export async function Navbar() {
-  const links = await getNavLinks();
+  const [links, t] = await Promise.all([getNavLinks(), getTranslations("Navigation")]);
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
       <Container className="flex h-16 items-center gap-4">
@@ -24,7 +26,7 @@ export async function Navbar() {
           KenBike
         </Link>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t("mainNav")} className="hidden items-center gap-1 md:flex">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -47,6 +49,7 @@ export async function Navbar() {
           <Suspense fallback={null}>
             <ReviewPromptSession />
           </Suspense>
+          <LocaleSwitcher />
           {/* Reads the session per request, so it must be inside Suspense (Cache Components). */}
           <Suspense fallback={<Skeleton className="size-8 rounded-full" />}>
             <UserSlot />

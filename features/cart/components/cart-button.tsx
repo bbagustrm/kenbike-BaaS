@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingCartIcon } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -14,6 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "@/i18n/navigation";
 
 import { countItems } from "../items";
 import { setCartDrawerOpen, useCartStore } from "../store";
@@ -22,6 +23,7 @@ import { CartSummary } from "./cart-summary";
 
 /** Navbar cart icon with a count badge; opens the cart drawer. */
 export function CartButton() {
+  const t = useTranslations("Cart");
   const open = useCartStore((s) => s.drawerOpen);
   const lines = useCartStore((s) => s.lines);
   const count = useCartStore((s) =>
@@ -41,7 +43,7 @@ export function CartButton() {
             variant="ghost"
             size="icon"
             className="relative"
-            aria-label={count > 0 ? `Keranjang, ${count} barang` : "Keranjang"}
+            aria-label={t("button", { count })}
           />
         }
       >
@@ -54,7 +56,7 @@ export function CartButton() {
       </SheetTrigger>
       <SheetContent className="flex w-full flex-col gap-0 sm:max-w-md">
         <SheetHeader className="border-b">
-          <SheetTitle>Keranjang{count > 0 ? ` (${count})` : ""}</SheetTitle>
+          <SheetTitle>{count > 0 ? t("titleWithCount", { count }) : t("title")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto p-4">
@@ -66,11 +68,11 @@ export function CartButton() {
           ) : lines.length === 0 ? (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle>Keranjang masih kosong</EmptyTitle>
-                <EmptyDescription>Yuk, cari sepeda atau sparepart favoritmu.</EmptyDescription>
+                <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+                <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
               </EmptyHeader>
               <Link href="/products" onClick={close} className={buttonVariants()}>
-                Mulai belanja
+                {t("startShopping")}
               </Link>
             </Empty>
           ) : (

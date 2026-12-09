@@ -1,6 +1,6 @@
 import { PackageIcon } from "lucide-react";
-import Link from "next/link";
 
+import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 

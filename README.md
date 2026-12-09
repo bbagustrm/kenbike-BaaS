@@ -14,12 +14,13 @@ Satu aplikasi: UI, Server Actions, dan webhook berada di repo ini — tidak ada 
 | [docs/FE-STRUCTURE-FOLDER.md](docs/FE-STRUCTURE-FOLDER.md) | Struktur folder, pola data & caching                           |
 | [docs/ROADMAP.md](docs/ROADMAP.md)                         | Urutan kerja per milestone                                     |
 | [docs/ERROR-MONITORING.md](docs/ERROR-MONITORING.md)       | Sentry, log, dan alur perbaikan bug produksi                   |
+| [docs/I18N.md](docs/I18N.md)                               | Multi-bahasa (Indonesia/Inggris): routing, teks UI, format     |
 
 Status pekerjaan: [GitHub Project](https://github.com/users/bbagustrm/projects/11).
 
 ## Tech Stack
 
-Next.js 16.4 · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui · Supabase (`@supabase/ssr`) · Zod · React Hook Form · Zustand · Sonner · Vitest · bun
+Next.js 16.4 · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui · Supabase (`@supabase/ssr`) · Zod · React Hook Form · Zustand · Sonner · next-intl · Vitest · bun
 
 ## Setup Lokal
 

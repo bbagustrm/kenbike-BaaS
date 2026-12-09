@@ -7,7 +7,7 @@ import {
   PackageIcon,
   UserIcon,
 } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { UnreadBadge } from "@/features/chat/components/unread-badge";
+import { Link } from "@/i18n/navigation";
 
 import { signOut } from "../actions";
 
@@ -42,6 +43,7 @@ function initials(name: string | null, email: string | null) {
 }
 
 export function UserMenu({ name, email, avatarUrl, isAdmin }: UserMenuProps) {
+  const t = useTranslations("UserMenu");
   const [pending, startTransition] = useTransition();
 
   return (
@@ -52,7 +54,7 @@ export function UserMenu({ name, email, avatarUrl, isAdmin }: UserMenuProps) {
             variant="ghost"
             size="icon"
             className="relative rounded-full"
-            aria-label="Menu akun"
+            aria-label={t("label")}
           />
         }
       >
@@ -66,7 +68,7 @@ export function UserMenu({ name, email, avatarUrl, isAdmin }: UserMenuProps) {
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col">
             <span className="truncate text-sm font-medium text-foreground">
-              {name || "Pengguna"}
+              {name || t("fallbackName")}
             </span>
             {email && <span className="truncate">{email}</span>}
           </DropdownMenuLabel>
@@ -74,23 +76,23 @@ export function UserMenu({ name, email, avatarUrl, isAdmin }: UserMenuProps) {
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/account" />}>
           <UserIcon />
-          Akun saya
+          {t("account")}
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/account/orders" />}>
           <PackageIcon />
-          Pesanan saya
+          {t("orders")}
         </DropdownMenuItem>
         <DropdownMenuItem
           render={<Link href={isAdmin ? "/admin/messages" : "/account/messages"} />}
         >
           <MessagesSquareIcon />
-          Pesan
+          {t("messages")}
           <UnreadBadge className="ml-auto" />
         </DropdownMenuItem>
         {isAdmin && (
           <DropdownMenuItem render={<Link href="/admin" />}>
             <LayoutDashboardIcon />
-            Panel admin
+            {t("admin")}
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
@@ -100,7 +102,7 @@ export function UserMenu({ name, email, avatarUrl, isAdmin }: UserMenuProps) {
           onClick={() => startTransition(() => signOut())}
         >
           <LogOutIcon />
-          Keluar
+          {t("signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
