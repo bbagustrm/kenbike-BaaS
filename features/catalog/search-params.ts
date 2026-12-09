@@ -30,7 +30,7 @@ const optionalPrice = z.coerce.number().int().min(0).max(1_000_000_000).optional
  * Product list params from the URL. Invalid values are ignored (not errors) so typed
  * or old bookmarked URLs still open.
  */
-export const productListParamsSchema = z.object({
+const productListParamsSchema = z.object({
   category: optionalText(100),
   q: optionalText(100),
   min: optionalPrice,

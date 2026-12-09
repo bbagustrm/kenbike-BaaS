@@ -1,13 +1,10 @@
 import { z } from "zod";
 
+import { IMAGE_TYPES } from "@/lib/uploads";
+
 export const MAX_REVIEW_PHOTOS = 5;
 export const MAX_REVIEW_LENGTH = 1000;
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-export const REVIEW_PHOTO_TYPES = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-} as const;
+export const REVIEW_PHOTO_TYPES = IMAGE_TYPES;
 
 /** Quick picks (multi-select) that fill the review text. */
 export const QUICK_TEXTS = [

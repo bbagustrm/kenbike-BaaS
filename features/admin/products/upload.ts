@@ -3,18 +3,14 @@
 import type { ActionState } from "@/lib/action-state";
 import { PRODUCT_IMAGE_BUCKET } from "@/lib/product-images";
 import { createClient } from "@/lib/supabase/client";
+import { IMAGE_TYPES, validateImageFile } from "@/lib/uploads";
 
 import { addProductImages } from "./image-actions";
-import {
-  ALLOWED_IMAGE_TYPES,
-  MAX_PRODUCT_IMAGES,
-  productImagePath,
-  validateImageFile,
-} from "./images";
+import { MAX_PRODUCT_IMAGES, productImagePath } from "./images";
 
 export const MAX_FILES_PER_UPLOAD = MAX_PRODUCT_IMAGES;
 
-export type UploadItem = File | { file: File; alt?: string; variantId?: string | null };
+type UploadItem = File | { file: File; alt?: string; variantId?: string | null };
 
 /**
  * Uploads photos from the browser straight to Storage (admin-only policy), then
@@ -35,7 +31,7 @@ export async function uploadProductImages(
   const uploaded: string[] = [];
   try {
     for (const { file } of list) {
-      const ext = ALLOWED_IMAGE_TYPES[file.type as keyof typeof ALLOWED_IMAGE_TYPES];
+      const ext = IMAGE_TYPES[file.type as keyof typeof IMAGE_TYPES];
       const path = productImagePath(productId, crypto.randomUUID(), ext);
       const { error } = await supabase.storage
         .from(PRODUCT_IMAGE_BUCKET)

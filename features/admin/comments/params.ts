@@ -7,7 +7,7 @@ export const COMMENT_FILTERS = {
   hidden: "Disembunyikan",
   all: "Semua",
 } as const;
-export type CommentFilter = keyof typeof COMMENT_FILTERS;
+type CommentFilter = keyof typeof COMMENT_FILTERS;
 
 export type AdminCommentParams = {
   filter: CommentFilter;

@@ -1,17 +1,12 @@
 import { z } from "zod";
 
+import { IMAGE_OR_PDF_TYPES, MAX_UPLOAD_BYTES } from "@/lib/uploads";
 import type { Database } from "@/types/database.types";
 
 export type RefundStatus = Database["public"]["Enums"]["refund_status"];
 
 export const REFUND_PROOF_BUCKET = "refund-proofs";
-export const MAX_PROOF_BYTES = 5 * 1024 * 1024;
-export const PROOF_TYPES = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "application/pdf": "pdf",
-} as const;
+export const PROOF_TYPES = IMAGE_OR_PDF_TYPES;
 
 /** Paid orders not yet picked up by the courier (same rule as the cancel_paid_order RPC). */
 export function isCancellable(paymentStatus: string, shippingStatus: string | null): boolean {
@@ -81,7 +76,7 @@ export function isRefundProofPath(orderId: string, path: string): boolean {
 /** Proof file validation error message, or null if valid. */
 export function validateProofFile(file: { type: string; size: number }): string | null {
   if (!(file.type in PROOF_TYPES)) return "Bukti harus berupa gambar (JPG/PNG/WEBP) atau PDF.";
-  if (file.size > MAX_PROOF_BYTES) return "Ukuran bukti maksimal 5 MB.";
+  if (file.size > MAX_UPLOAD_BYTES) return "Ukuran bukti maksimal 5 MB.";
   return null;
 }
 

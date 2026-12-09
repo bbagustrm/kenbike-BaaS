@@ -26,11 +26,3 @@ export async function fetchProductComments(
     next: data.length > COMMENT_PAGE_SIZE && last ? { at: last.createdAt, id: last.id } : null,
   };
 }
-
-export async function fetchCommentCount(productId: string): Promise<number> {
-  const { data, error } = await createClient().rpc("product_comment_count", {
-    p_product_id: productId,
-  });
-  if (error) throw new Error(error.message);
-  return data;
-}

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { publicEnv } from "@/lib/env/public";
+import { errorMessage, log } from "@/lib/log";
 import {
   cancelTransaction,
   createSnapTransaction,
@@ -14,7 +15,7 @@ export type PaymentResult =
   | { ok: true; orderNumber: string; token: string }
   | { ok: false; orderNumber?: string; message: string };
 
-export type PaymentCustomer = { name: string; email?: string; phone?: string };
+type PaymentCustomer = { name: string; email?: string; phone?: string };
 
 /** Don't reuse a Snap token with less time left than this. */
 const REUSE_MIN_MS = 2 * 60_000;
@@ -144,7 +145,9 @@ export async function preparePayment(
   } catch (snapError) {
     // Order and reservation stay; mark the attempt failed so it can be retried.
     await admin.from("payments").update({ status: "failure" }).eq("id", attempt.id);
-    if (!(snapError instanceof MidtransError)) console.error("[preparePayment]", snapError);
+    if (!(snapError instanceof MidtransError)) {
+      log("error", "payment.prepare_failed", { orderNumber, message: errorMessage(snapError) });
+    }
     return {
       ok: false,
       orderNumber,

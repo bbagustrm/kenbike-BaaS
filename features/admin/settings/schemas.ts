@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { areaSchema } from "@/lib/biteship/schemas";
+import { addressLineSchema, requiredAreaSchema } from "@/lib/biteship/schemas";
 import { requiredPhoneSchema } from "@/lib/phone";
 import { optionalText } from "@/lib/validation";
 
@@ -22,14 +22,8 @@ export const storeSettingsSchema = z.object({
     .union([z.email({ error: "Email tidak valid" }), z.literal("")])
     .nullish()
     .transform((v) => v || null),
-  addressLine: z
-    .string()
-    .trim()
-    .min(5, { error: "Alamat minimal 5 karakter" })
-    .max(500, { error: "Alamat maksimal 500 karakter" }),
-  area: areaSchema.nullable().refine((v) => v !== null, {
-    error: "Pilih kecamatan / kota dari daftar",
-  }),
+  addressLine: addressLineSchema,
+  area: requiredAreaSchema,
   note: optionalText(200, "Catatan"),
 });
 

@@ -1,4 +1,4 @@
--- #106 — Ulasan: submit_order_review, agregat rating, RPC publik, admin.
+-- #106 — Reviews: submit_order_review, rating aggregates, public RPCs, admin.
 
 insert into auth.users (id, email, aud, role, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a5', 'r1@test.local', 'authenticated', 'authenticated', '{"full_name":"Rina Uji"}'),
@@ -21,7 +21,7 @@ create function pg_temp.photo(p_uid uuid) returns text[] language sql as $$
   select array[p_uid || '/0a1b2c3d-aaaa-4bbb-8ccc-ddddeeeeffff.jpg']
 $$;
 
--- Pesanan R1: o1 delivered, o2 masih dikirim.
+-- R1's orders: o1 delivered, o2 still shipping.
 update public.product_variants set quantity = 10 where id = pg_temp.ctx('v');
 create function pg_temp.paid_order(p_key text) returns void language plpgsql as $$
 begin
@@ -45,7 +45,7 @@ select pg_temp.eq('awal: produk belum punya ulasan (dari fixture)',
   (select count(*) from public.review_products where product_id = pg_temp.ctx('p')), 0::bigint);
 
 -- ------------------------------------------------------------
--- Pembeli
+-- Buyer
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000a5');
 set local role authenticated;
@@ -85,7 +85,7 @@ select pg_temp.throws('pembeli tidak bisa mengimpor ulasan',
 reset role;
 
 -- ------------------------------------------------------------
--- Publik (anon)
+-- Public (anon)
 -- ------------------------------------------------------------
 select pg_temp.login(null);
 set local role anon;
@@ -102,7 +102,7 @@ select pg_temp.throws('anon tidak bisa membaca tabel reviews',
 reset role;
 
 -- ------------------------------------------------------------
--- Admin: impor, balas, hapus, proteksi kolom rating
+-- Admin: import, reply, delete, rating column protection
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000a7');
 set local role authenticated;
@@ -137,7 +137,7 @@ reset role;
 select pg_temp.eq('hapus: agregat kembali 1 ulasan', (pg_temp.product()).rating_count, 1);
 select pg_temp.eq('hapus: rata-rata kembali 4', (pg_temp.product()).rating_avg, 4.00::numeric);
 
--- Modal "Nanti"
+-- Review prompt dismissed with "Nanti" (later)
 set local role service_role;
 update public.orders set shipping_status = 'delivered' where id = pg_temp.ctx('o2');
 reset role;

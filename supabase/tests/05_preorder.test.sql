@@ -1,5 +1,5 @@
--- Pre-order per produk: stok & checkout sama dengan produk biasa, estimasi
--- pengiriman disnapshot ke order_items.
+-- Per-product pre-order: stock & checkout work like regular products; the shipping
+-- estimate is snapshotted into order_items.
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', 'authenticated', 'authenticated'),
@@ -43,7 +43,7 @@ select pg_temp.eq('product_listings menampilkan info pre-order ke publik',
   (select preorder_days from public.product_listings where slug = 'uji-po'), 14);
 reset role;
 
--- Checkout produk pre-order: stok tetap dicek & di-reserve, estimasi disnapshot.
+-- Pre-order checkout: stock is still checked & reserved, the estimate is snapshotted.
 insert into public.cart_items (cart_id, variant_id, quantity)
 select c.id, v.id, 2
 from public.carts c, public.product_variants v
@@ -61,12 +61,12 @@ select pg_temp.eq('order item menyimpan snapshot estimasi pre-order',
 select pg_temp.eq('stok pre-order ikut ter-reserve seperti biasa',
   (select available from public.get_variant_availability(array(select id from public.product_variants where sku = 'UJI-PO'))), 0);
 
--- Mengubah pre-order setelah order dibuat tidak mengubah snapshot.
+-- Changing the pre-order after ordering does not change the snapshot.
 update public.products set is_preorder = false, preorder_days = null where id = pg_temp.ctx('po');
 select pg_temp.eq('snapshot tidak berubah walau produk diubah',
   (select preorder_days_snapshot from public.order_items where order_id = pg_temp.ctx('order')), 14);
 
--- Produk biasa: snapshot null.
+-- Regular product: null snapshot.
 insert into public.cart_items (cart_id, variant_id, quantity)
 select c.id, v.id, 1
 from public.carts c, public.product_variants v

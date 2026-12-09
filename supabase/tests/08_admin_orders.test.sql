@@ -17,7 +17,7 @@ select public.confirm_payment((public.create_order(
   '00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f9', 'jne', 'reg', 25000)).id);
 reset role;
 
--- Customer: ditolak.
+-- Customer: denied.
 select pg_temp.login('00000000-0000-0000-0000-0000000000f1');
 set local role authenticated;
 select pg_temp.throws('customer tidak bisa memanggil admin_list_users',

@@ -1,7 +1,7 @@
--- #48 — Uji kontrak: payload yang dihasilkan form admin (toRpcPayload di
--- features/admin/products/schemas.ts) diterima RPC admin_create_product /
--- admin_update_product. Payload di bawah dihasilkan dari toRpcPayload; jika
--- bentuk form berubah, perbarui fixture ini.
+-- #48 — Contract test: payloads built by the admin form (toRpcPayload in
+-- features/admin/products/schemas.ts) are accepted by admin_create_product /
+-- admin_update_product. The payloads below come from toRpcPayload; update this
+-- fixture when the form shape changes.
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000ad', 'admin@test.local', 'authenticated', 'authenticated');
@@ -32,8 +32,8 @@ select pg_temp.eq('form → create: stok awal per varian',
   (select sum(available) from public.admin_get_stock(
      array(select id from public.product_variants where product_id = pg_temp.ctx('p')))), 12::bigint);
 
--- Simulasi simpan ulang dari form edit: varian lama membawa id (tanpa initial_stock),
--- warna Biru dibuang dari opsi, harga diubah.
+-- Re-save from the edit form: existing variants carry their id (no initial_stock),
+-- the Blue color is dropped from the options, the price changes.
 select pg_temp.lives('form → update: payload edit diterima',
   $$ select public.admin_update_product(pg_temp.ctx('p'), jsonb_build_object(
        'category_id', (select id from public.categories where slug = 'aksesoris'),

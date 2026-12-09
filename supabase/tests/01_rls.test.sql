@@ -1,4 +1,4 @@
--- #34 — RLS & grants untuk anon, customer, dan admin.
+-- #34 — RLS & grants for anon, customer, and admin.
 
 -- Fixture: customer A, customer B, admin
 insert into auth.users (id, email, aud, role, raw_user_meta_data) values
@@ -95,7 +95,7 @@ select pg_temp.login('00000000-0000-0000-0000-0000000000ad');
 set local role authenticated;
 
 select pg_temp.check('admin: melihat semua profile', (select count(*) from public.profiles) >= 3);
--- Hanya alamat fixture: DB dev bisa berisi alamat sungguhan.
+-- Fixture addresses only: the dev DB may hold real addresses.
 select pg_temp.eq('admin: bisa membaca semua alamat', (select count(*) from public.addresses
   where profile_id in ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b')), 2::bigint);
 select pg_temp.lives('admin: bisa menulis katalog',

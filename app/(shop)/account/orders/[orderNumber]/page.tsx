@@ -17,7 +17,13 @@ import { customerCancelOrder } from "@/features/refunds/actions";
 import { getRefund } from "@/features/refunds/queries";
 import { MyReviewCard, ReviewOrderButton } from "@/features/reviews";
 import { getMyOrderReview } from "@/features/reviews/queries";
-import { BuyAgainButton, OrderTimeline, orderDisplayStatus, StatusBadge } from "@/features/orders";
+import {
+  BuyAgainButton,
+  OrderTimeline,
+  OrderTotals,
+  orderDisplayStatus,
+  StatusBadge,
+} from "@/features/orders";
 import { getMyOrder } from "@/features/orders/queries";
 import { requireUser } from "@/lib/auth/session";
 import { formatDateTime, formatRupiah } from "@/lib/format";
@@ -155,29 +161,7 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
                   </li>
                 ))}
               </ul>
-              <dl className="space-y-2 border-t pt-4 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Subtotal</dt>
-                  <dd>
-                    <Price min={order.subtotal} className="font-normal" />
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">
-                    Ongkir ({order.courier.code.toUpperCase()} {order.courier.service.toUpperCase()}
-                    )
-                  </dt>
-                  <dd>
-                    <Price min={order.shippingCost} className="font-normal" />
-                  </dd>
-                </div>
-                <div className="flex justify-between text-base">
-                  <dt className="font-medium">Total</dt>
-                  <dd>
-                    <Price min={order.total} />
-                  </dd>
-                </div>
-              </dl>
+              <OrderTotals order={order} />
               {order.payment?.channel && order.paymentStatus === "paid" && (
                 <p className="text-xs text-muted-foreground">
                   Dibayar via {order.payment.channel.toUpperCase()}

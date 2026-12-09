@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { assertAdminAction } from "../guard";
 import { productFormSchema, stockAdjustments, toRpcPayload } from "./schemas";
 
-export type SaveProductResult = ActionState & {
+type SaveProductResult = ActionState & {
   productId?: string;
   /** New products: SKU → variant id, to link photos to variants after creation. */
   variantIds?: Record<string, string>;

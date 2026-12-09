@@ -1807,7 +1807,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      product_comment_count: { Args: { p_product_id: string }; Returns: number }
       product_rating_summary: {
         Args: { p_product_id: string }
         Returns: {

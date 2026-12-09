@@ -8,6 +8,7 @@ import { applyMidtransTransaction } from "@/features/fulfillment/midtrans";
 import { createShipmentForOrder } from "@/features/fulfillment/shipment";
 import type { ActionState } from "@/lib/action-state";
 import { dbErrorMessage } from "@/lib/db-errors";
+import { errorMessage, log } from "@/lib/log";
 import { getTransactionStatus } from "@/lib/midtrans/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -122,7 +123,14 @@ export async function syncOrderPayment(orderId: string): Promise<ActionState> {
     if (!tx) return { status: "success", message: "Pembeli belum memilih metode pembayaran." };
     const result = await applyMidtransTransaction(tx);
     if (result.outcome === "paid" && result.needsShipment) {
-      after(() => createShipmentForOrder(result.orderId).catch(console.error));
+      after(() =>
+        createShipmentForOrder(result.orderId).catch((error) =>
+          log("error", "shipment.create_threw", {
+            orderId: result.orderId,
+            message: errorMessage(error),
+          }),
+        ),
+      );
     }
     refresh();
     return {
@@ -133,7 +141,7 @@ export async function syncOrderPayment(orderId: string): Promise<ActionState> {
           : `Status Midtrans: ${tx.transaction_status}.`,
     };
   } catch (error) {
-    console.error("[syncOrderPayment]", error);
+    log("error", "payment.sync_failed", { orderId, message: errorMessage(error) });
     return { status: "error", message: "Gagal menghubungi Midtrans." };
   }
 }

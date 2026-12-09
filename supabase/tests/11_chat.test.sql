@@ -1,4 +1,4 @@
--- #98 — Chat: start_conversation, send_message, RLS, unread, status, pesan sistem.
+-- #98 — Chat: start_conversation, send_message, RLS, unread, status, system messages.
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000e1', 'e1@test.local', 'authenticated', 'authenticated'),
@@ -21,7 +21,7 @@ create function pg_temp.att(p_conv uuid) returns jsonb language sql as $$
     'name', 'foto.png', 'type', 'image/png', 'size', 2048))
 $$;
 
--- Order milik E1.
+-- Order owned by E1.
 update public.product_variants set quantity = 10 where sku = 'KB-PSS-50';
 insert into public.cart_items (cart_id, variant_id, quantity)
 select c.id, (select id from public.product_variants where sku = 'KB-PSS-50'), 1
@@ -43,7 +43,7 @@ select pg_temp.throws('anon tidak bisa membaca percakapan',
 reset role;
 
 -- ------------------------------------------------------------
--- Pembeli E1
+-- Buyer E1
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
 set local role authenticated;
@@ -79,7 +79,7 @@ select pg_temp.eq('ringkasan: pengirim terakhir customer', (pg_temp.conv('genera
 select pg_temp.eq('ringkasan: pratinjau lampiran', (pg_temp.conv('general')).last_message_preview, '📎 Lampiran');
 
 -- ------------------------------------------------------------
--- Pembeli lain E2
+-- Other buyer E2
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000e2');
 set local role authenticated;
@@ -113,7 +113,7 @@ select pg_temp.eq('balasan admin tercatat sebagai admin',
    order by created_at desc limit 1), 'admin');
 
 -- ------------------------------------------------------------
--- Pembeli membaca & membalas → percakapan terbuka lagi
+-- Buyer reads & replies → the conversation reopens
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
 set local role authenticated;
@@ -127,7 +127,7 @@ reset role;
 select pg_temp.eq('balasan pembeli membuka kembali percakapan', (pg_temp.conv('general')).status::text, 'open');
 
 -- ------------------------------------------------------------
--- Pesan sistem (#101)
+-- System messages (#101)
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
 set local role authenticated;
@@ -178,7 +178,7 @@ select pg_temp.eq('admin: limit dihormati',
 reset role;
 
 -- ------------------------------------------------------------
--- #102 claim_chat_email (anti-spam notifikasi)
+-- #102 claim_chat_email (notification anti-spam)
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
 set local role authenticated;
@@ -186,7 +186,7 @@ select pg_temp.throws('pembeli tidak bisa mengklaim email',
   format($$ select public.claim_chat_email(%L, 'customer') $$, pg_temp.ctx('general')), '42501');
 reset role;
 
--- Pesan admin baru, pembeli belum pernah membaca → boleh kirim sekali.
+-- New admin message, the buyer never read the thread → may send once.
 update public.conversations
 set customer_last_read_at = now() - interval '1 hour', customer_notified_at = null
 where id = pg_temp.ctx('general');
@@ -197,7 +197,7 @@ select pg_temp.eq('email pertama boleh dikirim', public.claim_chat_email(pg_temp
 select pg_temp.eq('email kedua dalam 15 menit ditahan', public.claim_chat_email(pg_temp.ctx('general'), 'customer'), false);
 reset role;
 
--- Pembeli sedang membuka percakapan → tidak dikirim.
+-- Buyer has the conversation open → not sent.
 update public.conversations
 set customer_notified_at = null, customer_last_read_at = now() - interval '30 seconds',
     last_message_at = now()

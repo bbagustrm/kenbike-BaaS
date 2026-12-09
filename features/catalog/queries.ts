@@ -40,7 +40,7 @@ export async function listCategories(): Promise<Category[]> {
 }
 
 /** A category and all its descendants (e.g. "sepeda" → mtb, road, lipat). */
-export function categoryWithDescendants(categories: Category[], slug: string): Category[] {
+function categoryWithDescendants(categories: Category[], slug: string): Category[] {
   const root = categories.find((c) => c.slug === slug);
   if (!root) return [];
   const result = [root];
@@ -50,7 +50,7 @@ export function categoryWithDescendants(categories: Category[], slug: string): C
   return result;
 }
 
-export type ProductListResult = {
+type ProductListResult = {
   items: ProductCardData[];
   total: number;
   page: number;

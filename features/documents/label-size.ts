@@ -13,14 +13,14 @@ export const LABEL_PRESETS = {
 
 export type LabelPreset = keyof typeof LABEL_PRESETS;
 
-export const DEFAULT_LABEL_PRESET: LabelPreset = "100x150";
+const DEFAULT_LABEL_PRESET: LabelPreset = "100x150";
 
 export const LABEL_LIMITS = {
   width: { min: 50, max: 120 },
   height: { min: 50, max: 300 },
 } as const;
 
-export function isLabelPreset(value: unknown): value is LabelPreset {
+function isLabelPreset(value: unknown): value is LabelPreset {
   return typeof value === "string" && Object.hasOwn(LABEL_PRESETS, value);
 }
 

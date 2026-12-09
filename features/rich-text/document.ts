@@ -11,7 +11,7 @@ export type DocNode = {
   text?: string;
 };
 
-export const MAX_DOC_NODES = 5000;
+const MAX_DOC_NODES = 5000;
 
 const BLOCK_NODES = new Set([
   "doc",

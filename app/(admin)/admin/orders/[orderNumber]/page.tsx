@@ -28,7 +28,7 @@ import {
   InvoiceButton,
   LabelButton,
 } from "@/features/documents";
-import { StatusBadge } from "@/features/orders";
+import { OrderTotals, StatusBadge } from "@/features/orders";
 import { CancelOrderDialog, isCancellable, RefundPanel } from "@/features/refunds";
 import { adminCancelOrder } from "@/features/refunds/actions";
 import { getRefund } from "@/features/refunds/queries";
@@ -132,29 +132,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                   </li>
                 ))}
               </ul>
-              <dl className="space-y-1 border-t pt-4 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Subtotal</dt>
-                  <dd>
-                    <Price min={order.subtotal} className="font-normal" />
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">
-                    Ongkir ({order.courier.code.toUpperCase()} {order.courier.service.toUpperCase()}
-                    )
-                  </dt>
-                  <dd>
-                    <Price min={order.shippingCost} className="font-normal" />
-                  </dd>
-                </div>
-                <div className="flex justify-between text-base">
-                  <dt className="font-medium">Total</dt>
-                  <dd>
-                    <Price min={order.total} />
-                  </dd>
-                </div>
-              </dl>
+              <OrderTotals order={order} />
             </CardContent>
           </Card>
 

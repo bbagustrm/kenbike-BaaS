@@ -1,11 +1,11 @@
--- #34 — RPC admin: produk multi-varian, stok, role.
+-- #34 — Admin RPCs: multi-variant products, stock, roles.
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-0000000000ad', 'admin@test.local', 'authenticated', 'authenticated');
 update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000ad';
--- Tes "admin terakhir" butuh tepat satu admin: turunkan admin nyata di DB dev
--- untuk sementara (transaksi tes di-rollback, data asli tidak berubah).
+-- The "last admin" test needs exactly one admin: demote real admins in the dev DB
+-- temporarily (the test transaction rolls back, real data is untouched).
 update public.profiles set role = 'customer'
 where role = 'admin' and id <> '00000000-0000-0000-0000-0000000000ad';
 
@@ -13,7 +13,7 @@ create temp table _ctx (key text primary key, id uuid) on commit drop;
 grant all on _ctx to public;
 create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select id from _ctx where key = p_key $$;
 
--- Payload dasar: 2 opsi × 2 nilai = 4 varian.
+-- Base payload: 2 options × 2 values = 4 variants.
 create function pg_temp.payload(p_slug text) returns jsonb language sql as $$
   select jsonb_build_object(
     'category_id', (select id from public.categories where slug = 'aksesoris'),
@@ -26,7 +26,7 @@ create function pg_temp.payload(p_slug text) returns jsonb language sql as $$
     ),
     'variants', (
       select jsonb_agg(jsonb_build_object(
-        -- SKU unik per slug; 'jersey-uji' memakai pola pendek UJI-<warna>-<ukuran>.
+        -- SKU unique per slug; 'jersey-uji' uses the short pattern UJI-<color>-<size>.
         'sku', 'UJI' || case when p_slug = 'jersey-uji' then '' else '-' || p_slug end || '-' || w || '-' || u, 'price', 300000, 'weight_gram', 200,
         'length_cm', 30, 'width_cm', 20, 'height_cm', 3, 'initial_stock', 5,
         'options', jsonb_build_object('Warna', w, 'Ukuran', u)))
@@ -36,7 +36,7 @@ create function pg_temp.payload(p_slug text) returns jsonb language sql as $$
 $$;
 
 -- ------------------------------------------------------------
--- Customer tidak boleh memakai RPC admin
+-- Customers cannot use admin RPCs
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-00000000000a');
 set local role authenticated;
@@ -83,7 +83,7 @@ select pg_temp.throws('create: dua varian dengan kombinasi sama ditolak',
        '{variants,1,options}', '{"Warna":"Merah","Ukuran":"M"}'), '{variants,1,sku}', '"UJI-DOBEL"')) $$,
   '23505', 'duplicate_variant_combination');
 
--- Produk tanpa opsi: satu varian "Default".
+-- Product without options: a single "Default" variant.
 select pg_temp.lives('create: produk tanpa opsi dengan satu varian',
   $$ select public.admin_create_product(jsonb_build_object(
        'category_id', (select id from public.categories where slug = 'aksesoris'),
@@ -92,8 +92,8 @@ select pg_temp.lives('create: produk tanpa opsi dengan satu varian',
          'length_cm', 10, 'width_cm', 10, 'height_cm', 5, 'options', '{}'::jsonb)))) $$);
 
 -- ------------------------------------------------------------
--- admin_update_product: hapus varian yang belum pernah dipesan,
--- nonaktifkan varian yang sudah pernah dipesan.
+-- admin_update_product: delete variants never ordered,
+-- deactivate variants that were ordered.
 -- ------------------------------------------------------------
 reset role;
 insert into public.orders (id, profile_id, subtotal, total_amount, courier_code, courier_service, shipping_address_snapshot, expires_at)
@@ -105,7 +105,7 @@ from public.product_variants where sku = 'UJI-Biru-L';
 select pg_temp.login('00000000-0000-0000-0000-0000000000ad');
 set local role authenticated;
 
--- Pertahankan hanya varian Merah (pakai id agar dianggap varian lama), buang opsi warna Biru.
+-- Keep only the Red variants (with ids so they count as existing), drop the Blue color option.
 select pg_temp.lives('update: berjalan',
   $$ select public.admin_update_product(pg_temp.ctx('p'), jsonb_build_object(
        'category_id', (select id from public.categories where slug = 'aksesoris'),

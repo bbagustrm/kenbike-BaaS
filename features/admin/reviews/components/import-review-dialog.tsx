@@ -1,7 +1,7 @@
 "use client";
 
-import { ImagePlusIcon, PlusIcon, XIcon } from "lucide-react";
-import { useEffect, useId, useMemo, useState, useTransition } from "react";
+import { PlusIcon } from "lucide-react";
+import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -19,16 +19,10 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { PhotoPicker } from "@/features/reviews/components/photo-picker";
 import { StarInput } from "@/features/reviews/components/star-input";
-import { compressImage } from "@/features/reviews/compress";
-import {
-  MAX_REVIEW_LENGTH,
-  MAX_REVIEW_PHOTOS,
-  REVIEW_PHOTO_TYPES,
-  reviewPhotoPath,
-} from "@/features/reviews/schemas";
-import { REVIEW_PHOTO_BUCKET } from "@/features/reviews/types";
-import { createClient } from "@/lib/supabase/client";
+import { MAX_REVIEW_LENGTH, MAX_REVIEW_PHOTOS } from "@/features/reviews/schemas";
+import { uploadReviewPhotos } from "@/features/reviews/upload";
 
 import { importReview } from "../actions";
 
@@ -50,8 +44,6 @@ export function ImportReviewDialog({
   const [rating, setRating] = useState(0);
   const [photos, setPhotos] = useState<File[]>([]);
   const [pending, startTransition] = useTransition();
-  const previews = useMemo(() => photos.map((f) => URL.createObjectURL(f)), [photos]);
-  useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews]);
 
   function reset() {
     setRating(0);
@@ -62,18 +54,8 @@ export function ImportReviewDialog({
     const data = new FormData(form);
     if (rating === 0) return void toast.error("Pilih bintang dulu.");
     startTransition(async () => {
-      const supabase = createClient();
-      const paths: string[] = [];
-      for (const original of photos) {
-        const file = await compressImage(original);
-        const ext = REVIEW_PHOTO_TYPES[file.type as keyof typeof REVIEW_PHOTO_TYPES];
-        const path = reviewPhotoPath(adminId, crypto.randomUUID(), ext);
-        const { error } = await supabase.storage
-          .from(REVIEW_PHOTO_BUCKET)
-          .upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
-        if (error) return void toast.error(`Gagal mengunggah ${original.name}.`);
-        paths.push(path);
-      }
+      const upload = await uploadReviewPhotos(photos, adminId);
+      if (!upload.ok) return void toast.error(upload.message);
 
       const result = await importReview({
         productId: String(data.get("productId") ?? ""),
@@ -82,7 +64,7 @@ export function ImportReviewDialog({
         body: String(data.get("body") ?? ""),
         date: String(data.get("date") ?? "") || undefined,
         variantLabel: String(data.get("variantLabel") ?? ""),
-        photoPaths: paths,
+        photoPaths: upload.paths,
       });
       if (result.status === "error") return void toast.error(result.message);
       toast.success(result.message);
@@ -164,43 +146,7 @@ export function ImportReviewDialog({
             </Field>
             <div className="space-y-2">
               <p className="text-sm font-medium">Foto (opsional, maks. {MAX_REVIEW_PHOTOS})</p>
-              <div className="flex flex-wrap gap-2">
-                {previews.map((url, i) => (
-                  <div key={url} className="relative">
-                    {/* Local blob preview before upload. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" className="size-16 rounded-lg border object-cover" />
-                    <button
-                      type="button"
-                      aria-label={`Hapus foto ${i + 1}`}
-                      onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))}
-                      className="absolute -top-1.5 -right-1.5 rounded-full bg-foreground p-0.5 text-background"
-                    >
-                      <XIcon className="size-3" />
-                    </button>
-                  </div>
-                ))}
-                {photos.length < MAX_REVIEW_PHOTOS && (
-                  <label className="flex size-16 cursor-pointer items-center justify-center rounded-lg border border-dashed text-muted-foreground hover:bg-muted">
-                    <ImagePlusIcon className="size-5" />
-                    <span className="sr-only">Tambah foto</span>
-                    <input
-                      type="file"
-                      accept={Object.keys(REVIEW_PHOTO_TYPES).join(",")}
-                      multiple
-                      className="sr-only"
-                      onChange={(e) => {
-                        const picked = Array.from(e.target.files ?? []);
-                        e.target.value = "";
-                        if (picked.some((f) => !(f.type in REVIEW_PHOTO_TYPES))) {
-                          return void toast.error("Foto harus JPG, PNG, atau WEBP.");
-                        }
-                        setPhotos((prev) => [...prev, ...picked].slice(0, MAX_REVIEW_PHOTOS));
-                      }}
-                    />
-                  </label>
-                )}
-              </div>
+              <PhotoPicker photos={photos} onChange={setPhotos} disabled={pending} />
               <FieldDescription>Foto dikompres otomatis sebelum diunggah.</FieldDescription>
             </div>
           </FieldGroup>

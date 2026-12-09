@@ -14,12 +14,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 
 import { saveRefundAccount } from "../actions";
 import type { RefundAccount } from "../schemas";
+import { RefundAccountFields } from "./refund-account-fields";
 
 /** Add or edit refund bank details (the order's buyer or an admin). */
 export function RefundAccountDialog({
@@ -73,39 +73,7 @@ export function RefundAccountDialog({
             </DialogDescription>
           </DialogHeader>
           <FieldGroup className="gap-3">
-            <Field>
-              <FieldLabel htmlFor={`${id}-bank`}>Bank / e-wallet</FieldLabel>
-              <Input
-                id={`${id}-bank`}
-                name="bankName"
-                required
-                maxLength={50}
-                placeholder="mis. BCA, Mandiri, DANA"
-                defaultValue={initial?.bankName}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={`${id}-number`}>Nomor rekening</FieldLabel>
-              <Input
-                id={`${id}-number`}
-                name="accountNumber"
-                required
-                inputMode="numeric"
-                maxLength={40}
-                defaultValue={initial?.accountNumber}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={`${id}-holder`}>Nama pemilik rekening</FieldLabel>
-              <Input
-                id={`${id}-holder`}
-                name="accountHolder"
-                required
-                maxLength={100}
-                autoComplete="name"
-                defaultValue={initial?.accountHolder}
-              />
-            </Field>
+            <RefundAccountFields id={id} initial={initial} />
           </FieldGroup>
           <DialogFooter>
             <Button type="submit" disabled={pending}>

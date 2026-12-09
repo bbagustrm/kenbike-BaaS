@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 
-export type PendingReviewOrder = {
+type PendingReviewOrder = {
   orderId: string;
   orderNumber: string;
   deliveredAt: string | null;

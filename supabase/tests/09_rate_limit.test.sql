@@ -1,4 +1,4 @@
--- #75 — check_rate_limit: hanya service role, menghitung per kunci & jendela.
+-- #75 — check_rate_limit: service role only, counts per key & window.
 
 select pg_temp.login('00000000-0000-0000-0000-00000000000a');
 set local role authenticated;
@@ -15,7 +15,7 @@ select pg_temp.throws('kunci kosong ditolak',
   $$ select public.check_rate_limit(null, 1, 60) $$, '22023');
 reset role;
 
--- #78 — public_store_info: anon boleh membaca kontak toko, tabel tetap tertutup.
+-- #78 — public_store_info: anon may read the store contact; the table stays closed.
 set local role anon;
 select pg_temp.check('anon bisa memanggil public_store_info',
   (select count(*) <= 1 from public.public_store_info()));

@@ -10,7 +10,7 @@ import { LOW_STOCK_THRESHOLD } from "./constants";
 import { labelOf, sortOptions, toFormVariants } from "./form-mapping";
 import type { ProductFormValues } from "./schemas";
 
-export const ADMIN_PAGE_SIZE = 20;
+const ADMIN_PAGE_SIZE = 20;
 
 export type AdminProductListParams = {
   q?: string;
@@ -146,7 +146,7 @@ export type AdminVariantStock = {
   available: number;
 };
 
-export type AdminProductDetail = {
+type AdminProductDetail = {
   id: string;
   slug: string;
   form: ProductFormValues;

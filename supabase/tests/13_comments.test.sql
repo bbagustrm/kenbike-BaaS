@@ -1,4 +1,4 @@
--- #110 — Komentar produk: tulis, balas 1 tingkat, baca publik, admin sembunyikan/hapus.
+-- #110 — Product comments: post, one-level replies, public reads, admin hide/delete.
 
 insert into auth.users (id, email, aud, role, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000b5', 'k1@test.local', 'authenticated', 'authenticated', '{"full_name":"Kiki Uji"}'),
@@ -24,7 +24,7 @@ select pg_temp.throws('anon tidak bisa membaca tabel langsung',
 reset role;
 
 -- ------------------------------------------------------------
--- Pengguna
+-- Signed-in user
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000b5');
 set local role authenticated;
@@ -67,7 +67,7 @@ select pg_temp.check('filter tersembunyi memuat q2',
 reset role;
 
 -- ------------------------------------------------------------
--- Publik membaca
+-- Public reads
 -- ------------------------------------------------------------
 select pg_temp.login(null);
 set local role anon;
@@ -81,18 +81,16 @@ select pg_temp.eq('publik: 2 balasan, terlama dulu',
 select pg_temp.eq('publik: balasan admin bertanda admin',
   (select (replies -> 1 ->> 'author_is_admin')::boolean from public.list_product_comments(pg_temp.ctx('p'), 20)
    where id = pg_temp.ctx('q1')), true);
-select pg_temp.eq('jumlah komentar publik (yang terlihat)',
-  public.product_comment_count(pg_temp.ctx('p')) >= 1, true);
 reset role;
 
--- Balasan ke komentar tersembunyi ditolak.
+-- Replies to a hidden comment are rejected.
 select pg_temp.login('00000000-0000-0000-0000-0000000000b6');
 set local role authenticated;
 select pg_temp.throws('balasan ke komentar tersembunyi ditolak',
   format($$ select public.post_product_comment(%L, 'x', %L) $$, pg_temp.ctx('p'), pg_temp.ctx('q2')), 'P0002');
 reset role;
 
--- Admin menghapus → balasannya ikut terhapus.
+-- Admin deletes → its replies are deleted too.
 select pg_temp.login('00000000-0000-0000-0000-0000000000b7');
 set local role authenticated;
 select pg_temp.lives('admin menghapus q1', format($$ select public.admin_delete_comment(%L) $$, pg_temp.ctx('q1')));

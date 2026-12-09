@@ -14,7 +14,7 @@ import { commentSchema, type CommentReply } from "./types";
 
 const uuid = z.uuid();
 
-export type PostCommentResult =
+type PostCommentResult =
   | { status: "success"; comment: CommentReply }
   | { status: "error"; message: string; needsLogin?: boolean };
 

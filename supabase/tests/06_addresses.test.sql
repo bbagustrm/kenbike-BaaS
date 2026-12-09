@@ -1,4 +1,4 @@
--- #57 — Buku alamat: banyak alamat, tepat satu utama, batas 20.
+-- #57 — Address book: many addresses, exactly one default, limit 20.
 
 insert into auth.users (id, email, aud, role, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000c1', 'c1@test.local', 'authenticated', 'authenticated', '{}'),
@@ -44,7 +44,7 @@ select pg_temp.throws('alamat utama tidak bisa dilepas langsung',
 select pg_temp.lives('mengubah field lain alamat utama tetap boleh',
   $$ update public.addresses set city = 'Cimahi' where label = 'Kantor' $$);
 
--- Satu transaksi = created_at sama; bedakan agar "terbaru" jelas.
+-- One transaction = same created_at; offset it so "newest" is unambiguous.
 reset role;
 update public.addresses set created_at = now() - interval '1 day' where label = 'Rumah';
 set local role authenticated;
@@ -55,7 +55,7 @@ select pg_temp.throws('tidak bisa memindahkan alamat ke user lain',
   $$ update public.addresses set profile_id = '00000000-0000-0000-0000-0000000000c2' where label = 'Kos' $$,
   '42501');
 
--- User lain tidak terpengaruh dan tidak bisa mengubah alamat C1.
+-- Other users are unaffected and cannot change C1's addresses.
 select pg_temp.login('00000000-0000-0000-0000-0000000000c2');
 select pg_temp.addr('Rumah C2');
 select pg_temp.eq('user lain punya alamat utamanya sendiri', pg_temp.default_label(), 'Rumah C2');
@@ -65,7 +65,7 @@ select pg_temp.eq('user lain tidak bisa mengubah utama milik C1',
   (select label from public.addresses
    where is_default and profile_id = '00000000-0000-0000-0000-0000000000c1'), 'Kos');
 
--- Batas 20 alamat.
+-- 20-address limit.
 select pg_temp.login('00000000-0000-0000-0000-0000000000c1');
 set local role authenticated;
 select pg_temp.addr('Ekstra ' || n) from generate_series(1, 18) as n;

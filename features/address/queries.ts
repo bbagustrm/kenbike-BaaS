@@ -22,7 +22,7 @@ type Row = {
   is_default: boolean;
 };
 
-export function toAddress(row: Row): Address {
+function toAddress(row: Row): Address {
   return {
     id: row.id,
     label: row.label,
@@ -56,15 +56,4 @@ export async function listMyAddresses(): Promise<Address[]> {
     .order("created_at", { ascending: false });
   if (error) throw new Error(`listMyAddresses: ${error.message}`);
   return data.map(toAddress);
-}
-
-/** Whether the user has a shippable address (one with a Biteship area). */
-export async function hasShippableAddress(): Promise<boolean> {
-  const supabase = await createClient();
-  const { count, error } = await supabase
-    .from("addresses")
-    .select("id", { count: "exact", head: true })
-    .not("biteship_area_id", "is", null);
-  if (error) throw new Error(`hasShippableAddress: ${error.message}`);
-  return (count ?? 0) > 0;
 }

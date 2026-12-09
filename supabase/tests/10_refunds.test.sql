@@ -1,5 +1,5 @@
 -- #95 — cancel_paid_order, set_refund_account, complete_refund, RLS refunds.
--- Varian uji: KB-PSS-50 (stok seed = 2).
+-- Test variant: KB-PSS-50 (seed stock = 2).
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000c1', 'c1@test.local', 'authenticated', 'authenticated'),
@@ -24,7 +24,7 @@ $$;
 create function pg_temp.refund_of(p_key text) returns public.refunds language sql security definer as $$
   select * from public.refunds where order_id = pg_temp.ctx(p_key)
 $$;
--- Order lunas 1 unit milik C1 (lewat service role, sama seperti webhook).
+-- A paid 1-unit order for C1 (via service role, like the webhook).
 create function pg_temp.paid_order(p_key text) returns void language plpgsql as $$
 begin
   insert into public.cart_items (cart_id, variant_id, quantity)
@@ -37,7 +37,7 @@ begin
 end;
 $$;
 
--- Stok uji 10 (di-rollback bersama tes).
+-- Test stock 10 (rolled back with the test).
 update public.product_variants set quantity = 10 where id = pg_temp.ctx('v');
 
 set local role service_role;
@@ -46,7 +46,7 @@ select pg_temp.paid_order('o2');
 reset role;
 select pg_temp.eq('fixture: stok 8 setelah 2 order lunas', pg_temp.qty(), 8);
 
--- o3: bayar telat saat stok habis → lunas tanpa memotong stok, perlu tindakan.
+-- o3: late payment while out of stock → paid without deducting stock, needs attention.
 set local role service_role;
 insert into public.cart_items (cart_id, variant_id, quantity)
 select c.id, pg_temp.ctx('v'), 1 from public.carts c
@@ -113,7 +113,7 @@ select pg_temp.eq('pembeli lain tidak melihat refund',
   (select count(*) from public.refunds where order_id = pg_temp.ctx('o1')), 0::bigint);
 reset role;
 
--- Admin: tanpa restock (barang rusak) & order bayar-telat-tanpa-stok.
+-- Admin: no restock (damaged goods) & a late-paid order without stock.
 select pg_temp.login('00000000-0000-0000-0000-0000000000ca');
 set local role authenticated;
 select pg_temp.lives('admin membatalkan tanpa mengembalikan stok',
@@ -126,7 +126,7 @@ select pg_temp.eq('admin: diminta oleh admin', (pg_temp.refund_of('o2')).request
 select pg_temp.check('o3: tanda perlu tindakan dihapus', (pg_temp.order_of('o3')).attention_reason is null);
 select pg_temp.eq('o3: tidak ada stok yang dikembalikan', pg_temp.qty(), 9);
 
--- Paket sudah diambil kurir → tidak bisa dibatalkan.
+-- Parcel already picked up by the courier → cannot be cancelled.
 set local role service_role;
 select pg_temp.paid_order('o4');
 update public.orders set shipping_status = 'shipped' where id = pg_temp.ctx('o4');

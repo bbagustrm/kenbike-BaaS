@@ -1,4 +1,4 @@
--- #113 — description_doc: backfill dari teks lama, validasi bentuk, RPC admin menyimpan dokumen.
+-- #113 — description_doc: backfill from the old text, shape validation, admin RPC saves the document.
 
 select pg_temp.check('produk berdeskripsi punya description_doc hasil backfill',
   not exists (select 1 from public.products
@@ -16,7 +16,7 @@ create temp table _ctx (key text primary key, id uuid) on commit drop;
 grant all on _ctx to public;
 create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select id from _ctx where key = p_key $$;
 
--- Produk tanpa opsi, satu varian (cukup untuk sync_product_variants).
+-- Product without options, one variant (enough for sync_product_variants).
 create function pg_temp.payload(p_extra jsonb) returns jsonb language sql as $$
   select jsonb_build_object(
     'category_id', (select id from public.categories where slug = 'aksesoris'),
@@ -40,7 +40,7 @@ insert into _ctx select 'p', public.admin_create_product(pg_temp.payload(jsonb_b
 reset role;
 select pg_temp.eq('create: dokumen tersimpan', pg_temp.doc() -> 'content' -> 0 ->> 'type', 'table');
 
--- Varian yang sudah ada perlu id-nya agar tidak dianggap varian baru.
+-- Existing variants need their id so they are not treated as new.
 create function pg_temp.update_payload(p_extra jsonb) returns jsonb language sql security definer as $$
   select pg_temp.payload(p_extra) || jsonb_build_object('variants', jsonb_build_array(jsonb_build_object(
     'id', v.id, 'sku', 'UJI-DESC-1', 'price', 50000, 'weight_gram', 100,

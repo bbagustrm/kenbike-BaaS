@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { IMAGE_OR_PDF_TYPES, MAX_UPLOAD_BYTES } from "@/lib/uploads";
 import type { Database } from "@/types/database.types";
 
 export type MessageSender = Database["public"]["Enums"]["message_sender"];
@@ -7,16 +8,10 @@ export type ConversationStatus = Database["public"]["Enums"]["conversation_statu
 
 export const CHAT_BUCKET = "chat-attachments";
 export const MAX_ATTACHMENTS = 5;
-export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 export const MAX_MESSAGE_LENGTH = 4000;
 export const MESSAGES_PAGE_SIZE = 40;
 
-export const ATTACHMENT_TYPES = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "application/pdf": "pdf",
-} as const;
+export const ATTACHMENT_TYPES = IMAGE_OR_PDF_TYPES;
 
 export type Attachment = { path: string; name: string; type: string; size: number };
 
@@ -37,7 +32,7 @@ export function attachmentPath(conversationId: string, id: string, ext: string):
 /** Attachment validation error message, or null if valid. */
 export function validateAttachmentFile(file: { type: string; size: number }): string | null {
   if (!(file.type in ATTACHMENT_TYPES)) return "Lampiran harus gambar (JPG/PNG/WEBP) atau PDF.";
-  if (file.size > MAX_ATTACHMENT_BYTES) return "Ukuran lampiran maksimal 5 MB.";
+  if (file.size > MAX_UPLOAD_BYTES) return "Ukuran lampiran maksimal 5 MB.";
   return null;
 }
 
@@ -45,7 +40,7 @@ const attachmentSchema = z.object({
   path: z.string().max(200),
   name: z.string().trim().min(1).max(200),
   type: z.enum(Object.keys(ATTACHMENT_TYPES) as [keyof typeof ATTACHMENT_TYPES]),
-  size: z.number().int().min(1).max(MAX_ATTACHMENT_BYTES),
+  size: z.number().int().min(1).max(MAX_UPLOAD_BYTES),
 });
 
 export const sendSchema = z

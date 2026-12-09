@@ -21,8 +21,8 @@ export const commentSchema = z
   .min(1, { error: "Tulis komentar dulu" })
   .max(MAX_COMMENT_LENGTH, { error: `Komentar maksimal ${MAX_COMMENT_LENGTH} karakter` });
 
-/** Replies from the RPC's jsonb column; invalid items are dropped. */
-export function parseReplies(value: unknown): CommentReply[] {
+/** Replies from an RPC's jsonb column; invalid items are dropped. */
+export function parseReplies(value: unknown): (CommentReply & { isHidden: boolean })[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
     const r = (item ?? {}) as Record<string, unknown>;
@@ -33,6 +33,7 @@ export function parseReplies(value: unknown): CommentReply[] {
         authorName: typeof r.author_name === "string" ? r.author_name : "Pengguna KenBike",
         authorIsAdmin: r.author_is_admin === true,
         body: r.body,
+        isHidden: r.is_hidden === true,
         createdAt: typeof r.created_at === "string" ? r.created_at : "",
       },
     ];

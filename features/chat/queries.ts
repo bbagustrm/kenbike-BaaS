@@ -17,7 +17,7 @@ import {
 type PaymentStatus = Database["public"]["Enums"]["payment_status"];
 type ShippingStatus = Database["public"]["Enums"]["shipping_status"];
 
-export type ConversationDetail = {
+type ConversationDetail = {
   id: string;
   subject: string;
   status: ConversationStatus;
@@ -114,7 +114,7 @@ export type InboxParams = {
   before?: { at: string; id: string };
 };
 
-export const INBOX_PAGE_SIZE = 30;
+const INBOX_PAGE_SIZE = 30;
 
 /** Admin inbox via RPC (checks admin internally). */
 export async function listInbox(
