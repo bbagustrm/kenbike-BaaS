@@ -1,6 +1,7 @@
 "use client";
 
 import { ClockIcon, MinusIcon, PlusIcon, ShoppingCartIcon } from "lucide-react";
+import { useLocale } from "next-intl";
 import { Suspense, use, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { addToCart, MAX_PER_ITEM, setCartDrawerOpen, useCartStore } from "@/features/cart";
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import type { ProductDetail } from "../types";
@@ -29,6 +31,7 @@ type ProductViewProps = {
 };
 
 export function ProductView({ product, availabilityPromise }: ProductViewProps) {
+  const locale = useLocale();
   const [selection, setSelection] = useState<Selection>(() =>
     initialSelection(product.options, product.variants),
   );
@@ -97,7 +100,7 @@ export function ProductView({ product, availabilityPromise }: ProductViewProps) 
         {variant && (
           <dl className="grid grid-cols-2 gap-2 border-t pt-4 text-sm">
             <dt className="text-muted-foreground">Berat</dt>
-            <dd>{(variant.weightGram / 1000).toLocaleString("id-ID")} kg</dd>
+            <dd>{formatNumber(variant.weightGram / 1000, locale)} kg</dd>
             <dt className="text-muted-foreground">Dimensi paket</dt>
             <dd>{variant.dimensionsCm.join(" × ")} cm</dd>
           </dl>

@@ -1,6 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 
-import { formatDate } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import type { StoreInfo } from "@/lib/store-info";
 
 import { type DocumentOrder, formatAddress, totalWeightGram } from "../data";
@@ -82,7 +82,8 @@ export function LabelPdf({
         <View style={[s.between, s.rule, { flexWrap: "wrap", columnGap: mm(2) }]}>
           <Text>No. {order.orderNumber}</Text>
           <Text>
-            {weight !== null ? `${(weight / 1000).toLocaleString("id-ID")} kg · ` : ""}
+            {/* Couriers read these labels: always Indonesian. */}
+            {weight !== null ? `${formatNumber(weight / 1000)} kg · ` : ""}
             {formatDate(order.paidAt ?? order.createdAt)}
           </Text>
         </View>

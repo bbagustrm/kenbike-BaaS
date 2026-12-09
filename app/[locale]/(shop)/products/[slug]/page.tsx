@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Fragment, Suspense } from "react";
 
@@ -31,6 +31,7 @@ import { ProductComments } from "@/features/comments";
 import { ProductReviews } from "@/features/reviews";
 import { RichTextView } from "@/features/rich-text/components/rich-text-view";
 import { isEmptyDoc } from "@/features/rich-text/document";
+import { getPathname, Link } from "@/i18n/navigation";
 import { publicEnv } from "@/lib/env/public";
 import { productImageUrl } from "@/lib/product-images";
 
@@ -47,7 +48,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/products/[slug]">): Promise<Metadata> {
+}: PageProps<"/[locale]/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Produk tidak ditemukan" };
@@ -57,7 +58,10 @@ export async function generateMetadata({
   return {
     title: product.name,
     description,
-    alternates: { canonical: `/products/${product.slug}` },
+    // Per language: hreflang (proxy Link header, sitemap) must not point across languages.
+    alternates: {
+      canonical: getPathname({ href: `/products/${product.slug}`, locale: await getLocale() }),
+    },
     openGraph: {
       title: product.name,
       description,
@@ -69,7 +73,7 @@ export async function generateMetadata({
   };
 }
 
-export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
+export default function ProductPage({ params }: PageProps<"/[locale]/products/[slug]">) {
   return (
     <Container className="py-8">
       {/* Slugs outside generateStaticParams are known only at request time, hence Suspense. */}

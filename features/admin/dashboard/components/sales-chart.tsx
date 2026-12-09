@@ -1,9 +1,11 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { type ChartConfig, ChartContainer, ChartTooltip } from "@/components/ui/chart";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, intlLocale } from "@/lib/format";
 
 export type DailySales = { date: string; revenue: number; orders: number };
 
@@ -11,17 +13,24 @@ const config = {
   revenue: { label: "Omzet", color: "var(--primary)" },
 } satisfies ChartConfig;
 
-const dayLabel = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-const compact = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
-
-const formatDay = (iso: string) => dayLabel.format(new Date(`${iso}T00:00:00Z`));
-
 /** Daily revenue from paid orders. Single series, so the card title names it (no legend). */
 export function SalesChart({ data }: { data: DailySales[] }) {
+  const locale = useLocale();
+  const { formatDay, compact } = useMemo(() => {
+    const dayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    });
+    return {
+      formatDay: (iso: string) => dayLabel.format(new Date(`${iso}T00:00:00Z`)),
+      compact: new Intl.NumberFormat(intlLocale(locale), {
+        notation: "compact",
+        maximumFractionDigits: 1,
+      }),
+    };
+  }, [locale]);
+
   return (
     <div>
       <ChartContainer config={config} className="aspect-auto h-64 w-full">
