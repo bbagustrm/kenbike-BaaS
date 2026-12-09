@@ -25,7 +25,7 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
   const values = formDataToObject(formData);
   const parsed = categorySchema.safeParse(values);
   if (!parsed.success) return validationError(parsed.error, values);
-  const { id, name, slug, parentId, sortOrder } = parsed.data;
+  const { id, name, slug, parentId, sortOrder, showInNav } = parsed.data;
 
   const supabase = await createClient();
 
@@ -55,7 +55,13 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
     }
   }
 
-  const row = { name, slug, parent_id: parentId ?? null, sort_order: sortOrder };
+  const row = {
+    name,
+    slug,
+    parent_id: parentId ?? null,
+    sort_order: sortOrder,
+    show_in_nav: showInNav,
+  };
   const { error } = id
     ? await supabase.from("categories").update(row).eq("id", id)
     : await supabase.from("categories").insert(row);

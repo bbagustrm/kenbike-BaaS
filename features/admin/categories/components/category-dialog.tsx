@@ -15,9 +15,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import { type ActionState, initialActionState } from "@/lib/action-state";
 import { slugify } from "@/lib/slug";
 
@@ -131,6 +139,21 @@ function CategoryForm({
           description="Angka kecil tampil lebih dulu."
           errors={state.fieldErrors?.sortOrder}
         />
+        <Field orientation="horizontal">
+          <Switch
+            id="showInNav"
+            name="showInNav"
+            defaultChecked={
+              state.values ? state.values.showInNav === "on" : (category?.showInNav ?? false)
+            }
+          />
+          <FieldContent>
+            <FieldLabel htmlFor="showInNav">Tampilkan di navbar</FieldLabel>
+            <FieldDescription>
+              Muncul di menu atas setelah “Semua Produk”, urut sesuai Urutan.
+            </FieldDescription>
+          </FieldContent>
+        </Field>
         <DialogFooter>
           <Button type="submit" disabled={pending}>
             {pending && <Spinner />}

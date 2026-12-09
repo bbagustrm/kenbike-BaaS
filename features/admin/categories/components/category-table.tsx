@@ -45,6 +45,7 @@ export function CategoryTable({ rows }: { rows: (AdminCategory & { depth: number
             <TableHead>Slug</TableHead>
             <TableHead className="text-right">Produk</TableHead>
             <TableHead className="text-right">Urutan</TableHead>
+            <TableHead>Navbar</TableHead>
             <TableHead className="w-24">
               <span className="sr-only">Aksi</span>
             </TableHead>
@@ -64,6 +65,13 @@ export function CategoryTable({ rows }: { rows: (AdminCategory & { depth: number
               </TableCell>
               <TableCell className="text-right tabular-nums">{row.productCount}</TableCell>
               <TableCell className="text-right tabular-nums">{row.sortOrder}</TableCell>
+              <TableCell>
+                {row.showInNav ? (
+                  <Badge>Tampil</Badge>
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </TableCell>
               <TableCell>
                 <div className="flex justify-end gap-1">
                   <CategoryDialog

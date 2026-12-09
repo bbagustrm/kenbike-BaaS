@@ -6,6 +6,8 @@ export type Category = {
   slug: string;
   parentId: string | null;
   sortOrder: number;
+  /** Shown in the navbar next to "Semua Produk" (set in admin). */
+  showInNav: boolean;
 };
 
 /** Average stars and review count (count 0 = no reviews yet). */
@@ -60,4 +62,10 @@ export type ProductDetail = {
   variants: ProductVariant[];
   images: ProductImage[];
   rating: RatingSummary;
+};
+
+/** Search-as-you-type results for the navbar search box (GET /api/search). */
+export type SearchSuggestions = {
+  products: { slug: string; name: string; priceMin: number; imagePath: string | null }[];
+  categories: { slug: string; name: string }[];
 };
