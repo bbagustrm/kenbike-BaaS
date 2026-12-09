@@ -16,7 +16,7 @@ Runbook saat ada error di produksi/preview. Berlaku untuk manusia maupun Claude 
 
 - `instrumentation.ts` (`onRequestError`) + `sentry.server.config.ts` / `sentry.edge.config.ts`:
   error Server Components, Route Handlers, Server Actions, proxy.
-- `instrumentation-client.ts`: error browser + trace navigasi. `app/error.tsx` dan
+- `instrumentation-client.ts`: error browser + trace navigasi. `app/[locale]/error.tsx` dan
   `app/global-error.tsx` ikut mengirim ke Sentry.
 - `lib/sentry/options.ts`: opsi bersama. **Tanpa DSN Sentry nonaktif.** DSN disimpan sebagai `SENTRY_DSN`; `next.config.ts` memetakannya ke `NEXT_PUBLIC_SENTRY_DSN` (nama lama juga tetap diterima).
   `sendDefaultPii: false`; `extra`/`contexts` disamarkan dengan `redact()` dari `lib/log.ts`;

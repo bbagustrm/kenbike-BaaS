@@ -6,8 +6,9 @@
 - Package manager **bun**. Pemilik yang menjalankan `bun add`/`bun remove`, `shadcn add`, dan
   `supabase login`; berikan perintahnya, jangan jalankan sendiri.
 - Konteks produk & struktur: [README.md](README.md), [docs/](docs/).
-- **Komentar kode dalam bahasa Inggris, singkat**: jelaskan _kenapa_, bukan _apa_. Teks UI tetap
-  bahasa Indonesia.
+- **Komentar kode dalam bahasa Inggris, singkat**: jelaskan _kenapa_, bukan _apa_. Teks UI
+  bahasa Indonesia (default) + Inggris lewat `messages/{id,en}.json` — lihat
+  [docs/I18N.md](docs/I18N.md).
 
 ## Git & PR
 
