@@ -8,7 +8,11 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AdminPageHeader } from "@/features/admin";
-import { AdminReviewList } from "@/features/admin/reviews/components/admin-review-list";
+import { MasterDetail } from "@/features/admin/components/master-detail";
+import {
+  AdminReviewDetail,
+  AdminReviewSummaries,
+} from "@/features/admin/reviews/components/admin-review-list";
 import { ImportReviewDialog } from "@/features/admin/reviews/components/import-review-dialog";
 import {
   adminReviewsHref,
@@ -17,17 +21,23 @@ import {
   REVIEW_STATUS_FILTERS,
 } from "@/features/admin/reviews/params";
 import { listAdminReviews, listProductChoices } from "@/features/admin/reviews/queries";
+import { withSelected } from "@/features/admin/selected-href";
 import { requireAdmin } from "@/lib/auth/session";
+import { firstParam } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Ulasan · Admin" };
 
 export default async function AdminReviewsPage({ searchParams }: PageProps<"/admin/reviews">) {
-  const params = parseAdminReviewParams(await searchParams);
+  const raw = await searchParams;
+  const params = parseAdminReviewParams(raw);
   const [admin, { reviews, total, pageCount }, products] = await Promise.all([
     requireAdmin(),
     listAdminReviews(params),
     listProductChoices(),
   ]);
+  // ?id= picks the review shown on the right; defaults to the first on this page.
+  const requestedId = firstParam(raw.id);
+  const selected = reviews.find((r) => r.id === requestedId) ?? reviews[0] ?? null;
   const hasFilters = Boolean(
     params.q || params.rating || params.status || params.source || params.productId,
   );
@@ -98,7 +108,17 @@ export default async function AdminReviewsPage({ searchParams }: PageProps<"/adm
       </Form>
 
       {reviews.length > 0 ? (
-        <AdminReviewList reviews={reviews} />
+        <MasterDetail
+          selectedId={requestedId && selected ? selected.id : null}
+          list={
+            <AdminReviewSummaries
+              reviews={reviews}
+              selectedId={selected?.id ?? null}
+              hrefFor={(id) => withSelected(adminReviewsHref(params), id)}
+            />
+          }
+          detail={selected && <AdminReviewDetail key={selected.id} review={selected} />}
+        />
       ) : (
         <Empty className="border">
           <EmptyHeader>

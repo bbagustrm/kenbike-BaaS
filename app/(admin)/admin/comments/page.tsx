@@ -8,23 +8,34 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AdminPageHeader } from "@/features/admin";
-import { AdminCommentList } from "@/features/admin/comments/components/admin-comment-list";
+import {
+  AdminCommentDetail,
+  AdminCommentSummaries,
+} from "@/features/admin/comments/components/admin-comment-list";
 import {
   adminCommentsHref,
   COMMENT_FILTERS,
   parseAdminCommentParams,
 } from "@/features/admin/comments/params";
 import { listAdminComments } from "@/features/admin/comments/queries";
+import { MasterDetail } from "@/features/admin/components/master-detail";
 import { listProductChoices } from "@/features/admin/reviews/queries";
+import { withSelected } from "@/features/admin/selected-href";
+import { firstParam } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Komentar · Admin" };
 
 export default async function AdminCommentsPage({ searchParams }: PageProps<"/admin/comments">) {
-  const params = parseAdminCommentParams(await searchParams);
+  const raw = await searchParams;
+  const params = parseAdminCommentParams(raw);
   const [{ comments, total, pageCount }, products] = await Promise.all([
     listAdminComments(params),
     listProductChoices(),
   ]);
+
+  // ?id= picks the question shown on the right; defaults to the first on this page.
+  const requestedId = firstParam(raw.id);
+  const selected = comments.find((c) => c.id === requestedId) ?? comments[0] ?? null;
 
   return (
     <div className="space-y-6">
@@ -69,7 +80,17 @@ export default async function AdminCommentsPage({ searchParams }: PageProps<"/ad
       </Form>
 
       {comments.length > 0 ? (
-        <AdminCommentList comments={comments} />
+        <MasterDetail
+          selectedId={requestedId && selected ? selected.id : null}
+          list={
+            <AdminCommentSummaries
+              comments={comments}
+              selectedId={selected?.id ?? null}
+              hrefFor={(id) => withSelected(adminCommentsHref(params), id)}
+            />
+          }
+          detail={selected && <AdminCommentDetail key={selected.id} comment={selected} />}
+        />
       ) : (
         <Empty className="border">
           <EmptyHeader>
