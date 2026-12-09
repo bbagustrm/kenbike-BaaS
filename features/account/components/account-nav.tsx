@@ -31,7 +31,10 @@ function ActiveNavLinks() {
 
 function NavLinks({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Menu akun" className="flex gap-1 overflow-x-auto border-b">
+    <nav
+      aria-label="Menu akun"
+      className="flex gap-1 overflow-x-auto border-b md:flex-col md:overflow-visible md:border-b-0"
+    >
       {ITEMS.map((item) => {
         // /account/orders/<number> still highlights the Orders tab.
         const active =
@@ -43,10 +46,10 @@ function NavLinks({ pathname }: { pathname: string | null }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "-mb-px flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+              "-mb-px flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors md:mb-0 md:rounded-md md:border-b-0",
               active
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground",
+                ? "border-primary text-foreground md:bg-muted"
+                : "border-transparent text-muted-foreground hover:text-foreground md:hover:bg-muted/50",
             )}
           >
             <item.icon className="size-4" aria-hidden="true" />

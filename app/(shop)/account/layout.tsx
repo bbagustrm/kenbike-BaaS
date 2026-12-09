@@ -8,8 +8,13 @@ export default function AccountLayout({ children }: LayoutProps<"/account">) {
         <h1 className="text-2xl font-bold tracking-tight">Akun saya</h1>
         <p className="text-muted-foreground">Kelola data diri dan alamat pengirimanmu.</p>
       </div>
-      <AccountNav />
-      {children}
+      {/* Menu on the left from md up; horizontal tabs above the content on phones. */}
+      <div className="grid gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8">
+        <aside className="md:sticky md:top-20 md:self-start">
+          <AccountNav />
+        </aside>
+        <div className="min-w-0">{children}</div>
+      </div>
     </Container>
   );
 }

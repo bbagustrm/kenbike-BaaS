@@ -7,7 +7,7 @@ import { publicEnv } from "@/lib/env/public";
 import { escapeLike } from "@/lib/search";
 import { createPublicClient } from "@/lib/supabase/public";
 
-import { PAGE_SIZE, type ProductListParams } from "./search-params";
+import { PAGE_SIZE, PRICE_STEP, type ProductListParams } from "./search-params";
 import type { Category, ProductCardData, ProductDetail, SearchSuggestions } from "./types";
 
 /**
@@ -289,4 +289,21 @@ export async function searchSuggestions(q: string): Promise<SearchSuggestions> {
       .slice(0, 3)
       .map((c) => ({ slug: c.slug, name: c.name })),
   };
+}
+
+/** Top of the price slider: the highest product price, rounded up to PRICE_STEP. */
+export async function priceCeiling(): Promise<number> {
+  "use cache";
+  cacheTag("products");
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient()
+    .from("product_listings")
+    .select("price_max")
+    .order("price_max", { ascending: false, nullsFirst: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`priceCeiling: ${error.message}`);
+
+  return Math.max(PRICE_STEP, Math.ceil((data?.price_max ?? 0) / PRICE_STEP) * PRICE_STEP);
 }

@@ -12,6 +12,9 @@ export type ProductSort = keyof typeof SORT_OPTIONS;
 
 export const PAGE_SIZE = 12;
 
+/** Price slider step (Rp 100.000). */
+export const PRICE_STEP = 100_000;
+
 const optionalText = (max: number) =>
   z
     .string()
