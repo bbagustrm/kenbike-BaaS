@@ -1,6 +1,7 @@
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,8 @@ export default function Error({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  const t = useTranslations("Error");
+
   useEffect(() => {
     Sentry.captureException(error);
     console.error(error);
@@ -19,12 +22,16 @@ export default function Error({
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-24 text-center">
-      <h1 className="text-3xl font-bold tracking-tight">Terjadi kesalahan</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
       <p className="max-w-md text-muted-foreground">
-        Maaf, ada yang tidak beres. Silakan coba lagi.
-        {error.digest && <span className="mt-2 block font-mono text-xs">Kode: {error.digest}</span>}
+        {t("description")}
+        {error.digest && (
+          <span className="mt-2 block font-mono text-xs">
+            {t("code", { digest: error.digest })}
+          </span>
+        )}
       </p>
-      <Button onClick={() => retry()}>Coba lagi</Button>
+      <Button onClick={() => retry()}>{t("retry")}</Button>
     </main>
   );
 }
