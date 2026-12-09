@@ -21,7 +21,7 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
   // RLS limits this to the user's own row; column grants allow only these columns.
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: parsed.data.fullName, phone: parsed.data.phone })
+    .update({ full_name: parsed.data.fullName })
     .eq("id", user.id);
 
   if (error) return { status: "error", message: "Gagal menyimpan profil. Coba lagi.", values };

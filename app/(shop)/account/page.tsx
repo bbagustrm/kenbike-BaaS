@@ -22,5 +22,5 @@ export default function AccountPage() {
 
 async function AccountProfile() {
   const user = await requireUser("/account");
-  return <ProfileForm email={user.email} fullName={user.fullName} phone={user.phone} />;
+  return <ProfileForm email={user.email} fullName={user.fullName} />;
 }

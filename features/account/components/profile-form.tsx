@@ -14,10 +14,9 @@ import { updateProfile } from "../actions";
 type ProfileFormProps = {
   email: string | null;
   fullName: string | null;
-  phone: string | null;
 };
 
-export function ProfileForm({ email, fullName, phone }: ProfileFormProps) {
+export function ProfileForm({ email, fullName }: ProfileFormProps) {
   const [state, action, pending] = useActionState(updateProfile, initialActionState);
 
   return (
@@ -32,17 +31,6 @@ export function ProfileForm({ email, fullName, phone }: ProfileFormProps) {
           required
           defaultValue={state.values?.fullName ?? fullName ?? ""}
           errors={state.fieldErrors?.fullName}
-        />
-        <FormField
-          name="phone"
-          label="Nomor HP"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="081234567890"
-          description="Dipakai kurir untuk menghubungimu."
-          defaultValue={state.values?.phone ?? phone ?? ""}
-          errors={state.fieldErrors?.phone}
         />
         <div>
           <Button type="submit" disabled={pending}>
