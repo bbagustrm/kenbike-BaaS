@@ -8,8 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { IMAGE_TYPES, validateImageFile } from "@/lib/uploads";
 
-import { ALLOWED_IMAGE_TYPES, validateImageFile } from "../images";
 import { MAX_FILES_PER_UPLOAD } from "../upload";
 
 /** Not-yet-uploaded photo. `variantKey` = the variant's comboKey (no id yet). */
@@ -66,7 +66,7 @@ export function PendingImages({
         <input
           ref={inputRef}
           type="file"
-          accept={Object.keys(ALLOWED_IMAGE_TYPES).join(",")}
+          accept={Object.keys(IMAGE_TYPES).join(",")}
           multiple
           hidden
           onChange={(e) => add(e.target.files)}

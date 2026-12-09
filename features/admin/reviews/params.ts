@@ -6,10 +6,10 @@ export const REVIEW_STATUS_FILTERS = {
   unreplied: "Belum dibalas",
   replied: "Sudah dibalas",
 } as const;
-export type ReviewStatusFilter = keyof typeof REVIEW_STATUS_FILTERS;
+type ReviewStatusFilter = keyof typeof REVIEW_STATUS_FILTERS;
 
 export const REVIEW_SOURCE_FILTERS = { customer: "Pembeli", imported: "Impor" } as const;
-export type ReviewSourceFilter = keyof typeof REVIEW_SOURCE_FILTERS;
+type ReviewSourceFilter = keyof typeof REVIEW_SOURCE_FILTERS;
 
 export type AdminReviewParams = {
   q?: string;

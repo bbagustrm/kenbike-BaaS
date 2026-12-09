@@ -83,7 +83,7 @@ export async function getRates(input: {
   return toShippingRates(data.pricing ?? []);
 }
 
-export type CreateBiteshipOrderInput = {
+type CreateBiteshipOrderInput = {
   referenceId: string;
   shipper: { name: string; phone: string };
   origin: { contactName: string; phone: string; address: string; areaId: string; note?: string };

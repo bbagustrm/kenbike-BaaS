@@ -1,7 +1,7 @@
 import type { RateItem } from "@/lib/biteship/types";
 
 /** Cart line with the variant's parcel data (per-unit weight and dimensions). */
-export type ShippableLine = {
+type ShippableLine = {
   name: string;
   price: number;
   quantity: number;

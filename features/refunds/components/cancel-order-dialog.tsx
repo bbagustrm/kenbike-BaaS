@@ -16,13 +16,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionState } from "@/lib/action-state";
 
 import { CANCEL_REASONS, type RefundAccount } from "../schemas";
+import { RefundAccountFields } from "./refund-account-fields";
 
 const OTHER = "__other";
 
@@ -135,39 +135,10 @@ export function CancelOrderDialog({
           {!admin && (
             <FieldGroup className="gap-3">
               <p className="text-sm font-medium">Rekening tujuan refund</p>
-              <Field>
-                <FieldLabel htmlFor={`${id}-bank`}>Bank / e-wallet</FieldLabel>
-                <Input
-                  id={`${id}-bank`}
-                  name="bankName"
-                  required
-                  maxLength={50}
-                  placeholder="mis. BCA, Mandiri, DANA"
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor={`${id}-number`}>Nomor rekening</FieldLabel>
-                <Input
-                  id={`${id}-number`}
-                  name="accountNumber"
-                  required
-                  inputMode="numeric"
-                  maxLength={40}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor={`${id}-holder`}>Nama pemilik rekening</FieldLabel>
-                <Input
-                  id={`${id}-holder`}
-                  name="accountHolder"
-                  required
-                  maxLength={100}
-                  autoComplete="name"
-                />
-                <FieldDescription>
-                  Pastikan benar; dana ditransfer ke rekening ini.
-                </FieldDescription>
-              </Field>
+              <RefundAccountFields
+                id={id}
+                holderHint="Pastikan benar; dana ditransfer ke rekening ini."
+              />
             </FieldGroup>
           )}
 

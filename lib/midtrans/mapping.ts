@@ -84,10 +84,10 @@ export function buildSnapItems(
 
 const MINUTE = 60_000;
 /** Snap always ends ≥ 15 minutes before the order expires (docs/PRD.md §3.4). */
-export const PAYMENT_BUFFER_MS = 15 * MINUTE;
+const PAYMENT_BUFFER_MS = 15 * MINUTE;
 const MAX_ATTEMPT_MS = 23 * 60 * MINUTE + 45 * MINUTE;
 /** Minimum payment window for a new attempt. */
-export const MIN_ATTEMPT_MS = 5 * MINUTE;
+const MIN_ATTEMPT_MS = 5 * MINUTE;
 
 /**
  * Deadline for a new payment attempt: MIN(now + 23h45m, order.expires_at − 15m),

@@ -3,7 +3,7 @@ import "server-only";
 import { emailEnv } from "@/lib/env/server";
 import { errorMessage, log } from "@/lib/log";
 
-export type EmailMessage = {
+type EmailMessage = {
   to: string;
   subject: string;
   html: string;

@@ -71,3 +71,9 @@ export const emailEnv = lazyEnv(
     ADMIN_NOTIFY_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
   }),
 );
+
+/** Discord webhook for ops alerts. Optional: without it alerts are only logged. */
+export const opsEnv = lazyEnv(
+  "Ops alert",
+  z.object({ OPS_DISCORD_WEBHOOK_URL: z.string().optional() }),
+);

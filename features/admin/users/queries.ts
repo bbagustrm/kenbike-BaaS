@@ -6,9 +6,9 @@ import type { Database } from "@/types/database.types";
 
 type Role = Database["public"]["Enums"]["user_role"];
 
-export const USERS_PAGE_SIZE = 20;
+const USERS_PAGE_SIZE = 20;
 
-export type AdminUserParams = { q?: string; role?: Role; page: number };
+type AdminUserParams = { q?: string; role?: Role; page: number };
 
 export function parseAdminUserParams(
   raw: Record<string, string | string[] | undefined>,

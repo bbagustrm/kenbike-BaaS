@@ -1,17 +1,11 @@
 import "server-only";
 
+import { type CommentReply, parseReplies } from "@/features/comments/types";
 import { createClient } from "@/lib/supabase/server";
 
 import { ADMIN_COMMENTS_PAGE_SIZE, type AdminCommentParams } from "./params";
 
-export type AdminCommentReply = {
-  id: string;
-  authorName: string;
-  authorIsAdmin: boolean;
-  body: string;
-  isHidden: boolean;
-  createdAt: string;
-};
+type AdminCommentReply = CommentReply & { isHidden: boolean };
 
 export type AdminComment = {
   id: string;
@@ -26,24 +20,6 @@ export type AdminComment = {
   createdAt: string;
   replies: AdminCommentReply[];
 };
-
-function toReplies(value: unknown): AdminCommentReply[] {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((item) => {
-    const r = (item ?? {}) as Record<string, unknown>;
-    if (typeof r.id !== "string" || typeof r.body !== "string") return [];
-    return [
-      {
-        id: r.id,
-        authorName: typeof r.author_name === "string" ? r.author_name : "Pengguna KenBike",
-        authorIsAdmin: r.author_is_admin === true,
-        body: r.body,
-        isHidden: r.is_hidden === true,
-        createdAt: typeof r.created_at === "string" ? r.created_at : "",
-      },
-    ];
-  });
-}
 
 /** Top-level comments with their reply threads (admin RPC). */
 export async function listAdminComments(params: AdminCommentParams) {
@@ -68,7 +44,7 @@ export async function listAdminComments(params: AdminCommentParams) {
     isHidden: c.is_hidden,
     answered: c.answered,
     createdAt: c.created_at,
-    replies: toReplies(c.replies),
+    replies: parseReplies(c.replies),
   }));
   return { comments, total, pageCount: Math.ceil(total / ADMIN_COMMENTS_PAGE_SIZE) };
 }

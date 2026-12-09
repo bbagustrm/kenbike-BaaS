@@ -7,7 +7,7 @@ export function maskAccountNumber(number: string): string {
   return number.length <= 4 ? number : `••••${number.slice(-4)}`;
 }
 
-export function accountLine(account: RefundAccount): string {
+function accountLine(account: RefundAccount): string {
   return `${account.bankName} ${maskAccountNumber(account.accountNumber)} a.n. ${account.accountHolder}`;
 }
 

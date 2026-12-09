@@ -31,10 +31,10 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { Spinner } from "@/components/ui/spinner";
-import { compressImage } from "@/features/reviews/compress";
-import { ALLOWED_IMAGE_TYPES, validateImageFile } from "@/features/admin/products/images";
+import { compressImage } from "@/lib/compress-image";
 import { productImageUrl, PRODUCT_IMAGE_BUCKET } from "@/lib/product-images";
 import { createClient } from "@/lib/supabase/client";
+import { IMAGE_TYPES, validateImageFile } from "@/lib/uploads";
 import { cn } from "@/lib/utils";
 
 import { type DocNode, safeHref, youtubeId } from "../document";
@@ -168,7 +168,7 @@ function Toolbar({ editor }: { editor: Editor }) {
     setUploading(true);
     try {
       const compressed = await compressImage(file, 1600, 0.85);
-      const ext = ALLOWED_IMAGE_TYPES[compressed.type as keyof typeof ALLOWED_IMAGE_TYPES];
+      const ext = IMAGE_TYPES[compressed.type as keyof typeof IMAGE_TYPES];
       const path = `content/${crypto.randomUUID()}.${ext}`;
       const { error } = await createClient()
         .storage.from(PRODUCT_IMAGE_BUCKET)
@@ -252,7 +252,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <input
         ref={fileInput}
         type="file"
-        accept={Object.keys(ALLOWED_IMAGE_TYPES).join(",")}
+        accept={Object.keys(IMAGE_TYPES).join(",")}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {

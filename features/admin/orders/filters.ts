@@ -10,7 +10,7 @@ export const ADMIN_ORDER_FILTERS = {
   ...ORDER_FILTERS,
 } as const;
 
-export type AdminOrderFilter = keyof typeof ADMIN_ORDER_FILTERS;
+type AdminOrderFilter = keyof typeof ADMIN_ORDER_FILTERS;
 
 export const ADMIN_ORDER_FILTER_QUERY: Record<Exclude<AdminOrderFilter, "attention">, string> = {
   ...ORDER_FILTER_QUERY,

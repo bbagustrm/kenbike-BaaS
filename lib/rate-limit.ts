@@ -1,9 +1,10 @@
 import "server-only";
 
+import { log } from "@/lib/log";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Per-subject (user or IP), per-window limits for sensitive Server Actions. */
-export const RATE_LIMITS = {
+const RATE_LIMITS = {
   searchAreas: { limit: 30, windowSeconds: 60 },
   shippingRates: { limit: 20, windowSeconds: 60 },
   checkout: { limit: 5, windowSeconds: 60 },
@@ -20,7 +21,7 @@ export const RATE_LIMITS = {
   authEmail: { limit: 5, windowSeconds: 60 },
 } as const;
 
-export type RateLimitedAction = keyof typeof RATE_LIMITS;
+type RateLimitedAction = keyof typeof RATE_LIMITS;
 
 export const RATE_LIMITED_MESSAGE = "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
 
@@ -37,7 +38,7 @@ export async function rateLimit(action: RateLimitedAction, subject: string): Pro
     p_window_seconds: windowSeconds,
   });
   if (error) {
-    console.error("[rateLimit]", action, error.message);
+    log("error", "rate_limit.check_failed", { action, message: error.message });
     return true;
   }
   return data;

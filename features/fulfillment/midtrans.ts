@@ -9,7 +9,7 @@ import type { Database, Json } from "@/types/database.types";
 
 type AttemptStatus = Database["public"]["Enums"]["payment_attempt_status"];
 
-export type MidtransOutcome =
+type MidtransOutcome =
   | { outcome: "ignored"; reason: string }
   | { outcome: "duplicate" }
   | { outcome: "amount_mismatch"; orderId: string }

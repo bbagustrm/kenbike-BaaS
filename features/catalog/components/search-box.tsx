@@ -8,10 +8,11 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import type { SearchSuggestions } from "@/features/catalog/types";
 import { formatRupiah } from "@/lib/format";
 import { productImageUrl } from "@/lib/product-images";
 import { cn } from "@/lib/utils";
+
+import type { SearchSuggestions } from "../types";
 
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;

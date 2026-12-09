@@ -5,13 +5,13 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CartButton } from "@/features/cart";
+import { SearchBox } from "@/features/catalog/components/search-box";
 
 import { CartSession } from "./cart-session";
 import { ReviewPromptSession } from "./review-prompt-session";
 import { Container } from "./container";
 import { MobileNav } from "./mobile-nav";
 import { getNavLinks } from "./nav-links";
-import { SearchBox } from "./search-box";
 import { UserSlot } from "./user-slot";
 
 export async function Navbar() {

@@ -6,7 +6,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database.types";
 
-export type CurrentUser = {
+type CurrentUser = {
   id: string;
   email: string | null;
   fullName: string | null;

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { opsEnv } from "@/lib/env/server";
 import { log } from "@/lib/log";
 
 /**
@@ -8,7 +9,7 @@ import { log } from "@/lib/log";
  */
 export async function opsAlert(title: string, details: Record<string, string | number> = {}) {
   log("warn", "ops.alert", { title, ...details });
-  const url = process.env.OPS_DISCORD_WEBHOOK_URL;
+  const url = opsEnv().OPS_DISCORD_WEBHOOK_URL;
   if (!url?.startsWith("https://discord.com/api/webhooks/")) return;
 
   const lines = Object.entries(details).map(([k, v]) => `**${k}**: ${v}`);

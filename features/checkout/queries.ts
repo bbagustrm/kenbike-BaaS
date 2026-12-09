@@ -5,7 +5,7 @@ import type { Database } from "@/types/database.types";
 
 export type PaymentStatus = Database["public"]["Enums"]["payment_status"];
 
-export type OrderPaymentView = {
+type OrderPaymentView = {
   orderNumber: string;
   paymentStatus: PaymentStatus;
   subtotal: number;

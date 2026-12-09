@@ -19,7 +19,7 @@ type Snapshot = {
   note?: string | null;
 };
 
-export type ShipmentResult =
+type ShipmentResult =
   { ok: true; biteshipOrderId: string; created: boolean } | { ok: false; message: string };
 
 /**

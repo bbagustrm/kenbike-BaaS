@@ -13,7 +13,7 @@ import {
 type PaymentStatus = Database["public"]["Enums"]["payment_status"];
 type ShippingStatus = Database["public"]["Enums"]["shipping_status"];
 
-export const ORDERS_PAGE_SIZE = 10;
+const ORDERS_PAGE_SIZE = 10;
 
 export type OrderListItem = {
   orderNumber: string;

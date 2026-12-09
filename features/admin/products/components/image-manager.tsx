@@ -11,9 +11,10 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
 import { ProductImage } from "@/components/shared/product-image";
+import { IMAGE_TYPES } from "@/lib/uploads";
 
 import { deleteProductImage, reorderProductImages, updateProductImage } from "../image-actions";
-import { ALLOWED_IMAGE_TYPES, MAX_PRODUCT_IMAGES } from "../images";
+import { MAX_PRODUCT_IMAGES } from "../images";
 import type { AdminProductImage, AdminVariantStock } from "../queries";
 import { uploadProductImages } from "../upload";
 
@@ -69,7 +70,7 @@ export function ImageManager({ productId, productName, images, variants }: Image
         <input
           ref={inputRef}
           type="file"
-          accept={Object.keys(ALLOWED_IMAGE_TYPES).join(",")}
+          accept={Object.keys(IMAGE_TYPES).join(",")}
           multiple
           hidden
           onChange={(e) => upload(e.target.files)}

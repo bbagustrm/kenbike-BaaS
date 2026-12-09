@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { AddressSnapshot } from "@/features/orders/queries";
 import { escapeLike } from "@/lib/search";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ type PaymentStatus = Database["public"]["Enums"]["payment_status"];
 type ShippingStatus = Database["public"]["Enums"]["shipping_status"];
 type AttentionReason = Database["public"]["Enums"]["attention_reason"];
 
-export const ADMIN_ORDERS_PAGE_SIZE = 20;
+const ADMIN_ORDERS_PAGE_SIZE = 20;
 
 export type AdminOrderRow = {
   id: string;
@@ -77,17 +78,6 @@ export async function listAdminOrders(params: AdminOrderListParams) {
   const total = count ?? 0;
   return { rows, total, pageCount: Math.ceil(total / ADMIN_ORDERS_PAGE_SIZE) };
 }
-
-type AddressSnapshot = {
-  recipient_name: string;
-  phone: string;
-  address_line: string;
-  district?: string | null;
-  city: string;
-  province: string;
-  postal_code: string;
-  note?: string | null;
-};
 
 export type AdminOrderDetail = {
   id: string;

@@ -15,7 +15,7 @@ export type BiteshipEvent = {
   updated_at?: string;
 };
 
-export type BiteshipOutcome = "ignored" | "duplicate" | "updated";
+type BiteshipOutcome = "ignored" | "duplicate" | "updated";
 
 /**
  * Applies a Biteship webhook event: updates the waybill and shipment status.

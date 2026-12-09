@@ -16,7 +16,7 @@ type Stats = {
   low_stock: { product_id: string; product_name: string; sku: string; available: number }[];
 };
 
-export type Dashboard = {
+type Dashboard = {
   revenue: { today: number; week: number; month: number };
   ordersToday: number;
   paidToday: number;

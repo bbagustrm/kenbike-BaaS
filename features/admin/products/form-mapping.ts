@@ -1,7 +1,7 @@
 import type { VariantFormValues } from "./schemas";
 
 /** Option rows from the DB (embed `product_options (… values:product_option_values (…))`). */
-export type DbOption = {
+type DbOption = {
   name: string;
   sort_order: number;
   values: { id: string; value: string; sort_order: number }[];
@@ -29,7 +29,7 @@ export function sortOptions(options: readonly DbOption[]) {
 type SortedOption = ReturnType<typeof sortOptions>[number];
 
 /** A variant's option combination, e.g. { Warna: "Merah", Ukuran: "M" }. */
-export function comboOf(options: readonly SortedOption[], valueIds: readonly string[]) {
+function comboOf(options: readonly SortedOption[], valueIds: readonly string[]) {
   const combo: Record<string, string> = {};
   for (const option of options) {
     const value = option.values.find((v) => valueIds.includes(v.id));

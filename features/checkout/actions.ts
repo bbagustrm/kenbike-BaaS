@@ -8,6 +8,7 @@ import { applyMidtransTransaction } from "@/features/fulfillment/midtrans";
 import { createShipmentForOrder } from "@/features/fulfillment/shipment";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbErrorMessage } from "@/lib/db-errors";
+import { errorMessage, log } from "@/lib/log";
 import { getTransactionStatus } from "@/lib/midtrans/client";
 import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -39,7 +40,7 @@ export async function getShippingRates(addressId: string): Promise<ShippingQuote
   try {
     return await quoteShipping(await createClient(), addressId);
   } catch (error) {
-    console.error("[getShippingRates]", error);
+    log("error", "checkout.shipping_rates_failed", { addressId, message: errorMessage(error) });
     return { ok: false, message: "Gagal menghitung ongkir. Coba lagi." };
   }
 }
@@ -53,7 +54,7 @@ const checkoutSchema = z.object({
   expectedTotal: z.number().int().nonnegative(),
 });
 
-export type CheckoutResult =
+type CheckoutResult =
   PaymentResult | { ok: false; reason: "total_changed" | "rate_unavailable"; message: string };
 
 /** The user's just-created pending order (treated as a double submit). */
@@ -195,7 +196,7 @@ export async function cancelMyOrder(
       };
     }
   } catch (error) {
-    console.error("[cancelMyOrder]", error);
+    log("error", "checkout.cancel_failed", { orderNumber, message: errorMessage(error) });
     return { status: "error", message: "Gagal menghubungi layanan pembayaran. Coba lagi." };
   }
 
@@ -235,7 +236,10 @@ export async function syncPaymentStatus(orderNumber: string): Promise<{ changed:
     if (result.outcome === "paid" && result.needsShipment) {
       after(() =>
         createShipmentForOrder(result.orderId).catch((error) =>
-          console.error("[syncPaymentStatus] shipment", error),
+          log("error", "shipment.create_threw", {
+            orderId: result.orderId,
+            message: errorMessage(error),
+          }),
         ),
       );
     }
@@ -243,7 +247,7 @@ export async function syncPaymentStatus(orderNumber: string): Promise<{ changed:
     if (changed) refresh();
     return { changed };
   } catch (error) {
-    console.error("[syncPaymentStatus]", orderNumber, error);
+    log("error", "payment.sync_failed", { orderNumber, message: errorMessage(error) });
     return { changed: false };
   }
 }

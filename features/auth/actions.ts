@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { publicEnv } from "@/lib/env/public";
+import { log } from "@/lib/log";
 import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -140,7 +141,7 @@ async function sendPasswordReset(email: string): Promise<ActionState> {
     p_email: email,
   });
   if (rpcError) {
-    console.error("[requestPasswordReset]", rpcError.message);
+    log("error", "auth.email_registered_failed", { message: rpcError.message });
     return { status: "error", message: "Terjadi kesalahan. Silakan coba lagi." };
   }
   if (!registered) {

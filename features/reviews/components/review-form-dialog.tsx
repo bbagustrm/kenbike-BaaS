@@ -1,7 +1,6 @@
 "use client";
 
-import { ImagePlusIcon, XIcon } from "lucide-react";
-import { useEffect, useId, useMemo, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { ProductImage } from "@/components/shared/product-image";
@@ -16,22 +15,18 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 import { submitOrderReview } from "../actions";
-import { compressImage } from "../compress";
 import {
-  MAX_PHOTO_BYTES,
   MAX_REVIEW_LENGTH,
   MAX_REVIEW_PHOTOS,
   QUICK_TEXTS,
   hasQuickText,
-  REVIEW_PHOTO_TYPES,
-  reviewPhotoPath,
   toggleQuickText,
 } from "../schemas";
-import { REVIEW_PHOTO_BUCKET } from "../types";
+import { uploadReviewPhotos } from "../upload";
+import { PhotoPicker } from "./photo-picker";
 import { StarInput } from "./star-input";
 
 export type ReviewableOrder = {
@@ -60,39 +55,17 @@ export function ReviewFormDialog({
   const [photos, setPhotos] = useState<File[]>([]);
   const [pending, startTransition] = useTransition();
 
-  const previews = useMemo(() => photos.map((f) => URL.createObjectURL(f)), [photos]);
-  useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews]);
-
-  function addPhotos(list: FileList | null) {
-    if (!list) return;
-    const picked = Array.from(list);
-    if (picked.some((f) => !(f.type in REVIEW_PHOTO_TYPES))) {
-      return void toast.error("Foto harus JPG, PNG, atau WEBP.");
-    }
-    if (photos.length + picked.length > MAX_REVIEW_PHOTOS) {
-      return void toast.error(`Maksimal ${MAX_REVIEW_PHOTOS} foto.`);
-    }
-    setPhotos((prev) => [...prev, ...picked]);
-  }
-
   function submit() {
     if (rating === 0) return void toast.error("Pilih bintang dulu ya.");
     startTransition(async () => {
-      const supabase = createClient();
-      const paths: string[] = [];
-      for (const original of photos) {
-        const file = await compressImage(original);
-        if (file.size > MAX_PHOTO_BYTES) return void toast.error(`${original.name} terlalu besar.`);
-        const ext = REVIEW_PHOTO_TYPES[file.type as keyof typeof REVIEW_PHOTO_TYPES];
-        const path = reviewPhotoPath(userId, crypto.randomUUID(), ext);
-        const { error } = await supabase.storage
-          .from(REVIEW_PHOTO_BUCKET)
-          .upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
-        if (error) return void toast.error(`Gagal mengunggah ${original.name}.`);
-        paths.push(path);
-      }
+      const upload = await uploadReviewPhotos(photos, userId);
+      if (!upload.ok) return void toast.error(upload.message);
 
-      const result = await submitOrderReview(order.orderId, { rating, body, photoPaths: paths });
+      const result = await submitOrderReview(order.orderId, {
+        rating,
+        body,
+        photoPaths: upload.paths,
+      });
       if (result.status === "error") return void toast.error(result.message);
       toast.success(result.message);
       onOpenChange(false);
@@ -174,47 +147,12 @@ export function ReviewFormDialog({
 
         <div className="space-y-2">
           <p className="text-sm font-medium">
-            Foto <span className="font-normal text-muted-foreground">(opsional, maks. 5)</span>
+            Foto{" "}
+            <span className="font-normal text-muted-foreground">
+              (opsional, maks. {MAX_REVIEW_PHOTOS})
+            </span>
           </p>
-          <div className="flex flex-wrap gap-2">
-            {previews.map((url, i) => (
-              <div key={url} className="relative">
-                {/* Local blob preview before upload. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="" className="size-16 rounded-lg border object-cover" />
-                <button
-                  type="button"
-                  aria-label={`Hapus foto ${i + 1}`}
-                  disabled={pending}
-                  onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))}
-                  className="absolute -top-1.5 -right-1.5 rounded-full bg-foreground p-0.5 text-background"
-                >
-                  <XIcon className="size-3" />
-                </button>
-              </div>
-            ))}
-            {photos.length < MAX_REVIEW_PHOTOS && (
-              <label
-                className={cn(
-                  "flex size-16 cursor-pointer items-center justify-center rounded-lg border border-dashed text-muted-foreground hover:bg-muted",
-                  pending && "pointer-events-none opacity-50",
-                )}
-              >
-                <ImagePlusIcon className="size-5" />
-                <span className="sr-only">Tambah foto</span>
-                <input
-                  type="file"
-                  accept={Object.keys(REVIEW_PHOTO_TYPES).join(",")}
-                  multiple
-                  className="sr-only"
-                  onChange={(e) => {
-                    addPhotos(e.target.files);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-            )}
-          </div>
+          <PhotoPicker photos={photos} onChange={setPhotos} disabled={pending} />
         </div>
 
         <DialogFooter>

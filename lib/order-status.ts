@@ -64,7 +64,7 @@ export const ORDER_FILTER_QUERY: Record<OrderFilter, string> = {
     "payment_status.in.(cancelled,expired,failed,refund_pending,refunded),shipping_status.in.(cancelled,returned)",
 };
 
-export type HistoryRow = {
+type HistoryRow = {
   status_type: string;
   status_value: string;
   source: string;

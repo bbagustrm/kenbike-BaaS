@@ -12,7 +12,7 @@ import type { Json } from "@/types/database.types";
 
 export const MAX_OPTIONS = 3;
 export const MAX_VALUES_PER_OPTION = 30;
-export const MAX_VARIANTS = 100;
+const MAX_VARIANTS = 100;
 
 const int = (min: number, max: number, label: string) =>
   z
@@ -21,7 +21,7 @@ const int = (min: number, max: number, label: string) =>
     .min(min, { error: `${label} minimal ${min}` })
     .max(max, { error: `${label} terlalu besar` });
 
-export const variantFormSchema = z.object({
+const variantFormSchema = z.object({
   /** Set for already-saved variants. */
   id: z.uuid().optional(),
   /** Option value per option name, e.g. { Warna: "Merah", Ukuran: "M" }. */
@@ -40,7 +40,7 @@ export const variantFormSchema = z.object({
   isActive: z.boolean(),
 });
 
-export const optionFormSchema = z.object({
+const optionFormSchema = z.object({
   name: z
     .string()
     .trim()

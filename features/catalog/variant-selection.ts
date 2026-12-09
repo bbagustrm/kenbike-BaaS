@@ -3,7 +3,7 @@ import type { ProductOption, ProductVariant } from "./types";
 /** optionId → selected optionValueId. */
 export type Selection = Record<string, string>;
 
-export type ValueState = "available" | "sold-out" | "unavailable";
+type ValueState = "available" | "sold-out" | "unavailable";
 
 /** The option selection that yields a given variant. */
 export function selectionForVariant(options: ProductOption[], variant: ProductVariant): Selection {

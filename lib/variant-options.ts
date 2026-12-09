@@ -7,7 +7,7 @@ export type VariantOptionRow = {
 };
 
 /** A variant's option values in the product's option order (Color, then Size, ...). */
-export function sortedOptionValues(rows: readonly VariantOptionRow[]) {
+function sortedOptionValues(rows: readonly VariantOptionRow[]) {
   return rows
     .flatMap((row) => (row.value ? [row.value] : []))
     .sort((a, b) => (a.option?.sort_order ?? 0) - (b.option?.sort_order ?? 0));
