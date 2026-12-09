@@ -9,8 +9,11 @@ update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00
 create temp table _ctx (key text primary key, id uuid) on commit drop;
 grant all on _ctx to public;
 create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select id from _ctx where key = p_key $$;
-insert into _ctx values ('p', (select product_id from public.product_variants where sku = 'KB-PSS-50'));
-insert into _ctx values ('p2', (select id from public.products where is_active and id <> pg_temp.ctx('p') limit 1));
+-- p gets the comments; p2 is another product for the cross-product reply check.
+insert into _ctx values ('v', pg_temp.fixture_variant('UJI-KOMENTAR')), ('v2', pg_temp.fixture_variant('UJI-KOMENTAR-LAIN'));
+insert into _ctx values
+  ('p', (select product_id from public.product_variants where id = pg_temp.ctx('v'))),
+  ('p2', (select product_id from public.product_variants where id = pg_temp.ctx('v2')));
 
 -- ------------------------------------------------------------
 -- Anon

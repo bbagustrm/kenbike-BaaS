@@ -16,7 +16,7 @@ create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select i
 
 create function pg_temp.payload(p_slug text, p_preorder boolean, p_days int) returns jsonb language sql as $$
   select jsonb_build_object(
-    'category_id', (select id from public.categories where slug = 'aksesoris'),
+    'category_id', pg_temp.fixture_category(),
     'name', 'Uji ' || p_slug, 'slug', p_slug, 'is_active', true,
     'is_preorder', p_preorder, 'preorder_days', p_days,
     'options', '[]'::jsonb,
@@ -68,9 +68,9 @@ select pg_temp.eq('snapshot tidak berubah walau produk diubah',
 
 -- Regular product: null snapshot.
 insert into public.cart_items (cart_id, variant_id, quantity)
-select c.id, v.id, 1
-from public.carts c, public.product_variants v
-where c.profile_id = '00000000-0000-0000-0000-00000000000a' and v.sku = 'KB-PMG';
+select c.id, pg_temp.fixture_variant('UJI-REGULER'), 1
+from public.carts c
+where c.profile_id = '00000000-0000-0000-0000-00000000000a';
 set local role service_role;
 insert into _ctx
 select 'order2', (public.create_order(

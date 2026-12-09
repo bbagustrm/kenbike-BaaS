@@ -22,9 +22,8 @@ create function pg_temp.att(p_conv uuid) returns jsonb language sql as $$
 $$;
 
 -- Order owned by E1.
-update public.product_variants set quantity = 10 where sku = 'KB-PSS-50';
 insert into public.cart_items (cart_id, variant_id, quantity)
-select c.id, (select id from public.product_variants where sku = 'KB-PSS-50'), 1
+select c.id, pg_temp.fixture_variant('UJI-CHAT'), 1
 from public.carts c where c.profile_id = '00000000-0000-0000-0000-0000000000e1';
 set local role service_role;
 insert into _ctx select 'order', (public.create_order(

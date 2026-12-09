@@ -15,7 +15,7 @@ create function pg_temp.form_payload() returns jsonb language sql as $$
   select jsonb_set(
     '{"category_id":"11111111-2222-4333-8444-555555555555","name":"Jersey Kontrak","slug":"jersey-kontrak","description":null,"is_active":true,"options":[{"name":"Warna","values":["Merah","Biru"]},{"name":"Ukuran","values":["M","L"]}],"variants":[{"initial_stock":3,"sku":"KB-JK-MERAH-M","price":250000,"weight_gram":200,"length_cm":30,"width_cm":20,"height_cm":3,"is_active":true,"options":{"Warna":"Merah","Ukuran":"M"}},{"initial_stock":3,"sku":"KB-JK-MERAH-L","price":250000,"weight_gram":200,"length_cm":30,"width_cm":20,"height_cm":3,"is_active":true,"options":{"Warna":"Merah","Ukuran":"L"}},{"initial_stock":3,"sku":"KB-JK-BIRU-M","price":250000,"weight_gram":200,"length_cm":30,"width_cm":20,"height_cm":3,"is_active":true,"options":{"Warna":"Biru","Ukuran":"M"}},{"initial_stock":3,"sku":"KB-JK-BIRU-L","price":250000,"weight_gram":200,"length_cm":30,"width_cm":20,"height_cm":3,"is_active":true,"options":{"Warna":"Biru","Ukuran":"L"}}]}'::jsonb,
     '{category_id}',
-    to_jsonb((select id from public.categories where slug = 'aksesoris'))
+    to_jsonb(pg_temp.fixture_category())
   )
 $$;
 
@@ -36,7 +36,7 @@ select pg_temp.eq('form → create: stok awal per varian',
 -- the Blue color is dropped from the options, the price changes.
 select pg_temp.lives('form → update: payload edit diterima',
   $$ select public.admin_update_product(pg_temp.ctx('p'), jsonb_build_object(
-       'category_id', (select id from public.categories where slug = 'aksesoris'),
+       'category_id', pg_temp.fixture_category(),
        'name', 'Jersey Kontrak v2', 'slug', 'jersey-kontrak', 'description', null, 'is_active', true,
        'options', '[{"name":"Warna","values":["Merah"]},{"name":"Ukuran","values":["M","L"]}]'::jsonb,
        'variants', (

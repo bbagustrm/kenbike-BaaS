@@ -12,8 +12,8 @@ insert into public.addresses (id, profile_id, recipient_name, phone, address_lin
 create temp table _ctx (key text primary key, id uuid) on commit drop;
 grant all on _ctx to public;
 create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select id from _ctx where key = p_key $$;
-insert into _ctx values ('v', (select id from public.product_variants where sku = 'KB-PSS-50'));
-insert into _ctx values ('p', (select product_id from public.product_variants where sku = 'KB-PSS-50'));
+insert into _ctx values ('v', pg_temp.fixture_variant('UJI-ULASAN'));
+insert into _ctx values ('p', (select product_id from public.product_variants where id = pg_temp.ctx('v')));
 create function pg_temp.product() returns public.products language sql security definer as $$
   select * from public.products where id = pg_temp.ctx('p')
 $$;
@@ -22,7 +22,6 @@ create function pg_temp.photo(p_uid uuid) returns text[] language sql as $$
 $$;
 
 -- R1's orders: o1 delivered, o2 still shipping.
-update public.product_variants set quantity = 10 where id = pg_temp.ctx('v');
 create function pg_temp.paid_order(p_key text) returns void language plpgsql as $$
 begin
   insert into public.cart_items (cart_id, variant_id, quantity)

@@ -11,6 +11,9 @@ update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00
 insert into public.addresses (profile_id, recipient_name, phone, address_line, city, province, postal_code)
 values ('00000000-0000-0000-0000-00000000000b', 'B', '08123456789', 'Jl. Rahasia No. 2', 'Bandung', 'Jawa Barat', '40111');
 
+-- The catalog and stock log checks need data, whatever the dev DB holds.
+select pg_temp.fixture_variant('UJI-RLS');
+
 select pg_temp.eq('signup: profile diisi dari metadata Google (name)',
   (select full_name from public.profiles where id = '00000000-0000-0000-0000-00000000000b'), 'Customer B');
 select pg_temp.eq('signup: avatar diisi dari metadata Google (picture)',
@@ -74,7 +77,7 @@ select pg_temp.throws('customer: tidak bisa membaca payments.raw_response', 'sel
 select pg_temp.lives('customer: bisa membaca kolom publik payments', 'select id, status, snap_token from public.payments');
 select pg_temp.throws('customer: tidak bisa membaca order_status_history.raw_payload',
   'select raw_payload from public.order_status_history', '42501');
-select pg_temp.eq('customer: tidak melihat stock_adjustments (seed punya data)',
+select pg_temp.eq('customer: tidak melihat stock_adjustments (fixture punya data)',
   (select count(*) from public.stock_adjustments), 0::bigint);
 select pg_temp.throws('customer: tidak bisa menulis catatan internal',
   $$ insert into public.order_internal_notes (order_id, admin_id, note)

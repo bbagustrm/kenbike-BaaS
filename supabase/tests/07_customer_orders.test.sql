@@ -9,7 +9,7 @@ values ('00000000-0000-0000-0000-0000000000e9', '00000000-0000-0000-0000-0000000
         'E1', '08123456780', 'Jl. E No. 1', 'Semarang', 'Jawa Tengah', '50111', 'AREA-E');
 
 insert into public.cart_items (cart_id, variant_id, quantity)
-select c.id, (select id from public.product_variants where sku = 'KB-PSS-50'), 1
+select c.id, pg_temp.fixture_variant('UJI-PESANAN'), 1
 from public.carts c where c.profile_id = '00000000-0000-0000-0000-0000000000e1';
 
 create temp table _o (id uuid, order_number text) on commit drop;

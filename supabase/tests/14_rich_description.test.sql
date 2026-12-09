@@ -4,8 +4,10 @@ select pg_temp.check('produk berdeskripsi punya description_doc hasil backfill',
   not exists (select 1 from public.products
               where description is not null and trim(description) <> '' and description_doc is null));
 
+select pg_temp.fixture_variant('UJI-DOC-BENTUK');
 select pg_temp.throws('dokumen yang bukan doc ditolak',
-  $$ update public.products set description_doc = '{"type":"paragraph"}' where id = (select id from public.products limit 1) $$,
+  $$ update public.products set description_doc = '{"type":"paragraph"}'
+     where id = (select product_id from public.product_variants where sku = 'UJI-DOC-BENTUK') $$,
   '23514');
 
 insert into auth.users (id, email, aud, role) values
@@ -19,7 +21,7 @@ create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select i
 -- Product without options, one variant (enough for sync_product_variants).
 create function pg_temp.payload(p_extra jsonb) returns jsonb language sql as $$
   select jsonb_build_object(
-    'category_id', (select id from public.categories where slug = 'aksesoris'),
+    'category_id', pg_temp.fixture_category(),
     'name', 'Botol Uji Deskripsi',
     'slug', 'botol-uji-deskripsi',
     'description', 'Spesifikasi lengkap',

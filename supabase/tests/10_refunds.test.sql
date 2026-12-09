@@ -1,5 +1,5 @@
 -- #95 — cancel_paid_order, set_refund_account, complete_refund, RLS refunds.
--- Test variant: KB-PSS-50 (seed stock = 2).
+-- Test variant: a fixture product with stock 10.
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000c1', 'c1@test.local', 'authenticated', 'authenticated'),
@@ -12,7 +12,7 @@ insert into public.addresses (id, profile_id, recipient_name, phone, address_lin
 
 create temp table _ctx (key text primary key, id uuid) on commit drop;
 grant all on _ctx to public;
-insert into _ctx values ('v', (select id from public.product_variants where sku = 'KB-PSS-50'));
+insert into _ctx values ('v', pg_temp.fixture_variant('UJI-REFUND', p_stock => 10));
 
 create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select id from _ctx where key = p_key $$;
 create function pg_temp.qty() returns int language sql security definer as $$
@@ -36,9 +36,6 @@ begin
   perform public.confirm_payment(pg_temp.ctx(p_key));
 end;
 $$;
-
--- Test stock 10 (rolled back with the test).
-update public.product_variants set quantity = 10 where id = pg_temp.ctx('v');
 
 set local role service_role;
 select pg_temp.paid_order('o1');

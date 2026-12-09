@@ -16,7 +16,7 @@ create function pg_temp.ctx(p_key text) returns uuid language sql as $$ select i
 -- Base payload: 2 options × 2 values = 4 variants.
 create function pg_temp.payload(p_slug text) returns jsonb language sql as $$
   select jsonb_build_object(
-    'category_id', (select id from public.categories where slug = 'aksesoris'),
+    'category_id', pg_temp.fixture_category(),
     'name', 'Jersey Uji',
     'slug', p_slug,
     'description', 'Produk uji',
@@ -86,7 +86,7 @@ select pg_temp.throws('create: dua varian dengan kombinasi sama ditolak',
 -- Product without options: a single "Default" variant.
 select pg_temp.lives('create: produk tanpa opsi dengan satu varian',
   $$ select public.admin_create_product(jsonb_build_object(
-       'category_id', (select id from public.categories where slug = 'aksesoris'),
+       'category_id', pg_temp.fixture_category(),
        'name', 'Bel Uji', 'slug', 'bel-uji', 'options', '[]'::jsonb,
        'variants', jsonb_build_array(jsonb_build_object('sku', 'UJI-BEL', 'price', 50000, 'weight_gram', 100,
          'length_cm', 10, 'width_cm', 10, 'height_cm', 5, 'options', '{}'::jsonb)))) $$);
@@ -108,7 +108,7 @@ set local role authenticated;
 -- Keep only the Red variants (with ids so they count as existing), drop the Blue color option.
 select pg_temp.lives('update: berjalan',
   $$ select public.admin_update_product(pg_temp.ctx('p'), jsonb_build_object(
-       'category_id', (select id from public.categories where slug = 'aksesoris'),
+       'category_id', pg_temp.fixture_category(),
        'name', 'Jersey Uji v2', 'slug', 'jersey-uji',
        'options', jsonb_build_array(
          jsonb_build_object('name', 'Warna', 'values', jsonb_build_array('Merah')),
