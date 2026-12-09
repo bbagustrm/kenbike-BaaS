@@ -30,6 +30,15 @@ insert into _ctx select 'order', (public.create_order(
   '00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000e9', 'jne', 'reg', 25000)).id;
 reset role;
 
+-- The admin badge also counts real conversations in the DB, so the admin checks
+-- compare against this baseline.
+create temp table _admin_badge (base int) on commit drop;
+grant all on _admin_badge to public;
+select pg_temp.login('00000000-0000-0000-0000-0000000000ea');
+set local role authenticated;
+insert into _admin_badge select public.unread_conversation_count();
+reset role;
+
 -- ------------------------------------------------------------
 -- Anon
 -- ------------------------------------------------------------
@@ -99,11 +108,13 @@ reset role;
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000ea');
 set local role authenticated;
-select pg_temp.eq('admin: 1 percakapan butuh balasan', public.unread_conversation_count(), 1);
+select pg_temp.eq('admin: 1 percakapan baru butuh balasan',
+  public.unread_conversation_count(), (select base from _admin_badge) + 1);
 select pg_temp.check('admin melihat semua pesan', (select count(*) from public.messages) >= 2);
 select pg_temp.lives('admin membalas',
   format($$ select public.send_message(%L, 'Ukuran 50 cm ya kak') $$, pg_temp.ctx('general')));
-select pg_temp.eq('admin: setelah membalas badge 0', public.unread_conversation_count(), 0);
+select pg_temp.eq('admin: setelah membalas badge kembali ke awal',
+  public.unread_conversation_count(), (select base from _admin_badge));
 select pg_temp.lives('admin menutup percakapan',
   format($$ select public.set_conversation_status(%L, 'closed') $$, pg_temp.ctx('general')));
 reset role;
