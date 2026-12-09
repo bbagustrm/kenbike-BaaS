@@ -1,7 +1,7 @@
 "use client";
 
 import { FileTextIcon, PaperclipIcon, SendHorizontalIcon, XIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   useCallback,
   useEffect,
@@ -56,6 +56,7 @@ export function ChatThread({
   customerName,
   className,
 }: ChatThreadProps) {
+  const t = useTranslations("Chat");
   const [messages, setMessages] = useState(initialMessages);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -143,18 +144,18 @@ export function ChatThread({
         className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4"
         role="log"
         aria-live="polite"
-        aria-label="Pesan"
+        aria-label={t("log")}
       >
         {hasMore && (
           <div className="text-center">
             <Button variant="ghost" size="sm" onClick={loadOlder} disabled={loadingOlder}>
               {loadingOlder && <Spinner />}
-              Muat pesan sebelumnya
+              {t("loadOlder")}
             </Button>
           </div>
         )}
         {messages.length === 0 && (
-          <p className="py-10 text-center text-sm text-muted-foreground">Belum ada pesan.</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">{t("empty")}</p>
         )}
         {messages.map((message) => (
           <MessageBubble
@@ -188,11 +189,13 @@ function MessageBubble({
   customerName?: string | null;
   urls: Record<string, string>;
 }) {
+  const t = useTranslations("Chat");
+  const locale = useLocale();
   if (message.senderRole === "system") {
     return (
       <div className="mx-auto max-w-md rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">
         <p className="whitespace-pre-line">{message.body}</p>
-        <p className="mt-1 opacity-70">{formatDateTime(message.createdAt)}</p>
+        <p className="mt-1 opacity-70">{formatDateTime(message.createdAt, locale)}</p>
       </div>
     );
   }
@@ -203,7 +206,7 @@ function MessageBubble({
       ? viewer === "admin"
         ? "Admin"
         : "KenBike"
-      : (customerName ?? "Pembeli");
+      : (customerName ?? t("buyer"));
 
   return (
     <div className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start")}>
@@ -214,7 +217,7 @@ function MessageBubble({
             Admin
           </Badge>
         )}
-        <time dateTime={message.createdAt}>{formatDateTime(message.createdAt)}</time>
+        <time dateTime={message.createdAt}>{formatDateTime(message.createdAt, locale)}</time>
       </div>
       <div
         className={cn(
@@ -236,6 +239,7 @@ function MessageBubble({
 }
 
 function AttachmentPreview({ attachment, url }: { attachment: Attachment; url?: string }) {
+  const t = useTranslations("Chat");
   if (url === undefined) {
     return <div className="size-24 animate-pulse rounded-lg bg-background/40" />;
   }
@@ -243,7 +247,7 @@ function AttachmentPreview({ attachment, url }: { attachment: Attachment; url?: 
     return (
       <span className="flex items-center gap-1.5 rounded-lg bg-background/60 px-2 py-1.5 text-xs text-muted-foreground">
         <FileTextIcon className="size-4 shrink-0" />
-        <span className="max-w-40 truncate">{attachment.name}</span> · tidak tersedia
+        <span className="max-w-40 truncate">{attachment.name}</span> · {t("unavailable")}
       </span>
     );
   }
@@ -281,6 +285,7 @@ function Composer({
   conversationId: string;
   onSent: (message: ChatMessage) => void;
 }) {
+  const t = useTranslations("Chat");
   const tv = useTranslations("Validation");
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -293,7 +298,7 @@ function Composer({
     const invalid = picked.map((file) => validateAttachmentFile(file, tv)).find(Boolean);
     if (invalid) return void toast.error(invalid);
     if (picked.length > MAX_ATTACHMENTS) {
-      return void toast.error(`Maksimal ${MAX_ATTACHMENTS} lampiran per pesan.`);
+      return void toast.error(t("maxAttachments", { max: MAX_ATTACHMENTS }));
     }
     setFiles(picked);
   }
@@ -310,7 +315,7 @@ function Composer({
         const { error } = await supabase.storage
           .from(CHAT_BUCKET)
           .upload(path, file, { contentType: file.type, upsert: false });
-        if (error) return void toast.error(`Gagal mengunggah ${file.name}.`);
+        if (error) return void toast.error(t("uploadFailed", { name: file.name }));
         attachments.push({ path, name: file.name.slice(0, 200), type: file.type, size: file.size });
       }
 
@@ -340,7 +345,7 @@ function Composer({
               <span className="max-w-40 truncate">{file.name}</span>
               <button
                 type="button"
-                aria-label={`Hapus ${file.name}`}
+                aria-label={t("removeFile", { name: file.name })}
                 onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
                 className="rounded-sm opacity-70 hover:opacity-100"
               >
@@ -367,7 +372,7 @@ function Composer({
           type="button"
           variant="ghost"
           size="icon"
-          aria-label="Lampirkan file"
+          aria-label={t("attach")}
           disabled={pending}
           onClick={() => fileInput.current?.click()}
         >
@@ -382,9 +387,9 @@ function Composer({
               send();
             }
           }}
-          placeholder="Tulis pesan…"
-          title="Enter untuk kirim, Shift+Enter untuk baris baru"
-          aria-label="Tulis pesan"
+          placeholder={t("placeholder")}
+          title={t("enterHint")}
+          aria-label={t("write")}
           maxLength={MAX_MESSAGE_LENGTH}
           rows={1}
           className="max-h-40 min-h-9 flex-1 resize-none"
@@ -392,7 +397,7 @@ function Composer({
         <Button
           type="submit"
           size="icon"
-          aria-label="Kirim"
+          aria-label={t("send")}
           disabled={pending || (!body.trim() && files.length === 0)}
         >
           {pending ? <Spinner /> : <SendHorizontalIcon />}

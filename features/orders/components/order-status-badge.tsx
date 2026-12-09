@@ -1,7 +1,9 @@
+import { useTranslations } from "next-intl";
+
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-import type { Tone } from "@/lib/order-status";
+import type { OrderStatus, Tone } from "@/lib/order-status";
 
 const TONE: Record<Tone, string> = {
   neutral: "bg-muted text-muted-foreground",
@@ -11,10 +13,12 @@ const TONE: Record<Tone, string> = {
   danger: "bg-destructive/10 text-destructive",
 };
 
-export function StatusBadge({ label, tone }: { label: string; tone: Tone }) {
+/** Spread orderDisplayStatus() into it. */
+export function StatusBadge({ code, tone }: OrderStatus) {
+  const t = useTranslations("OrderStatus.status");
   return (
     <Badge variant="secondary" className={cn("border-transparent", TONE[tone])}>
-      {label}
+      {t(code)}
     </Badge>
   );
 }

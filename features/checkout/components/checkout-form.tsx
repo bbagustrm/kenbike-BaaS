@@ -1,6 +1,7 @@
 "use client";
 
 import { MapPinIcon, PlusIcon, TruckIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -17,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { type Address, AddressFormDialog } from "@/features/address";
 import { CartLines, isPurchasable, markCartOrdered, subtotal, useCartStore } from "@/features/cart";
 import { Link, useRouter } from "@/i18n/navigation";
-import type { ShippingRate } from "@/lib/biteship/types";
+import type { ShippingDuration, ShippingRate } from "@/lib/biteship/types";
 import { cn } from "@/lib/utils";
 
 import { createOrderAndPay, getShippingRates } from "../actions";
@@ -37,6 +38,9 @@ const rateId = (r: Pick<ShippingRate, "courierCode" | "serviceCode">) =>
  */
 export function CheckoutForm({ addresses }: { addresses: Address[] }) {
   const router = useRouter();
+  const t = useTranslations("Checkout");
+  const tCart = useTranslations("Cart");
+  const tCommon = useTranslations("Common");
   const lines = useCartStore((s) => s.lines);
   const cartPending = useCartStore((s) => s.pending);
 
@@ -50,7 +54,7 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
     : (shippable[0]?.id ?? "");
 
   const [rates, setRates] = useState<RatesState>({ status: "idle" });
-  // Bumped to reload rates ("Coba lagi" button, total changed).
+  // Bumped to reload rates (retry button, total changed).
   const [attempt, setAttempt] = useState(0);
   const reloadRates = () => setAttempt((n) => n + 1);
   const [rateKey, setRateKey] = useState("");
@@ -79,13 +83,21 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
   const current = rates.status !== "idle" && rates.key === quoteKey;
   const rateList = current && rates.status === "ready" ? rates.rates : [];
   const selectedRate =
-    rateList.find((r) => rateId(r) === rateKey) ?? rateList[0] /* termurah */ ?? null;
+    rateList.find((r) => rateId(r) === rateKey) ?? rateList[0] /* cheapest */ ?? null;
 
   const purchasable = (lines ?? []).every(isPurchasable);
   const itemsTotal = subtotal(lines ?? []);
   const total = itemsTotal + (selectedRate?.price ?? 0);
   const canPay =
     Boolean(lines?.length) && purchasable && Boolean(selectedRate) && !cartPending && !paying;
+
+  const estimate = (d: ShippingDuration) =>
+    "text" in d
+      ? t("estimate", { duration: d.text })
+      : t(d.unit === "hour" ? "estimateHours" : "estimateDays", {
+          count: d.to,
+          range: d.from === d.to ? String(d.from) : `${d.from}–${d.to}`,
+        });
 
   const pay = () =>
     startPaying(async () => {
@@ -115,7 +127,7 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
       try {
         await openSnap(result.token);
       } catch {
-        toast.error("Halaman pembayaran gagal dimuat. Lanjutkan dari halaman pesanan.");
+        toast.error(t("snapFailed"));
       }
       router.push(finish);
     });
@@ -124,11 +136,11 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
     return (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyTitle>Keranjang masih kosong</EmptyTitle>
-          <EmptyDescription>Tambahkan barang sebelum checkout.</EmptyDescription>
+          <EmptyTitle>{tCart("emptyTitle")}</EmptyTitle>
+          <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
         </EmptyHeader>
         <Link href="/products" className={buttonVariants()}>
-          Mulai belanja
+          {tCart("startShopping")}
         </Link>
       </Empty>
     );
@@ -142,16 +154,16 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
             <div className="space-y-1">
               <CardTitle className="flex items-center gap-2">
                 <MapPinIcon className="size-4" aria-hidden="true" />
-                Alamat pengiriman
+                {t("address")}
               </CardTitle>
-              <CardDescription>Pilih alamat tujuan.</CardDescription>
+              <CardDescription>{t("addressDescription")}</CardDescription>
             </div>
             <AddressFormDialog
               trigger={<Button variant="outline" size="sm" />}
               triggerLabel={
                 <>
                   <PlusIcon />
-                  Alamat baru
+                  {t("newAddress")}
                 </>
               }
             />
@@ -160,14 +172,14 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
             <RadioGroup
               value={selectedAddressId}
               onValueChange={(v) => setAddressId(String(v))}
-              aria-label="Alamat pengiriman"
+              aria-label={t("address")}
               className="gap-3"
             >
               {shippable.map((a) => (
                 <OptionCard key={a.id} value={a.id} checked={a.id === selectedAddressId}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{a.label ?? a.recipientName}</span>
-                    {a.isDefault && <Badge variant="secondary">Utama</Badge>}
+                    {a.isDefault && <Badge variant="secondary">{t("primary")}</Badge>}
                   </div>
                   <p className="text-sm">
                     {a.recipientName} · {a.phone}
@@ -182,7 +194,7 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
               href="/account/addresses"
               className="mt-3 inline-block text-sm text-muted-foreground underline-offset-4 hover:underline"
             >
-              Kelola alamat
+              {t("manageAddresses")}
             </Link>
           </CardContent>
         </Card>
@@ -191,9 +203,9 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TruckIcon className="size-4" aria-hidden="true" />
-              Kurir
+              {t("courier")}
             </CardTitle>
-            <CardDescription>Ongkir dihitung dari berat & ukuran paket.</CardDescription>
+            <CardDescription>{t("courierDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             {!current ? (
@@ -205,14 +217,14 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
               <div className="space-y-3">
                 <p className="text-sm text-destructive">{rates.message}</p>
                 <Button variant="outline" size="sm" onClick={reloadRates}>
-                  Coba lagi
+                  {tCommon("retry")}
                 </Button>
               </div>
             ) : (
               <RadioGroup
                 value={selectedRate ? rateId(selectedRate) : ""}
                 onValueChange={(v) => setRateKey(String(v))}
-                aria-label="Layanan kurir"
+                aria-label={t("courierService")}
                 className="gap-3"
               >
                 {rateList.map((r) => (
@@ -227,7 +239,7 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
                       </span>
                       <Price min={r.price} className="text-sm" />
                     </div>
-                    <p className="text-sm text-muted-foreground">Estimasi {r.duration}</p>
+                    <p className="text-sm text-muted-foreground">{estimate(r.duration)}</p>
                   </OptionCard>
                 ))}
               </RadioGroup>
@@ -237,7 +249,7 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
 
         <Card>
           <CardHeader>
-            <CardTitle>Barang</CardTitle>
+            <CardTitle>{t("items")}</CardTitle>
           </CardHeader>
           <CardContent>
             {lines === null ? <Skeleton className="h-24 w-full" /> : <CartLines lines={lines} />}
@@ -247,11 +259,11 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
 
       <Card className="lg:sticky lg:top-20">
         <CardHeader>
-          <CardTitle>Ringkasan</CardTitle>
+          <CardTitle>{t("summary")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <Field>
-            <FieldLabel htmlFor="note">Catatan untuk penjual (opsional)</FieldLabel>
+            <FieldLabel htmlFor="note">{t("note")}</FieldLabel>
             <Textarea
               id="note"
               rows={2}
@@ -262,44 +274,42 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
           </Field>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Subtotal</dt>
+              <dt className="text-muted-foreground">{t("subtotal")}</dt>
               <dd>
                 <Price min={itemsTotal} className="font-normal" />
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Ongkir</dt>
+              <dt className="text-muted-foreground">{t("shipping")}</dt>
               <dd>
                 {selectedRate ? <Price min={selectedRate.price} className="font-normal" /> : "—"}
               </dd>
             </div>
             <div className="flex justify-between border-t pt-2 text-base">
-              <dt className="font-medium">Total</dt>
+              <dt className="font-medium">{t("total")}</dt>
               <dd>
                 <Price min={total} />
               </dd>
             </div>
           </dl>
-          {!purchasable && (
-            <p className="text-xs text-destructive">
-              Ada barang yang stoknya tidak cukup. Ubah jumlah atau hapus barang tersebut.
-            </p>
-          )}
+          {!purchasable && <p className="text-xs text-destructive">{tCart("blocked")}</p>}
           <Button className="w-full" size="lg" disabled={!canPay} onClick={pay}>
             {paying && <Spinner />}
-            Bayar
+            {t("pay")}
           </Button>
           <p className="text-xs text-muted-foreground">
-            Stok ditahan 24 jam setelah pesanan dibuat. Selesaikan pembayaran sebelum batas waktu.
-            Dengan membayar, kamu menyetujui{" "}
-            <Link href="/terms" target="_blank" className="underline underline-offset-4">
-              Syarat &amp; Ketentuan
-            </Link>{" "}
-            serta{" "}
-            <Link href="/returns" target="_blank" className="underline underline-offset-4">
-              Kebijakan Pengembalian
-            </Link>
-            .
+            {t.rich("terms", {
+              terms: (chunks) => (
+                <Link href="/terms" target="_blank" className="underline underline-offset-4">
+                  {chunks}
+                </Link>
+              ),
+              returns: (chunks) => (
+                <Link href="/returns" target="_blank" className="underline underline-offset-4">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </CardContent>
       </Card>

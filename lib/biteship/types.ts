@@ -51,7 +51,10 @@ export type ShippingRate = {
   serviceCode: string;
   serviceName: string;
   description: string;
-  /** e.g. "1 - 2 hari" */
-  duration: string;
+  duration: ShippingDuration;
   price: number;
 };
+
+/** Delivery estimate as a range, or Biteship's own text when it gives none. */
+export type ShippingDuration =
+  { from: number; to: number; unit: "day" | "hour" } | { text: string };

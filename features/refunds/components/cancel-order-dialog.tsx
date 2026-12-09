@@ -1,6 +1,7 @@
 "use client";
 
 import { XCircleIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -21,10 +22,14 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionState } from "@/lib/action-state";
 
-import { CANCEL_REASONS, type RefundAccount } from "../schemas";
+import { CANCEL_REASONS, type CancelReason, type RefundAccount } from "../schemas";
 import { RefundAccountFields } from "./refund-account-fields";
 
 const OTHER = "__other";
+
+type Choice = CancelReason | typeof OTHER;
+
+const CHOICES: Choice[] = [...(Object.keys(CANCEL_REASONS) as CancelReason[]), OTHER];
 
 type CancelOrderDialogProps = {
   orderId: string;
@@ -46,14 +51,16 @@ export function CancelOrderDialog({
   action,
   size = "default",
 }: CancelOrderDialogProps) {
+  const t = useTranslations("Refunds");
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [choice, setChoice] = useState<string>(CANCEL_REASONS[0]);
+  const [choice, setChoice] = useState<Choice>("changeProduct");
   const [other, setOther] = useState("");
   const [restock, setRestock] = useState(true);
   const [pending, startTransition] = useTransition();
 
-  const reason = choice === OTHER ? other.trim() : choice;
+  // Presets are sent in Indonesian (the stored language) whatever the UI language.
+  const reason = choice === OTHER ? other.trim() : CANCEL_REASONS[choice];
 
   function submit(form: HTMLFormElement) {
     const data = new FormData(form);
@@ -85,7 +92,7 @@ export function CancelOrderDialog({
     >
       <DialogTrigger render={<Button variant="outline" size={size} className="text-destructive" />}>
         <XCircleIcon />
-        {admin ? "Batalkan & refund" : "Batalkan pesanan"}
+        {admin ? t("cancelAdmin") : t("cancel")}
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <form
@@ -97,36 +104,35 @@ export function CancelOrderDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>{admin ? "Batalkan pesanan & refund?" : "Batalkan pesanan?"}</DialogTitle>
+            <DialogTitle>{admin ? t("cancelTitleAdmin") : t("cancelTitle")}</DialogTitle>
             <DialogDescription>
-              Pengiriman dibatalkan dan dana {total} dikembalikan penuh lewat transfer manual ke
-              rekening {admin ? "pembeli" : "kamu"}.
+              {admin ? t("cancelDescriptionAdmin", { total }) : t("cancelDescription", { total })}
             </DialogDescription>
           </DialogHeader>
 
           <Field>
-            <FieldLabel id={`${id}-reason`}>Alasan</FieldLabel>
+            <FieldLabel id={`${id}-reason`}>{t("reason")}</FieldLabel>
             <RadioGroup
               aria-labelledby={`${id}-reason`}
               value={choice}
-              onValueChange={(value) => setChoice(String(value))}
+              onValueChange={(value) => setChoice(value as Choice)}
               className="gap-2"
             >
-              {[...CANCEL_REASONS, OTHER].map((value) => (
+              {CHOICES.map((value) => (
                 <label key={value} className="flex cursor-pointer items-center gap-2 text-sm">
                   <RadioGroupItem value={value} />
-                  {value === OTHER ? "Lainnya" : value}
+                  {value === OTHER ? t("otherReason") : t(`reasons.${value}`)}
                 </label>
               ))}
             </RadioGroup>
             {choice === OTHER && (
               <Textarea
-                aria-label="Alasan lainnya"
+                aria-label={t("otherReasonLabel")}
                 value={other}
                 onChange={(e) => setOther(e.target.value)}
                 maxLength={500}
                 rows={3}
-                placeholder="Tulis alasan pembatalan"
+                placeholder={t("otherReasonPlaceholder")}
                 autoFocus
               />
             )}
@@ -134,11 +140,8 @@ export function CancelOrderDialog({
 
           {!admin && (
             <FieldGroup className="gap-3">
-              <p className="text-sm font-medium">Rekening tujuan refund</p>
-              <RefundAccountFields
-                id={id}
-                holderHint="Pastikan benar; dana ditransfer ke rekening ini."
-              />
+              <p className="text-sm font-medium">{t("account")}</p>
+              <RefundAccountFields id={id} holderHint={t("holderHint")} />
             </FieldGroup>
           )}
 
@@ -150,10 +153,8 @@ export function CancelOrderDialog({
                 onCheckedChange={(checked) => setRestock(checked === true)}
               />
               <div>
-                <FieldLabel htmlFor={`${id}-restock`}>Kembalikan stok</FieldLabel>
-                <FieldDescription>
-                  Matikan bila barang rusak dan tidak bisa dijual lagi.
-                </FieldDescription>
+                <FieldLabel htmlFor={`${id}-restock`}>{t("restock")}</FieldLabel>
+                <FieldDescription>{t("restockDescription")}</FieldDescription>
               </div>
             </Field>
           )}
@@ -165,11 +166,11 @@ export function CancelOrderDialog({
               disabled={pending}
               onClick={() => setOpen(false)}
             >
-              Kembali
+              {t("back")}
             </Button>
             <Button type="submit" variant="destructive" disabled={pending || reason.length < 3}>
               {pending && <Spinner />}
-              {admin ? "Batalkan & refund" : "Batalkan pesanan"}
+              {admin ? t("cancelAdmin") : t("cancel")}
             </Button>
           </DialogFooter>
         </form>

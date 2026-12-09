@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
  * loads on mount and tab focus, so not every visitor opens a websocket. Hidden when 0.
  */
 export function UnreadBadge({ className, live = false }: { className?: string; live?: boolean }) {
+  const t = useTranslations("Common");
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function UnreadBadge({ className, live = false }: { className?: string; l
         "flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-medium text-white tabular-nums",
         className,
       )}
-      aria-label={`${count} percakapan belum dibaca`}
+      aria-label={t("unreadConversations", { count })}
     >
       {count > 99 ? "99+" : count}
     </span>

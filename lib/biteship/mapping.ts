@@ -1,6 +1,6 @@
 import type { Database } from "@/types/database.types";
 
-import type { Area, BiteshipArea, BiteshipPricing, ShippingRate } from "./types";
+import type { Area, BiteshipArea, BiteshipPricing, ShippingDuration, ShippingRate } from "./types";
 
 type ShippingStatus = Database["public"]["Enums"]["shipping_status"];
 
@@ -15,16 +15,24 @@ export function toArea(area: BiteshipArea): Area {
   };
 }
 
-const UNIT: Record<string, string> = { days: "hari", hours: "jam", day: "hari", hour: "jam" };
+const UNIT: Record<string, "day" | "hour"> = {
+  day: "day",
+  days: "day",
+  hour: "hour",
+  hours: "hour",
+};
 
-/** "2 - 3 days" → "2 - 3 hari"; "1 - 1 days" → "1 hari". */
-export function formatDuration(pricing: BiteshipPricing): string {
-  const range = pricing.shipment_duration_range?.trim();
-  const unit = pricing.shipment_duration_unit?.trim().toLowerCase();
-  if (!range || !unit) return pricing.duration;
-  const [from, to] = range.split("-").map((s) => s.trim());
-  const span = to && to !== from ? `${from}–${to}` : from;
-  return `${span} ${UNIT[unit] ?? unit}`;
+/**
+ * "2 - 3" days → { from: 2, to: 3, unit: "day" }, worded later in the page's language.
+ * Without a usable range or unit, Biteship's own text is kept.
+ */
+export function parseDuration(pricing: BiteshipPricing): ShippingDuration {
+  const unit = UNIT[pricing.shipment_duration_unit?.trim().toLowerCase() ?? ""];
+  const [from = Number.NaN, to = from] = (pricing.shipment_duration_range ?? "")
+    .split("-")
+    .map((s) => Number.parseInt(s, 10));
+  if (!unit || !Number.isInteger(from) || !Number.isInteger(to)) return { text: pricing.duration };
+  return { from, to, unit };
 }
 
 /** Normalizes and sorts rates: cheapest first, then courier name. */
@@ -37,7 +45,7 @@ export function toShippingRates(pricing: readonly BiteshipPricing[]): ShippingRa
       serviceCode: p.courier_service_code,
       serviceName: p.courier_service_name,
       description: p.description ?? "",
-      duration: formatDuration(p),
+      duration: parseDuration(p),
       price: Math.round(p.price),
     }))
     .sort((a, b) => a.price - b.price || a.courierName.localeCompare(b.courierName));

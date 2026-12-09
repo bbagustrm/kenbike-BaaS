@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import type { ActionState } from "@/lib/action-state";
@@ -19,17 +20,25 @@ async function session() {
   return { supabase, userId: data?.claims.sub ?? null };
 }
 
-const NOT_LOGGED_IN: ActionState = {
-  status: "error",
-  message: "Sesi berakhir. Silakan masuk lagi.",
-};
+async function notLoggedIn(): Promise<ActionState> {
+  return { status: "error", message: await serverError("sessionExpired") };
+}
+
+async function notFound(): Promise<ActionState> {
+  return { status: "error", message: await serverError("db.address_not_found") };
+}
+
+async function done(key: "added" | "updated" | "primaryChanged" | "deleted"): Promise<ActionState> {
+  const t = await getTranslations("Address.notices");
+  return { status: "success", message: t(key) };
+}
 
 const searchSchema = z.string().trim().min(3).max(60);
 
 /** District/city autocomplete (Biteship Maps). Signed-in users only, to protect the API key. */
 export async function searchAreas(query: string): Promise<{ areas: Area[]; error?: string }> {
   const { userId } = await session();
-  if (!userId) return { areas: [], error: NOT_LOGGED_IN.message };
+  if (!userId) return { areas: [], error: await serverError("sessionExpired") };
   const parsed = searchSchema.safeParse(query);
   if (!parsed.success) return { areas: [] };
   if (!(await rateLimit("searchAreas", userId)))
@@ -37,9 +46,13 @@ export async function searchAreas(query: string): Promise<{ areas: Area[]; error
   try {
     return { areas: (await biteshipSearchAreas(parsed.data)).slice(0, 20) };
   } catch (error) {
+    const t = await getTranslations("Address.notices");
     return {
       areas: [],
-      error: error instanceof BiteshipError ? error.message : "Gagal mencari area.",
+      error:
+        error instanceof BiteshipError
+          ? await serverError(`shipping.${error.reason}`)
+          : t("searchFailed"),
     };
   }
 }
@@ -61,10 +74,11 @@ function toRow(values: AddressFormValues) {
   };
 }
 
-function invalid(error: z.ZodError): ActionState {
+async function invalid(error: z.ZodError): Promise<ActionState> {
+  const t = await getTranslations("Address.notices");
   return {
     status: "error",
-    message: "Periksa kembali isian alamat.",
+    message: t("invalid"),
     fieldErrors: z.flattenError(error).fieldErrors as ActionState["fieldErrors"],
   };
 }
@@ -72,10 +86,8 @@ function invalid(error: z.ZodError): ActionState {
 /** Create (`id` null) or update one of the user's addresses. */
 export async function saveAddress(id: string | null, input: unknown): Promise<ActionState> {
   const { supabase, userId } = await session();
-  if (!userId) return NOT_LOGGED_IN;
-  if (id !== null && !z.uuid().safeParse(id).success) {
-    return { status: "error", message: "Alamat tidak ditemukan." };
-  }
+  if (!userId) return notLoggedIn();
+  if (id !== null && !z.uuid().safeParse(id).success) return notFound();
   const parsed = addressFormSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
 
@@ -93,18 +105,17 @@ export async function saveAddress(id: string | null, input: unknown): Promise<Ac
       .select("id")
       .maybeSingle();
     if (error) return { status: "error", message: await dbErrorMessage(error) };
-    if (!data) return { status: "error", message: "Alamat tidak ditemukan." };
+    if (!data) return notFound();
   }
 
   refresh();
-  return { status: "success", message: id ? "Alamat diperbarui." : "Alamat ditambahkan." };
+  return done(id ? "updated" : "added");
 }
 
 export async function setDefaultAddress(id: string): Promise<ActionState> {
   const { supabase, userId } = await session();
-  if (!userId) return NOT_LOGGED_IN;
-  if (!z.uuid().safeParse(id).success)
-    return { status: "error", message: "Alamat tidak ditemukan." };
+  if (!userId) return notLoggedIn();
+  if (!z.uuid().safeParse(id).success) return notFound();
 
   const { data, error } = await supabase
     .from("addresses")
@@ -113,17 +124,16 @@ export async function setDefaultAddress(id: string): Promise<ActionState> {
     .select("id")
     .maybeSingle();
   if (error) return { status: "error", message: await dbErrorMessage(error) };
-  if (!data) return { status: "error", message: "Alamat tidak ditemukan." };
+  if (!data) return notFound();
 
   refresh();
-  return { status: "success", message: "Alamat utama diganti." };
+  return done("primaryChanged");
 }
 
 export async function deleteAddress(id: string): Promise<ActionState> {
   const { supabase, userId } = await session();
-  if (!userId) return NOT_LOGGED_IN;
-  if (!z.uuid().safeParse(id).success)
-    return { status: "error", message: "Alamat tidak ditemukan." };
+  if (!userId) return notLoggedIn();
+  if (!z.uuid().safeParse(id).success) return notFound();
 
   const { data, error } = await supabase
     .from("addresses")
@@ -132,8 +142,8 @@ export async function deleteAddress(id: string): Promise<ActionState> {
     .select("id")
     .maybeSingle();
   if (error) return { status: "error", message: await dbErrorMessage(error) };
-  if (!data) return { status: "error", message: "Alamat tidak ditemukan." };
+  if (!data) return notFound();
 
   refresh();
-  return { status: "success", message: "Alamat dihapus." };
+  return done("deleted");
 }

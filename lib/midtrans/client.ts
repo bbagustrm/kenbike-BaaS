@@ -21,10 +21,19 @@ function config() {
   };
 }
 
+/** Why a Midtrans call failed; pages show ServerError.payment.<reason>. */
+export type MidtransFailure = "unreachable" | "failed";
+
+// Indonesian text for callers not translated yet (admin orders).
+const FAILURE_TEXT: Record<MidtransFailure, string> = {
+  unreachable: "Layanan pembayaran tidak merespons. Coba lagi.",
+  failed: "Layanan pembayaran sedang bermasalah. Coba lagi.",
+};
+
 /** Midtrans error with a user-safe message; details are logged server-side. */
 export class MidtransError extends Error {
-  constructor(message = "Layanan pembayaran sedang bermasalah. Coba lagi.") {
-    super(message);
+  constructor(readonly reason: MidtransFailure = "failed") {
+    super(FAILURE_TEXT[reason]);
     this.name = "MidtransError";
   }
 }
@@ -46,7 +55,7 @@ async function request(url: string, init: RequestInit): Promise<Record<string, u
     });
   } catch (error) {
     log("error", "midtrans.unreachable", { path: new URL(url).pathname, message: String(error) });
-    throw new MidtransError("Layanan pembayaran tidak merespons. Coba lagi.");
+    throw new MidtransError("unreachable");
   }
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (res.status >= 500) {

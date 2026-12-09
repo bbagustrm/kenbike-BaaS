@@ -1,4 +1,5 @@
 import { ChevronRightIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Price } from "@/components/shared/price";
 import { ProductImage } from "@/components/shared/product-image";
@@ -10,6 +11,8 @@ import { orderDisplayStatus } from "@/lib/order-status";
 import { StatusBadge } from "./order-status-badge";
 
 export function OrderList({ orders }: { orders: OrderListItem[] }) {
+  const t = useTranslations("Orders");
+  const locale = useLocale();
   return (
     <ul className="space-y-3">
       {orders.map((order) => {
@@ -23,7 +26,7 @@ export function OrderList({ orders }: { orders: OrderListItem[] }) {
             >
               <ProductImage
                 path={order.firstItem?.imagePath ?? null}
-                alt={order.firstItem?.name ?? "Pesanan"}
+                alt={order.firstItem?.name ?? t("orderImage")}
                 sizes="64px"
                 className="size-16 shrink-0"
               />
@@ -35,10 +38,15 @@ export function OrderList({ orders }: { orders: OrderListItem[] }) {
                 <p className="truncate text-sm">
                   {order.firstItem?.name}
                   {others > 0 && (
-                    <span className="text-muted-foreground"> +{others} barang lainnya</span>
+                    <span className="text-muted-foreground">
+                      {" "}
+                      {t("moreItems", { count: others })}
+                    </span>
                   )}
                 </p>
-                <p className="text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</p>
+                <p className="text-xs text-muted-foreground">
+                  {formatDateTime(order.createdAt, locale)}
+                </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Price min={order.total} className="text-sm" />

@@ -1,5 +1,6 @@
 "use client";
 
+import type { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -53,6 +54,18 @@ export const useCartStore = create<CartState>()(
 const set = useCartStore.setState;
 const get = useCartStore.getState;
 
+type NoticeT = ReturnType<typeof useTranslations<"Cart.notices">>;
+
+/**
+ * Toast texts in the page's language. This module isn't a component, so CartSync
+ * (mounted on every shop page) hands over its translator before any cart action.
+ */
+let notice: NoticeT | undefined;
+
+export function setCartTranslator(t: NoticeT) {
+  notice = t;
+}
+
 /** Ignore stale responses when a newer request exists (e.g. rapid clicks). */
 let requestId = 0;
 
@@ -68,7 +81,7 @@ async function run(task: () => Promise<CartResult>): Promise<CartResult> {
     return result;
   } catch {
     if (id === requestId) set({ pending: false });
-    return { status: "error", message: "Gagal memuat keranjang. Coba lagi." };
+    return { status: "error", message: notice?.("loadFailed") };
   }
 }
 
@@ -103,11 +116,9 @@ export async function syncCartSession(userId: string | null) {
   }
   set({ guestItems: [] });
   if ("outcome" in result && result.outcome === "kept") {
-    toast.info("Keranjang di akunmu yang dipakai", {
-      description: "Barang yang kamu pilih sebelum masuk tidak ditambahkan.",
-    });
+    toast.info(notice?.("keptTitle"), { description: notice?.("keptDescription") });
   } else {
-    toast.success("Keranjang dipindahkan ke akunmu");
+    toast.success(notice?.("moved"));
   }
 }
 
@@ -120,7 +131,7 @@ export async function addToCart(variantId: string, quantity: number): Promise<Ca
   }
   const next = addItem(get().guestItems, variantId, quantity);
   if (next === get().guestItems) {
-    return { status: "error", message: "Keranjang sudah penuh." };
+    return { status: "error", message: notice?.("full") };
   }
   set({ guestItems: next });
   const result = await refreshGuest(next);
@@ -130,13 +141,13 @@ export async function addToCart(variantId: string, quantity: number): Promise<Ca
   const line = result.lines?.find((l) => l.variantId === variantId);
   if (!line || line.available <= 0) {
     await setCartQuantity(variantId, 0);
-    return { status: "error", message: "Stok varian ini sedang habis." };
+    return { status: "error", message: notice?.("soldOut") };
   }
   if (line.quantity > line.available) {
     await setCartQuantity(variantId, line.available);
-    toast.info(`Stok tersisa ${line.available} unit.`);
+    toast.info(notice?.("stockLeft", { count: line.available }));
   } else if (line.quantity >= MAX_PER_ITEM) {
-    toast.info(`Maksimal ${MAX_PER_ITEM} unit per varian.`);
+    toast.info(notice?.("maxPerItem", { max: MAX_PER_ITEM }));
   }
   return result;
 }

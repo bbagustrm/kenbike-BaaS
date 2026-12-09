@@ -1,6 +1,7 @@
 "use client";
 
 import { LandmarkIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -29,6 +30,7 @@ export function RefundAccountDialog({
   orderId: string;
   initial: RefundAccount | null;
 }) {
+  const t = useTranslations("Refunds");
   const id = useId();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -42,7 +44,7 @@ export function RefundAccountDialog({
     >
       <DialogTrigger render={<Button variant={initial ? "outline" : "default"} size="sm" />}>
         <LandmarkIcon />
-        {initial ? "Ubah rekening" : "Isi data rekening"}
+        {initial ? t("editAccount") : t("addAccount")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <form
@@ -67,10 +69,8 @@ export function RefundAccountDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>Rekening tujuan refund</DialogTitle>
-            <DialogDescription>
-              Dana dikembalikan penuh lewat transfer ke rekening ini. Pastikan nama pemilik sesuai.
-            </DialogDescription>
+            <DialogTitle>{t("account")}</DialogTitle>
+            <DialogDescription>{t("accountDescription")}</DialogDescription>
           </DialogHeader>
           <FieldGroup className="gap-3">
             <RefundAccountFields id={id} initial={initial} />
@@ -78,7 +78,7 @@ export function RefundAccountDialog({
           <DialogFooter>
             <Button type="submit" disabled={pending}>
               {pending && <Spinner />}
-              Simpan
+              {t("save")}
             </Button>
           </DialogFooter>
         </form>

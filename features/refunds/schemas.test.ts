@@ -4,6 +4,7 @@ import { validationT } from "@/i18n/testing";
 
 import {
   accountSchema,
+  cancelReasonKey,
   cancelSchema,
   completeSchema,
   isAccountOverdue,
@@ -90,5 +91,16 @@ describe("isAccountOverdue", () => {
     expect(isAccountOverdue("awaiting_account", "2026-10-14T00:00:00Z", now)).toBe(true);
     expect(isAccountOverdue("awaiting_account", "2026-10-15T12:00:00Z", now)).toBe(false);
     expect(isAccountOverdue("pending_transfer", "2026-10-01T00:00:00Z", now)).toBe(false);
+  });
+});
+
+describe("cancelReasonKey", () => {
+  it("memetakan alasan tersimpan ke kunci preset", () => {
+    expect(cancelReasonKey("Berubah pikiran")).toBe("changedMind");
+    expect(cancelReasonKey("Stok tidak tersedia")).toBe("outOfStock");
+  });
+
+  it("alasan bebas tidak punya kunci", () => {
+    expect(cancelReasonKey("Salah pilih warna")).toBeUndefined();
   });
 });

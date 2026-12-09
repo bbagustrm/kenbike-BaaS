@@ -20,6 +20,7 @@ export const GLOBAL_CLIENT_NAMESPACES = [
   "RatingStars",
   "Search",
   "ThemeToggle",
+  "Ui",
   "UserMenu",
 ] as const satisfies readonly Namespace[];
 

@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { after } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { assertAdminAction } from "@/features/admin/guard";
@@ -26,10 +27,21 @@ import {
 } from "./schemas";
 
 const uuid = z.uuid();
-const INVALID: ActionState = { status: "error", message: "Pesanan tidak ditemukan." };
 
-function firstIssue(error: z.ZodError): ActionState {
-  return { status: "error", message: error.issues[0]?.message ?? "Data tidak valid." };
+async function invalid(): Promise<ActionState> {
+  return { status: "error", message: await serverError("db.order_not_found") };
+}
+
+async function firstIssue(error: z.ZodError): Promise<ActionState> {
+  const message = error.issues[0]?.message ?? (await serverError("checkForm"));
+  return { status: "error", message };
+}
+
+async function done(
+  key: "cancelledByBuyer" | "cancelledAccountFailed" | "accountSaved" | "completed",
+): Promise<ActionState> {
+  const t = await getTranslations("Refunds.notices");
+  return { status: "success", message: t(key) };
 }
 
 /** Admin: cancel a paid order and create a refund (optionally without restocking). */
@@ -39,7 +51,7 @@ export async function adminCancelOrder(
 ): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
-  if (!uuid.safeParse(orderId).success) return INVALID;
+  if (!uuid.safeParse(orderId).success) return invalid();
   const parsed = cancelSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
 
@@ -66,7 +78,7 @@ export async function customerCancelOrder(
 ): Promise<ActionState> {
   const user = await getCurrentUser();
   if (!user) return { status: "error", message: await serverError("sessionExpired") };
-  if (!uuid.safeParse(orderId).success) return INVALID;
+  if (!uuid.safeParse(orderId).success) return invalid();
   const parsed = cancelSchema(await getValidationT()).safeParse({
     reason: input.reason,
     restock: true,
@@ -102,16 +114,8 @@ export async function customerCancelOrder(
   }
   after(() => notifyOrderCancelled(orderId, false));
   refresh();
-  if (error) {
-    return {
-      status: "success",
-      message: "Pesanan dibatalkan, tapi rekening gagal disimpan. Isi ulang di panel Refund.",
-    };
-  }
-  return {
-    status: "success",
-    message: "Pesanan dibatalkan. Refund akan kami transfer ke rekeningmu.",
-  };
+  // The order is cancelled either way; only the bank details may need re-entering.
+  return done(error ? "cancelledAccountFailed" : "cancelledByBuyer");
 }
 
 /** Saves refund bank details (admin or the order's buyer; the RPC checks). */
@@ -121,7 +125,7 @@ export async function saveRefundAccount(
 ): Promise<ActionState> {
   const user = await getCurrentUser();
   if (!user) return { status: "error", message: await serverError("sessionExpired") };
-  if (!uuid.safeParse(orderId).success) return INVALID;
+  if (!uuid.safeParse(orderId).success) return invalid();
   if (user.role !== "admin" && !(await rateLimit("refundAccount", user.id))) {
     return { status: "error", message: await serverError("rateLimited") };
   }
@@ -139,7 +143,7 @@ export async function saveRefundAccount(
   await postRefundMessage(orderId, refundMessages.accountSaved(parsed.data));
 
   refresh();
-  return { status: "success", message: "Data rekening disimpan." };
+  return done("accountSaved");
 }
 
 /**
@@ -152,11 +156,12 @@ export async function completeRefund(
 ): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
-  if (!uuid.safeParse(orderId).success) return INVALID;
+  if (!uuid.safeParse(orderId).success) return invalid();
   const parsed = completeSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
   if (parsed.data.proofPath && !isRefundProofPath(orderId, parsed.data.proofPath)) {
-    return { status: "error", message: "Bukti transfer tidak valid. Unggah ulang." };
+    const t = await getTranslations("Refunds.notices");
+    return { status: "error", message: t("proofInvalid") };
   }
 
   const supabase = await createClient();
@@ -189,5 +194,5 @@ export async function completeRefund(
 
   after(() => notifyRefundCompleted(orderId));
   refresh();
-  return { status: "success", message: "Refund ditandai selesai." };
+  return done("completed");
 }

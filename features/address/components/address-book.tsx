@@ -1,6 +1,7 @@
 "use client";
 
 import { MapPinIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -33,6 +34,7 @@ export function AddressBook({
   addresses: Address[];
   nextPath: string | null;
 }) {
+  const t = useTranslations("Address");
   const router = useRouter();
   const full = addresses.length >= MAX_ADDRESSES;
   const afterSave = nextPath ? () => router.push(nextPath) : undefined;
@@ -43,7 +45,7 @@ export function AddressBook({
       triggerLabel={
         <>
           <PlusIcon />
-          Tambah alamat
+          {t("add")}
         </>
       }
       onSaved={afterSave}
@@ -57,11 +59,8 @@ export function AddressBook({
           <EmptyMedia variant="icon">
             <MapPinIcon />
           </EmptyMedia>
-          <EmptyTitle>Belum ada alamat</EmptyTitle>
-          <EmptyDescription>
-            Tambahkan alamat pengiriman untuk bisa checkout. Kamu bisa menyimpan lebih dari satu
-            alamat.
-          </EmptyDescription>
+          <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+          <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
         </EmptyHeader>
         {addButton}
       </Empty>
@@ -72,7 +71,7 @@ export function AddressBook({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {addresses.length} dari {MAX_ADDRESSES} alamat
+          {t("count", { count: addresses.length, max: MAX_ADDRESSES })}
         </p>
         {addButton}
       </div>
@@ -88,6 +87,7 @@ export function AddressBook({
 }
 
 function AddressCard({ address }: { address: Address }) {
+  const t = useTranslations("Address");
   const [pending, startTransition] = useTransition();
   const makeDefault = () =>
     startTransition(async () => {
@@ -102,24 +102,22 @@ function AddressCard({ address }: { address: Address }) {
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-semibold">{address.label ?? address.recipientName}</p>
-            {address.isDefault && <Badge>Utama</Badge>}
+            {address.isDefault && <Badge>{t("primary")}</Badge>}
           </div>
           <div className="flex shrink-0 items-center">
             <AddressFormDialog
               address={address}
-              trigger={<Button variant="ghost" size="icon-sm" aria-label="Ubah alamat" />}
+              trigger={<Button variant="ghost" size="icon-sm" aria-label={t("edit")} />}
               triggerLabel={<PencilIcon />}
             />
             <ConfirmDialog
-              trigger={<Button variant="ghost" size="icon-sm" aria-label="Hapus alamat" />}
+              trigger={<Button variant="ghost" size="icon-sm" aria-label={t("delete")} />}
               triggerLabel={<Trash2Icon />}
-              title="Hapus alamat ini?"
+              title={t("deleteTitle")}
               description={
-                address.isDefault
-                  ? "Ini alamat utama. Alamat terbaru lainnya akan otomatis menjadi alamat utama."
-                  : "Alamat akan dihapus dari buku alamatmu."
+                address.isDefault ? t("deletePrimaryDescription") : t("deleteDescription")
               }
-              confirmLabel="Hapus"
+              confirmLabel={t("deleteConfirm")}
               destructive
               onConfirm={() => deleteAddress(address.id)}
             />
@@ -134,11 +132,11 @@ function AddressCard({ address }: { address: Address }) {
           {address.area ? (
             <p className="text-muted-foreground">{address.area.label}</p>
           ) : (
-            <p className="font-medium text-destructive">
-              Kecamatan belum dipilih — ubah alamat ini agar bisa dipakai kirim.
-            </p>
+            <p className="font-medium text-destructive">{t("noArea")}</p>
           )}
-          {address.note && <p className="text-xs text-muted-foreground">Catatan: {address.note}</p>}
+          {address.note && (
+            <p className="text-xs text-muted-foreground">{t("note", { note: address.note })}</p>
+          )}
         </div>
 
         {!address.isDefault && (
@@ -149,7 +147,7 @@ function AddressCard({ address }: { address: Address }) {
             disabled={pending}
             onClick={makeDefault}
           >
-            Jadikan utama
+            {t("makePrimary")}
           </Button>
         )}
       </CardContent>

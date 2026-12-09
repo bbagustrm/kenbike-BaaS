@@ -31,7 +31,10 @@ export default function AdminLayout({ children }: LayoutProps<"/[locale]/admin">
           </div>
         </header>
         <div className="flex-1 p-4 sm:p-6">
-          <ClientMessages namespaces={["Validation", "ReviewForm"]}>
+          {/* Shop components reused by admin pages: area picker, chat, invoice, refunds. */}
+          <ClientMessages
+            namespaces={["Address", "Chat", "Orders", "Refunds", "ReviewForm", "Validation"]}
+          >
             <Suspense fallback={<AdminContentSkeleton />}>
               <AdminGate>{children}</AdminGate>
             </Suspense>

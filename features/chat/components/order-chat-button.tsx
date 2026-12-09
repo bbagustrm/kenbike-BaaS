@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageCircleIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -19,6 +20,7 @@ export function OrderChatButton({
   admin?: boolean;
   size?: "default" | "sm";
 }) {
+  const t = useTranslations("Chat");
   const [pending, startTransition] = useTransition();
   return (
     <Button
@@ -36,7 +38,7 @@ export function OrderChatButton({
       }
     >
       {pending ? <Spinner /> : <MessageCircleIcon />}
-      {admin ? "Chat pembeli" : "Tanya soal pesanan"}
+      {admin ? t("chatBuyer") : t("askAboutOrder")}
     </Button>
   );
 }

@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { PasswordUpdatedNotice, ProfileForm } from "@/features/account";
 import { requireUser } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Akun saya" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Account");
+  return { title: t("title") };
+}
 
 export default function AccountPage() {
   return (

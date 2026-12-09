@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
@@ -13,21 +15,22 @@ export function RefundAccountFields({
   initial?: RefundAccount | null;
   holderHint?: string;
 }) {
+  const t = useTranslations("Refunds");
   return (
     <>
       <Field>
-        <FieldLabel htmlFor={`${id}-bank`}>Bank / e-wallet</FieldLabel>
+        <FieldLabel htmlFor={`${id}-bank`}>{t("bank")}</FieldLabel>
         <Input
           id={`${id}-bank`}
           name="bankName"
           required
           maxLength={50}
-          placeholder="mis. BCA, Mandiri, DANA"
+          placeholder={t("bankPlaceholder")}
           defaultValue={initial?.bankName}
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${id}-number`}>Nomor rekening</FieldLabel>
+        <FieldLabel htmlFor={`${id}-number`}>{t("accountNumber")}</FieldLabel>
         <Input
           id={`${id}-number`}
           name="accountNumber"
@@ -38,7 +41,7 @@ export function RefundAccountFields({
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${id}-holder`}>Nama pemilik rekening</FieldLabel>
+        <FieldLabel htmlFor={`${id}-holder`}>{t("accountHolder")}</FieldLabel>
         <Input
           id={`${id}-holder`}
           name="accountHolder"

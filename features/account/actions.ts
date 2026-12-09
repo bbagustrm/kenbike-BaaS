@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -25,8 +26,9 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
     .update({ full_name: parsed.data.fullName })
     .eq("id", user.id);
 
-  if (error) return { status: "error", message: "Gagal menyimpan profil. Coba lagi.", values };
+  const t = await getTranslations("Account");
+  if (error) return { status: "error", message: t("saveFailed"), values };
 
   refresh();
-  return { status: "success", message: "Profil tersimpan." };
+  return { status: "success", message: t("saved") };
 }

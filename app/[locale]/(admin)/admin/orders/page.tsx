@@ -1,6 +1,7 @@
 import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
+import { getTranslations } from "next-intl/server";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -24,6 +25,7 @@ export default async function AdminOrdersPage({
   const params = parseAdminOrderParams(await searchParams);
   const { rows, total, pageCount } = await listAdminOrders(params);
   const hasFilters = Boolean(params.filter || params.q || params.from || params.to);
+  const tStatus = await getTranslations("OrderStatus.filter");
 
   return (
     <div className="space-y-6">
@@ -43,9 +45,9 @@ export default async function AdminOrdersPage({
         </div>
         <NativeSelect name="status" defaultValue={params.filter ?? ""} aria-label="Status">
           <NativeSelectOption value="">Semua status</NativeSelectOption>
-          {Object.entries(ADMIN_ORDER_FILTERS).map(([value, label]) => (
+          {ADMIN_ORDER_FILTERS.map((value) => (
             <NativeSelectOption key={value} value={value}>
-              {label}
+              {tStatus(value)}
             </NativeSelectOption>
           ))}
         </NativeSelect>

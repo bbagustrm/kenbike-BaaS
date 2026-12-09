@@ -1,6 +1,8 @@
 import { ChevronLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,11 +16,15 @@ import { getRefund } from "@/features/refunds/queries";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Percakapan", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Chat");
+  return { title: t("conversationMetaTitle"), robots: { index: false } };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function ConversationPage({ params }: PageProps<"/[locale]/account/messages/[id]">) {
+  const t = useTranslations("Chat");
   return (
     <div className="space-y-4">
       <Link
@@ -26,7 +32,7 @@ export default function ConversationPage({ params }: PageProps<"/[locale]/accoun
         className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2" })}
       >
         <ChevronLeftIcon />
-        Semua pesan
+        {t("allMessages")}
       </Link>
       <Suspense fallback={<Skeleton className="h-[32rem] w-full" />}>
         {params.then(({ id }) => (
@@ -43,17 +49,20 @@ async function Conversation({ id }: { id: string }) {
   const conversation = await getConversation(id);
   if (!conversation) notFound();
   const order = conversation.order;
-  const [thread, refund] = await Promise.all([
+  const [thread, refund, t] = await Promise.all([
     listMessages(id),
     order ? getRefund(order.id) : null,
+    getTranslations("Chat"),
   ]);
 
   return (
     <div className="space-y-4">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg font-semibold">{conversation.subject}</h2>
-          {conversation.status === "closed" && <Badge variant="secondary">Selesai</Badge>}
+          <h2 className="text-lg font-semibold">
+            {order ? t("orderSubject", { number: order.orderNumber }) : conversation.subject}
+          </h2>
+          {conversation.status === "closed" && <Badge variant="secondary">{t("closed")}</Badge>}
         </div>
         {order && (
           <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -67,9 +76,7 @@ async function Conversation({ id }: { id: string }) {
           </div>
         )}
         {conversation.status === "closed" && (
-          <p className="text-sm text-muted-foreground">
-            Percakapan ini sudah ditandai selesai. Kirim pesan untuk membukanya lagi.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("closedNotice")}</p>
         )}
       </div>
       {order && refund && refund.status !== "completed" && (

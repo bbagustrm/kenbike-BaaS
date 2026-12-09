@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { after } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { applyMidtransTransaction } from "@/features/fulfillment/midtrans";
@@ -28,7 +29,7 @@ function paymentCustomer(user: { fullName: string | null; email: string | null }
 /** Shipping rates for the cart to the chosen address (from the checkout page). */
 export async function getShippingRates(addressId: string): Promise<ShippingQuote> {
   if (!z.uuid().safeParse(addressId).success) {
-    return { ok: false, message: "Alamat tidak ditemukan." };
+    return { ok: false, message: await serverError("db.address_not_found") };
   }
   const user = await getCurrentUser();
   if (!user) return { ok: false, message: await serverError("sessionExpired") };
@@ -40,7 +41,8 @@ export async function getShippingRates(addressId: string): Promise<ShippingQuote
     return await quoteShipping(await createClient(), addressId);
   } catch (error) {
     log("error", "checkout.shipping_rates_failed", { addressId, message: errorMessage(error) });
-    return { ok: false, message: "Gagal menghitung ongkir. Coba lagi." };
+    const t = await getTranslations("Checkout.errors");
+    return { ok: false, message: t("shippingFailed") };
   }
 }
 
@@ -66,8 +68,9 @@ const DUPLICATE_WINDOW_MS = 2 * 60_000;
 export async function createOrderAndPay(input: unknown): Promise<CheckoutResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, message: await serverError("sessionExpired") };
+  const t = await getTranslations("Checkout.errors");
   const parsed = checkoutSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "Data checkout tidak valid." };
+  if (!parsed.success) return { ok: false, message: t("invalid") };
   if (!(await rateLimit("checkout", user.id)))
     return { ok: false, message: await serverError("rateLimited") };
   const { addressId, courierCode, serviceCode, note, expectedTotal } = parsed.data;
@@ -90,7 +93,7 @@ export async function createOrderAndPay(input: unknown): Promise<CheckoutResult>
     return {
       ok: false,
       reason: "rate_unavailable",
-      message: "Layanan kurir yang dipilih tidak tersedia lagi. Pilih kurir lain.",
+      message: t("rateUnavailable"),
     };
   }
 
@@ -99,7 +102,7 @@ export async function createOrderAndPay(input: unknown): Promise<CheckoutResult>
     return {
       ok: false,
       reason: "total_changed",
-      message: "Harga atau ongkir berubah. Periksa ringkasan lalu bayar lagi.",
+      message: t("totalChanged"),
     };
   }
 
@@ -119,7 +122,9 @@ export async function createOrderAndPay(input: unknown): Promise<CheckoutResult>
     if (error.message === "insufficient_stock") {
       return {
         ok: false,
-        message: `Stok ${error.details ? `SKU ${error.details}` : "salah satu barang"} tidak cukup. Ubah jumlah di keranjang.`,
+        message: error.details
+          ? t("insufficientStock", { sku: error.details })
+          : await serverError("db.insufficient_stock"),
       };
     }
     return { ok: false, message: await dbErrorMessage(error) };
@@ -173,7 +178,7 @@ export async function payOrder(orderNumber: string, changeMethod = false): Promi
   if (!(await rateLimit("payOrder", user.id)))
     return { ok: false, message: await serverError("rateLimited") };
   const orderId = await myOrderId(orderNumber);
-  if (!orderId) return { ok: false, message: "Pesanan tidak ditemukan." };
+  if (!orderId) return { ok: false, message: await serverError("db.order_not_found") };
 
   const result = await preparePayment(orderId, paymentCustomer(user), { reuse: !changeMethod });
   refresh();
@@ -187,18 +192,16 @@ export async function cancelMyOrder(
   const user = await getCurrentUser();
   if (!user) return { status: "error", message: await serverError("sessionExpired") };
   const orderId = await myOrderId(orderNumber);
-  if (!orderId) return { status: "error", message: "Pesanan tidak ditemukan." };
+  if (!orderId) return { status: "error", message: await serverError("db.order_not_found") };
+  const t = await getTranslations("Checkout.errors");
 
   try {
     if (!(await cancelPendingPaymentFor(orderId))) {
-      return {
-        status: "error",
-        message: "Pembayaran sudah diterima, pesanan tidak bisa dibatalkan.",
-      };
+      return { status: "error", message: t("alreadyPaid") };
     }
   } catch (error) {
     log("error", "checkout.cancel_failed", { orderNumber, message: errorMessage(error) });
-    return { status: "error", message: "Gagal menghubungi layanan pembayaran. Coba lagi." };
+    return { status: "error", message: t("cancelFailed") };
   }
 
   // The RPC checks ownership (auth.uid()) and pending_payment status.
@@ -206,7 +209,7 @@ export async function cancelMyOrder(
   if (error) return { status: "error", message: await dbErrorMessage(error) };
 
   refresh();
-  return { status: "success", message: "Pesanan dibatalkan. Stok dikembalikan." };
+  return { status: "success", message: t("cancelled") };
 }
 
 /**

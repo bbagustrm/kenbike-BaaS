@@ -1,6 +1,7 @@
 import { ChevronLeftIcon, ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,7 +20,7 @@ import {
   listMessages,
 } from "@/features/chat/queries";
 import { orderDisplayStatus, StatusBadge } from "@/features/orders";
-import { REFUND_STATUS_LABEL, RefundPanel } from "@/features/refunds";
+import { RefundPanel } from "@/features/refunds";
 import { getRefund } from "@/features/refunds/queries";
 import { Link } from "@/i18n/navigation";
 import { formatRupiah } from "@/lib/format";
@@ -46,6 +47,7 @@ export default async function AdminConversationPage({
     conversation.order ? getRefund(conversation.order.id) : null,
   ]);
   const order = conversation.order;
+  const tRefund = await getTranslations("Refunds");
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[24rem_1fr]">
@@ -92,7 +94,9 @@ export default async function AdminConversationPage({
                 <StatusBadge {...orderDisplayStatus(order.paymentStatus, order.shippingStatus)} />
                 <span className="text-muted-foreground">{formatRupiah(order.total)}</span>
                 {refund && (
-                  <Badge variant="outline">Refund: {REFUND_STATUS_LABEL[refund.status]}</Badge>
+                  <Badge variant="outline">
+                    {tRefund("title")}: {tRefund(`status.${refund.status}`)}
+                  </Badge>
                 )}
               </div>
             )}

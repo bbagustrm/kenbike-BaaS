@@ -17,14 +17,26 @@ export function isCancellable(paymentStatus: string, shippingStatus: string | nu
   );
 }
 
-/** Common cancellation reasons (buyers and admins); "Lainnya" = free text. */
-export const CANCEL_REASONS = [
-  "Ingin mengganti produk/varian",
-  "Ingin mengganti alamat pengiriman",
-  "Berubah pikiran",
-  "Stok tidak tersedia",
-  "Barang rusak/cacat sebelum dikirim",
-] as const;
+/**
+ * Common cancellation reasons (buyers and admins), worded by Refunds.reasons.<key>. The
+ * Indonesian text is what gets stored, so admins and the chat log read one language.
+ */
+export const CANCEL_REASONS = {
+  changeProduct: "Ingin mengganti produk/varian",
+  changeAddress: "Ingin mengganti alamat pengiriman",
+  changedMind: "Berubah pikiran",
+  outOfStock: "Stok tidak tersedia",
+  damaged: "Barang rusak/cacat sebelum dikirim",
+} as const;
+
+export type CancelReason = keyof typeof CANCEL_REASONS;
+
+/** Preset key of a stored reason, to show it translated; undefined for free text. */
+export function cancelReasonKey(reason: string): CancelReason | undefined {
+  return (Object.keys(CANCEL_REASONS) as CancelReason[]).find(
+    (key) => CANCEL_REASONS[key] === reason,
+  );
+}
 
 export const cancelSchema = (t: ValidationT) =>
   z.object({
@@ -93,9 +105,3 @@ const ACCOUNT_REMINDER_MS = 2 * 24 * 60 * 60 * 1000;
 export function isAccountOverdue(status: RefundStatus, createdAt: string, now: number): boolean {
   return status === "awaiting_account" && now - Date.parse(createdAt) > ACCOUNT_REMINDER_MS;
 }
-
-export const REFUND_STATUS_LABEL: Record<RefundStatus, string> = {
-  awaiting_account: "Menunggu data rekening",
-  pending_transfer: "Siap ditransfer",
-  completed: "Refund selesai",
-};

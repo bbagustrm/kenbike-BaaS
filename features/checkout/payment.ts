@@ -1,5 +1,7 @@
 import "server-only";
 
+import { getTranslations } from "next-intl/server";
+
 import { publicEnv } from "@/lib/env/public";
 import { errorMessage, log } from "@/lib/log";
 import {
@@ -9,6 +11,7 @@ import {
   MidtransError,
 } from "@/lib/midtrans/client";
 import { buildSnapItems, paymentAttemptExpiry } from "@/lib/midtrans/mapping";
+import { serverError } from "@/lib/server-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type PaymentResult =
@@ -48,6 +51,7 @@ export async function preparePayment(
   { reuse }: { reuse: boolean },
 ): Promise<PaymentResult> {
   const admin = createAdminClient();
+  const t = await getTranslations("Checkout.errors");
   const { data: order, error } = await admin
     .from("orders")
     .select(
@@ -59,11 +63,11 @@ export async function preparePayment(
     .eq("id", orderId)
     .maybeSingle();
   if (error) throw new Error(`preparePayment(order): ${error.message}`);
-  if (!order) return { ok: false, message: "Pesanan tidak ditemukan." };
+  if (!order) return { ok: false, message: await serverError("db.order_not_found") };
 
   const orderNumber = order.order_number;
   if (order.payment_status !== "pending_payment") {
-    return { ok: false, orderNumber, message: "Pesanan ini tidak menunggu pembayaran." };
+    return { ok: false, orderNumber, message: t("notAwaitingPayment") };
   }
 
   const now = new Date();
@@ -74,11 +78,7 @@ export async function preparePayment(
       return { ok: true, orderNumber, token: pending.snap_token };
     }
     if (!(await cancelPendingAttempt(pending.gateway_order_id))) {
-      return {
-        ok: false,
-        orderNumber,
-        message: "Pembayaran sebelumnya sudah diterima dan sedang diproses.",
-      };
+      return { ok: false, orderNumber, message: t("previousPaid") };
     }
     const { error: cancelError } = await admin
       .from("payments")
@@ -90,11 +90,7 @@ export async function preparePayment(
 
   const expiry = paymentAttemptExpiry(now, new Date(order.expires_at));
   if (!expiry) {
-    return {
-      ok: false,
-      orderNumber,
-      message: "Waktu pembayaran pesanan ini hampir habis. Silakan buat pesanan baru.",
-    };
+    return { ok: false, orderNumber, message: t("almostExpired") };
   }
 
   const gatewayOrderId = `${orderNumber}-${order.payments.length + 1}`;
@@ -111,7 +107,7 @@ export async function preparePayment(
   if (insertError) {
     // 23505: another pending attempt was created concurrently (double submit); retry.
     if (insertError.code === "23505") {
-      return { ok: false, orderNumber, message: "Pembayaran sedang disiapkan. Coba lagi." };
+      return { ok: false, orderNumber, message: t("preparing") };
     }
     throw new Error(`preparePayment(insert): ${insertError.message}`);
   }
@@ -153,8 +149,8 @@ export async function preparePayment(
       orderNumber,
       message:
         snapError instanceof MidtransError
-          ? snapError.message
-          : "Gagal menyiapkan pembayaran. Coba lagi.",
+          ? await serverError(`payment.${snapError.reason}`)
+          : t("prepareFailed"),
     };
   }
 }

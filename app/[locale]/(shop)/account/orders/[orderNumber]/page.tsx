@@ -1,6 +1,8 @@
 import { ChevronLeftIcon, ClockIcon, ExternalLinkIcon, MapPinIcon, TruckIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { Price } from "@/components/shared/price";
@@ -28,13 +30,17 @@ import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Detail pesanan", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Orders");
+  return { title: t("detailMetaTitle"), robots: { index: false } };
+}
 
 const PAYMENT_BUFFER_MS = 15 * 60_000;
 
 export default function OrderDetailPage({
   params,
 }: PageProps<"/[locale]/account/orders/[orderNumber]">) {
+  const t = useTranslations("Orders");
   return (
     <div className="space-y-6">
       <Link
@@ -42,7 +48,7 @@ export default function OrderDetailPage({
         className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2" })}
       >
         <ChevronLeftIcon />
-        Semua pesanan
+        {t("allOrders")}
       </Link>
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         {params.then(({ orderNumber }) => (
@@ -59,9 +65,11 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
   const order = await getMyOrder(orderNumber);
   if (!order) notFound();
   const delivered = order.shippingStatus === "delivered";
-  const [refund, review] = await Promise.all([
+  const [refund, review, t, locale] = await Promise.all([
     order.paymentStatus === "paid" ? null : getRefund(order.id),
     delivered ? getMyOrderReview(order.id) : null,
+    getTranslations("Orders"),
+    getLocale(),
   ]);
 
   const status = orderDisplayStatus(order.paymentStatus, order.shippingStatus);
@@ -82,8 +90,8 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
             <StatusBadge {...status} />
           </div>
           <p className="text-sm text-muted-foreground">
-            Dibuat {formatDateTime(order.createdAt)}
-            {order.paidAt && ` · Dibayar ${formatDateTime(order.paidAt)}`}
+            {t("createdAt", { date: formatDateTime(order.createdAt, locale) })}
+            {order.paidAt && ` · ${t("paidAt", { date: formatDateTime(order.paidAt, locale) })}`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -120,7 +128,7 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
       {pending && (
         <Card>
           <CardHeader>
-            <CardTitle>Menunggu pembayaran</CardTitle>
+            <CardTitle>{t("awaitingPayment")}</CardTitle>
           </CardHeader>
           <CardContent>
             <PaymentPanel orderNumber={order.orderNumber} expiresAt={deadline} />
@@ -132,7 +140,7 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Barang</CardTitle>
+              <CardTitle>{t("items")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <ul className="divide-y">
@@ -152,7 +160,7 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
                       {item.preorderDays !== null && (
                         <p className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
                           <ClockIcon className="size-3" aria-hidden="true" />
-                          Pre-order · dikirim ±{item.preorderDays} hari
+                          {t("preorder", { days: item.preorderDays })}
                         </p>
                       )}
                       <p className="text-muted-foreground">
@@ -166,7 +174,7 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
               <OrderTotals order={order} />
               {order.payment?.channel && order.paymentStatus === "paid" && (
                 <p className="text-xs text-muted-foreground">
-                  Dibayar via {order.payment.channel.toUpperCase()}
+                  {t("paidVia", { channel: order.payment.channel.toUpperCase() })}
                 </p>
               )}
             </CardContent>
@@ -174,7 +182,7 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Riwayat status</CardTitle>
+              <CardTitle>{t("history")}</CardTitle>
             </CardHeader>
             <CardContent>
               <OrderTimeline entries={order.timeline} />
@@ -190,7 +198,7 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <TruckIcon className="size-4" aria-hidden="true" />
-                Pengiriman
+                {t("shipping")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
@@ -199,13 +207,14 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
               </p>
               {order.shipment?.waybillId ? (
                 <p>
-                  Resi: <span className="font-mono font-medium">{order.shipment.waybillId}</span>
+                  {t.rich("waybill", {
+                    waybill: order.shipment.waybillId,
+                    mono: (chunks) => <span className="font-mono font-medium">{chunks}</span>,
+                  })}
                 </p>
               ) : (
                 <p className="text-muted-foreground">
-                  {order.paymentStatus === "paid"
-                    ? "Nomor resi muncul setelah kurir dijadwalkan."
-                    : "Pengiriman diproses setelah pembayaran diterima."}
+                  {order.paymentStatus === "paid" ? t("waybillPending") : t("shippingAfterPayment")}
                 </p>
               )}
               {order.shipment?.trackingUrl && (
@@ -215,7 +224,7 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
                   rel="noopener noreferrer"
                   className={buttonVariants({ variant: "outline", size: "sm" })}
                 >
-                  Lacak paket
+                  {t("track")}
                   <ExternalLinkIcon />
                 </a>
               )}
@@ -226,7 +235,7 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MapPinIcon className="size-4" aria-hidden="true" />
-                Alamat tujuan
+                {t("destination")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
@@ -236,14 +245,18 @@ async function OrderDetail({ orderNumber }: { orderNumber: string }) {
                 {a.address_line}, {[a.district, a.city, a.province].filter(Boolean).join(", ")}{" "}
                 {a.postal_code}
               </p>
-              {a.note && <p className="text-xs text-muted-foreground">Catatan: {a.note}</p>}
+              {a.note && (
+                <p className="text-xs text-muted-foreground">
+                  {t("addressNote", { note: a.note })}
+                </p>
+              )}
             </CardContent>
           </Card>
 
           {order.note && (
             <Card>
               <CardHeader>
-                <CardTitle>Catatan untuk penjual</CardTitle>
+                <CardTitle>{t("sellerNote")}</CardTitle>
               </CardHeader>
               <CardContent className="text-sm text-muted-foreground">{order.note}</CardContent>
             </Card>

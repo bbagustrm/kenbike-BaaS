@@ -5,7 +5,14 @@ import { z } from "zod";
 import type { ActionState } from "./action-state";
 import { withoutSecrets } from "./validation";
 
-type ServerErrorKey = Exclude<keyof Messages["ServerError"], "db">;
+type Section = Messages["ServerError"];
+
+/** "generic", "db.order_not_found", "shipping.timeout"… */
+type ServerErrorKey = {
+  [K in keyof Section & string]: Section[K] extends string
+    ? K
+    : `${K}.${keyof Section[K] & string}`;
+}[keyof Section & string];
 
 /** Messages shared by Server Actions, in the language of the page that called them. */
 export async function serverError(key: ServerErrorKey): Promise<string> {

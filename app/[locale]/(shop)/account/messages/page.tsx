@@ -1,5 +1,6 @@
 import { MessagesSquareIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import {
@@ -19,7 +20,10 @@ import { listMyConversations } from "@/features/chat/queries";
 import { requireUser } from "@/lib/auth/session";
 import { firstParam } from "@/lib/search";
 
-export const metadata: Metadata = { title: "Pesan", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Chat");
+  return { title: t("metaTitle"), robots: { index: false } };
+}
 
 export default function MessagesPage({ searchParams }: PageProps<"/[locale]/account/messages">) {
   return (
@@ -33,14 +37,12 @@ export default function MessagesPage({ searchParams }: PageProps<"/[locale]/acco
 
 async function Messages({ startNew }: { startNew: boolean }) {
   await requireUser(`/account/messages${startNew ? "?new=1" : ""}`);
-  const conversations = await listMyConversations();
+  const [conversations, t] = await Promise.all([listMyConversations(), getTranslations("Chat")]);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          Chat dengan tim KenBike. Kami membalas pada hari kerja secepatnya.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("intro")}</p>
         <NewConversationDialog defaultOpen={startNew} />
       </div>
       {conversations.length === 0 ? (
@@ -49,11 +51,8 @@ async function Messages({ startNew }: { startNew: boolean }) {
             <EmptyMedia variant="icon">
               <MessagesSquareIcon />
             </EmptyMedia>
-            <EmptyTitle>Belum ada pesan</EmptyTitle>
-            <EmptyDescription>
-              Tanya stok atau ukuran sepeda lewat &ldquo;Pesan baru&rdquo;, atau buka chat dari
-              detail pesanan.
-            </EmptyDescription>
+            <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+            <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
