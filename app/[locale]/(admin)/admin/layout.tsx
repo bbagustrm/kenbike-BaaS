@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { UserSlot } from "@/components/layout/user-slot";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Separator } from "@/components/ui/separator";
@@ -12,7 +13,7 @@ import { requireAdmin } from "@/lib/auth/session";
  * Static admin shell (sidebar + header); page content renders only after
  * requireAdmin() passes. Non-admins get a 404; guests are sent to /login by proxy.ts.
  */
-export default function AdminLayout({ children }: LayoutProps<"/admin">) {
+export default function AdminLayout({ children }: LayoutProps<"/[locale]/admin">) {
   return (
     <SidebarProvider>
       <AdminSidebar />
@@ -22,6 +23,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <Separator orientation="vertical" className="mr-2 h-4" />
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
+            <LocaleSwitcher />
             <Suspense fallback={<Skeleton className="size-8 rounded-full" />}>
               <UserSlot />
             </Suspense>

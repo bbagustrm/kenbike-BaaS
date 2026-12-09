@@ -1,10 +1,11 @@
 import { MailIcon, MapPinIcon, MessageCircleIcon, PhoneIcon } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { getStoreInfo, whatsappUrl } from "@/lib/store-info";
 
 /** Store contact from store settings (cached, part of the static shell). */
 export async function StoreContact() {
-  const store = await getStoreInfo();
+  const [store, t] = await Promise.all([getStoreInfo(), getTranslations("StoreContact")]);
   return (
     <ul className="not-prose space-y-3 rounded-xl border p-4 text-sm">
       {store.phone && (
@@ -37,7 +38,7 @@ export async function StoreContact() {
         </li>
       )}
       {!store.phone && !store.email && !store.address && (
-        <li className="text-muted-foreground">Kontak toko belum diatur.</li>
+        <li className="text-muted-foreground">{t("empty")}</li>
       )}
     </ul>
   );

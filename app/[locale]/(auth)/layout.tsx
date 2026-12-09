@@ -1,8 +1,12 @@
-import Link from "next/link";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { Link } from "@/i18n/navigation";
 
-export default function AuthLayout({ children }: LayoutProps<"/">) {
+export default function AuthLayout({ children }: LayoutProps<"/[locale]">) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 bg-muted/30 px-4 py-12">
+    <main className="relative flex flex-1 flex-col items-center justify-center gap-6 bg-muted/30 px-4 py-12">
+      <div className="absolute top-3 right-3">
+        <LocaleSwitcher />
+      </div>
       <Link href="/" className="text-2xl font-bold tracking-tight">
         KenBike
       </Link>

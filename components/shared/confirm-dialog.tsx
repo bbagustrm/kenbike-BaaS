@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -38,6 +39,7 @@ export function ConfirmDialog({
   destructive,
   onConfirm,
 }: ConfirmDialogProps) {
+  const t = useTranslations("Common");
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -50,7 +52,7 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Batal</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{t("cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? "destructive" : "default"}
             disabled={pending}
@@ -58,9 +60,9 @@ export function ConfirmDialog({
               startTransition(async () => {
                 const result = await onConfirm();
                 if (result.status === "error") {
-                  toast.error(result.message ?? "Gagal.");
+                  toast.error(result.message ?? t("failed"));
                 } else {
-                  toast.success(result.message ?? "Berhasil.");
+                  toast.success(result.message ?? t("succeeded"));
                   setOpen(false);
                 }
               })

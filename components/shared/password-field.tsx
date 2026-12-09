@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon, CircleIcon, EyeIcon, EyeOffIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -32,6 +33,7 @@ export function PasswordField({
   onChange,
   ...inputProps
 }: PasswordFieldProps) {
+  const t = useTranslations("Common");
   const [visible, setVisible] = useState(false);
   const [value, setValue] = useState("");
   const inputId = id ?? name;
@@ -58,7 +60,7 @@ export function PasswordField({
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label={visible ? "Sembunyikan password" : "Tampilkan password"}
+            aria-label={visible ? t("hidePassword") : t("showPassword")}
             aria-pressed={visible}
             onClick={() => setVisible((v) => !v)}
           >
