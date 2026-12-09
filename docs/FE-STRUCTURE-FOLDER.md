@@ -1,7 +1,7 @@
 # KenBike E-commerce — Struktur Folder Aplikasi
 
-> **Last Updated:** 2026-10-11
-> **App:** `kenbike-baas` — Next.js 16.4 (App Router), **satu aplikasi** fullstack + Supabase (BaaS)
+> **Last Updated:** 2026-12-09
+> **App:** `kenbike-baas` — Next.js 16.5 (App Router), **satu aplikasi** fullstack + Supabase (BaaS)
 > **Pola:** Feature-based + komponen UI bersama. (Atomic Design **tidak dipakai** — terlalu berat untuk skala ini.)
 > Terkait: [PRD.md](PRD.md) · [ERD-ecommerce.dbml](ERD-ecommerce.dbml) · [RLS-POLICIES.md](RLS-POLICIES.md)
 
@@ -43,13 +43,19 @@ kenbike-baas/
 │   │   │   ├── page.tsx            # Daftar + filter + pencarian
 │   │   │   └── [slug]/page.tsx     # Detail produk
 │   │   ├── checkout/page.tsx       # Wajib login: tinjau keranjang → alamat & ongkir → bayar
-│   │   └── account/                # Wajib login
+│   │   ├── checkout/finish/page.tsx
+│   │   ├── about/ contact/ privacy/ terms/ returns/
+│   │   └── account/                # Wajib login (menu kiri, konten kanan)
+│   │       ├── page.tsx            # Profil
 │   │       ├── orders/page.tsx
 │   │       ├── orders/[orderNumber]/page.tsx
-│   │       └── addresses/page.tsx
+│   │       ├── addresses/page.tsx
+│   │       └── messages/…          # Chat dengan admin
 │   ├── (auth)/                     # Route group auth
 │   │   ├── login/page.tsx
 │   │   ├── register/page.tsx
+│   │   ├── forgot-password/page.tsx
+│   │   ├── reset-password/page.tsx
 │   │   ├── auth/callback/route.ts  # exchangeCodeForSession (Google OAuth & tautan email PKCE)
 │   │   └── auth/confirm/route.ts   # verifyOtp(token_hash) untuk tautan dari supabase/templates
 │   ├── (admin)/
@@ -60,6 +66,9 @@ kenbike-baas/
 │   │       ├── categories/…
 │   │       └── orders/…            # incl. filter "perlu tindakan" (attention_reason)
 │   └── api/
+│       ├── search/route.ts         # Saran pencarian (dropdown SearchBox)
+│       ├── orders/[orderNumber]/invoice/route.ts
+│       ├── admin/orders/[orderNumber]/{invoice,label}/route.ts
 │       └── webhooks/
 │           ├── midtrans/route.ts
 │           └── biteship/route.ts
@@ -67,81 +76,66 @@ kenbike-baas/
 ├── proxy.ts                        # (ex-middleware) refresh session + optimistic redirect
 │
 ├── features/
-│   ├── auth/
-│   │   ├── components/             # LoginForm, RegisterForm, GoogleButton, UserMenu
-│   │   ├── actions.ts              # "use server": signIn, signUp, signInWithGoogle, signOut
-│   │   ├── schemas.ts              # Zod
-│   │   └── index.ts
-│   ├── catalog/                    # produk, kategori, varian, pencarian
-│   │   ├── components/             # ProductCard, ProductGrid, VariantPicker, Filters
-│   │   ├── queries.ts              # fetch di server (list, detail, search)
-│   │   ├── types.ts
-│   │   └── index.ts
-│   ├── cart/
-│   │   ├── components/             # CartDrawer, CartItem, CartSummary
-│   │   ├── store.ts                # Zustand (guest cart, persist)
-│   │   ├── actions.ts              # add/update/remove (user login), mergeGuestCart
-│   │   ├── queries.ts
-│   │   └── index.ts
-│   ├── address/
-│   │   ├── components/             # AddressBook, AddressFormDialog, AreaPicker (cari area Biteship)
-│   │   ├── actions.ts              # searchAreas, saveAddress, setDefaultAddress, deleteAddress
-│   │   ├── queries.ts              # server-only: listMyAddresses, hasShippableAddress
-│   │   ├── schemas.ts
-│   │   └── index.ts
-│   ├── checkout/
-│   │   ├── components/             # ShippingOptions, OrderSummary, PayButton (Snap)
-│   │   ├── actions.ts              # getShippingRates, createOrderAndPay
-│   │   ├── schemas.ts
-│   │   └── index.ts
-│   ├── order/                      # riwayat & tracking sisi customer
-│   │   ├── components/             # OrderList, OrderDetail, TrackingTimeline
-│   │   ├── actions.ts              # cancelOrder, retryPayment
-│   │   ├── queries.ts
-│   │   └── index.ts
-│   └── admin/                      # semua UI/aksi admin (dipisah per sub-domain)
-│       ├── products/               # form produk+varian, tabel, upload gambar
-│       ├── orders/                 # tabel order, detail, catatan internal, retry Biteship
-│       ├── categories/             # components/, actions, queries, schemas
-│       └── …                       # guard: requireAdmin() dari lib/auth/session.ts, dipanggil di layout DAN tiap Server Action admin
+│   ├── auth/                       # login, daftar, lupa/reset password, UserMenu
+│   ├── account/                    # profil & navigasi /account
+│   ├── address/                    # buku alamat + AreaPicker (cari area Biteship)
+│   ├── catalog/                    # daftar & detail produk, filter, sorting, pencarian (SearchBox)
+│   ├── cart/                       # Zustand (guest) + Server Actions (login)
+│   ├── checkout/                   # ongkir, create order, Snap (payment.ts, shipping.ts server-only)
+│   ├── orders/                     # riwayat & detail pesanan customer (OrderTotals, timeline)
+│   ├── refunds/                    # batal pesanan lunas & refund manual
+│   ├── reviews/                    # ulasan pesanan (PhotoPicker, upload foto)
+│   ├── comments/                   # tanya-jawab produk
+│   ├── chat/                       # chat pembeli ↔ admin
+│   ├── documents/                  # invoice A4 & label thermal (PDF)
+│   ├── rich-text/                  # editor (tiptap) & render deskripsi produk
+│   ├── fulfillment/                # server-only: Midtrans → order, Biteship → shipment
+│   ├── notifications/              # server-only: email notifikasi
+│   └── admin/                      # UI/aksi admin, dipisah per sub-domain
+│       ├── components/             # sidebar, header, MasterDetail (daftar kiri + detail kanan)
+│       ├── dashboard/  orders/  products/  categories/
+│       ├── reviews/  comments/  users/  settings/
+│       └── guard.ts                # assertAdminAction() untuk Server Action admin
+│
+│   Isi umum satu feature: components/, actions.ts ("use server"), queries.ts (server-only),
+│   schemas.ts (Zod, dipakai client & server), types.ts, index.ts (API publik client-safe).
 │
 ├── components/
 │   ├── ui/                         # shadcn/ui (di-generate CLI; jangan diubah sembarangan)
-│   ├── layout/                     # Navbar, Footer, Container, PageHeader
+│   ├── layout/                     # Navbar (+ nav-links dari kategori), Footer, MobileNav, Container, slot sesi
 │   └── shared/                     # Price, ProductImage, ConfirmDialog, ThemeToggle, ScrollbarWidth
 │
 ├── lib/
-│   ├── auth/
-│   │   ├── session.ts              # DAL: getCurrentUser() (getClaims + profile, React cache), requireUser(), requireAdmin()
-│   │   └── redirect.ts             # safeNextPath() — cegah open redirect pada ?next=
-│   ├── action-state.ts             # tipe ActionState untuk useActionState (aman diimpor client)
-│   ├── validation.ts               # helper Zod untuk Server Action (validationError, formDataToObject)
-│   ├── supabase/
-│   │   ├── client.ts               # createBrowserClient (anon)
-│   │   ├── server.ts               # createServerClient (cookies) — untuk RSC/Actions
-│   │   ├── public.ts               # anon tanpa cookie — untuk query publik di "use cache"
-│   │   ├── admin.ts                # service role — `import "server-only"`
-│   │   └── proxy.ts                # helper updateSession() dipanggil dari /proxy.ts
-│   ├── midtrans/                   # server-only: createSnapToken, verifySignature, mapStatus
-│   ├── biteship/                   # client.ts (server-only: searchAreas, getRates), mapping.ts (murni + test), schemas.ts, types.ts
+│   ├── auth/                       # session.ts (getCurrentUser, requireUser, requireAdmin), redirect.ts (safeNextPath)
+│   ├── supabase/                   # client.ts, server.ts, public.ts, admin.ts (server-only), proxy.ts
+│   ├── midtrans/  biteship/        # klien API (server-only), mapping murni + test, tipe
+│   ├── email/                      # kirim email (Resend) & template
 │   ├── env/                        # public.ts (NEXT_PUBLIC_*) & server.ts (server-only, divalidasi per integrasi)
-│   ├── format.ts                   # formatRupiah, tanggal
-│   ├── product-images.ts           # URL Storage & pemilihan foto utama (dipakai katalog, cart, admin)
-│   ├── variant-options.ts          # label & urutan varian dari embed PostgREST
-│   ├── search.ts                   # escapeLike, firstParam (searchParams)
+│   ├── sentry/                     # opsi Sentry bersama (client, server, edge)
+│   ├── action-state.ts             # tipe ActionState untuk useActionState
+│   ├── validation.ts               # helper Zod untuk Server Action
+│   ├── uploads.ts                  # tipe & ukuran file yang diterima bucket Storage
+│   ├── compress-image.ts           # kompres foto di browser sebelum upload
+│   ├── product-images.ts           # URL Storage & pemilihan foto utama
+│   ├── variant-options.ts          # label & urutan varian
+│   ├── order-status.ts             # label status & timeline pesanan
+│   ├── log.ts  ops-alert.ts        # log JSON terstruktur (data sensitif disamarkan), alert Discord
+│   ├── rate-limit.ts  db-errors.ts # batas request per aksi, pesan error RPC untuk UI
+│   ├── format.ts  search.ts  slug.ts  phone.ts  store-info.ts
 │   └── utils.ts                    # cn() (shadcn)
 │
-├── hooks/                          # hook client lintas-feature saja (mis. use-media-query)
+├── hooks/                          # hook client lintas-feature (use-mobile, use-scroll-lock)
 ├── types/
 │   └── database.types.ts           # hasil `supabase gen types typescript`
 │
 ├── supabase/                       # (dibuat via `supabase init`)
 │   ├── migrations/                 # SQL: enum, tabel, trigger, RLS, RPC
+│   ├── tests/                      # tes SQL (bun run db:test)
+│   ├── templates/                  # template email auth
 │   ├── seed.sql
 │   └── config.toml
 │
 ├── docs/                           # PRD, ERD, RLS, struktur folder, roadmap
-├── public/
 ├── components.json                 # config shadcn
 ├── .env.example
 └── AGENTS.md
@@ -239,26 +233,21 @@ export function Providers({ children }: { children: React.ReactNode }) {
 - **Penamaan file:** `kebab-case` untuk komponen/file (`product-card.tsx`), komponen React `PascalCase`.
 - **Import antar-feature:** lewat `index.ts` (`@/features/cart`), bukan ke file internal feature lain. `index.ts` hanya berisi API publik yang aman untuk client; modul `server-only` (mis. `@/features/catalog/queries`) diimpor langsung dan **tidak** diekspor dari `index.ts`.
 - **Import dari `app/`:** boleh langsung ke file yang dibutuhkan (mis. `@/features/admin/products/components/product-form`) agar halaman tidak menarik komponen lain lewat barrel. Sub-feature admin tidak punya `index.ts`.
+- **Satu komponen client dari feature lain** (mis. `UnreadBadge`, `StarInput`, `SearchBox`) juga boleh diimpor langsung dari file-nya, dengan alasan yang sama: barrel menarik semua komponen feature itu ke bundle.
+- **Tanpa `index.ts`:** `fulfillment` dan `notifications` (isinya server-only) serta `rich-text` (editor tiptap berat; halaman produk hanya butuh view-nya) — diimpor langsung per file.
+- **Export seperlunya:** simbol yang hanya dipakai di filenya sendiri tidak di-`export`. Pengecualian: `types.ts` (kosakata tipe feature).
+- **Upload ke Storage:** tipe & batas ukuran dari `lib/uploads.ts`, kompresi foto dari `lib/compress-image.ts` — jangan menulis ulang per feature.
 - **Logika lintas-feature** yang murni (tanpa UI/domain state) taruh di `lib/` (mis. `product-images.ts`, `variant-options.ts`), bukan diduplikasi per feature.
-- **Bahasa:** kode dan nama identifier Inggris; teks UI Indonesia (siapkan agar mudah dipindah ke i18n bila perlu).
+- **Bahasa:** kode, identifier, dan komentar Inggris; teks UI Indonesia (siapkan agar mudah dipindah ke i18n bila perlu).
 - **Jangan** buat folder kosong / abstraksi "just in case". Tambah folder saat ada kode pertama yang membutuhkannya.
-- **Env:** akses lewat `lib/env/public.ts` (`publicEnv`) dan `lib/env/server.ts` (`supabaseServerEnv()`, `midtransEnv()`, `biteshipEnv()`), bukan `process.env` tersebar.
+- **Env:** akses lewat `lib/env/public.ts` (`publicEnv`) dan `lib/env/server.ts` (`supabaseServerEnv()`, `midtransEnv()`, `biteshipEnv()`, `emailEnv()`, `opsEnv()`), bukan `process.env` tersebar. Pengecualian: konfigurasi Sentry & `instrumentation.ts` (berjalan saat inisialisasi di semua runtime; DSN opsional).
+- **Log server:** pakai `log()` dari `lib/log.ts`, bukan `console.error`, agar formatnya seragam dan data sensitif disamarkan.
 
 ---
 
-## 8. Status & Langkah Setup
+## 8. Setup
 
-### Sudah
-
-- ✅ Next.js 16.4.0 + React 19.3 + Tailwind v4 terpasang di `kenbike-baas` (template default, belum ada fitur).
-
-### Berikutnya (urut)
-
-- 🔲 `bun add @supabase/ssr @supabase/supabase-js zod react-hook-form @hookform/resolvers zustand sonner server-only`
-- 🔲 `bunx shadcn@latest init` (pastikan alias `ui` → `@/components/ui`)
-- ✅ `lib/supabase/*`, `proxy.ts`, `lib/env/*`, `.env.example`
-- 🔲 `supabase init`, tulis migrasi (enum → tabel → trigger → RLS → RPC), `supabase gen types`
-- 🔲 Auth → Katalog → Cart → Alamat → Checkout → Webhook → Admin (lihat PRD §6)
+Langkah setup lokal ada di [README.md](../README.md#setup-lokal); urutan fitur di [ROADMAP.md](ROADMAP.md).
 
 ---
 
