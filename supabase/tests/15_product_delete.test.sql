@@ -1,5 +1,5 @@
--- Hapus produk permanen: hanya admin, ditolak bila ada pesanan berjalan,
--- riwayat pesanan selesai tetap utuh (variant_id dikosongkan).
+-- Permanent product delete: admin only, rejected while orders are in progress;
+-- finished order history stays intact (variant_id is cleared).
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000e1', 'deladmin@test.local', 'authenticated', 'authenticated'),
@@ -33,7 +33,7 @@ insert into public.product_images (product_id, storage_path, sort_order) values
   (pg_temp.ctx('a'), 'products/a/1.jpg', 0),
   (pg_temp.ctx('a'), 'products/a/2.jpg', 1);
 
--- Pesanan selesai memakai produk A (foto 1 jadi snapshot), pesanan berjalan memakai produk B.
+-- A finished order uses product A (photo 1 becomes the snapshot), an active order uses product B.
 insert into public.orders (id, profile_id, subtotal, total_amount, courier_code, courier_service,
                            shipping_address_snapshot, expires_at, payment_status, shipping_status)
 values
@@ -50,7 +50,7 @@ insert into public.order_items (order_id, variant_id, quantity, price_at_purchas
 select '00000000-0000-0000-0000-0000000000e6', id, 1, 50000, 100, 'Produk Hapus B'
 from public.product_variants where sku = 'HAPUS-B';
 
--- Bukan admin
+-- Not an admin
 select pg_temp.login('00000000-0000-0000-0000-0000000000e2');
 set local role authenticated;
 select pg_temp.throws('pembeli tidak bisa menghapus produk',

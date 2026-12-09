@@ -1,5 +1,5 @@
--- #34 — RPC transaksi: create_order, confirm_payment, expire, bayar telat, cancel.
--- Varian uji: KB-PSS-50 (Polygon Strattos S3, ukuran 50) dengan stok seed = 2.
+-- #34 — Transaction RPCs: create_order, confirm_payment, expire, late payment, cancel.
+-- Test variant: KB-PSS-50 (Polygon Strattos S3, size 50) with seed stock = 2.
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', 'authenticated', 'authenticated'),
@@ -72,7 +72,7 @@ select pg_temp.eq('create_order: reservasi dibuat', (select count(*) from public
 select pg_temp.eq('create_order: stok fisik belum berkurang', pg_temp.qty(), 2);
 select pg_temp.eq('create_order: stok tersedia berkurang', pg_temp.avail(), 1);
 
--- Stok tidak cukup
+-- Insufficient stock
 select pg_temp.add_to_cart('00000000-0000-0000-0000-00000000000b', 2);
 set local role service_role;
 select pg_temp.throws('create_order: stok tidak cukup ditolak',
@@ -93,7 +93,7 @@ select pg_temp.eq('create_order gagal: cart B tetap utuh',
    where c.profile_id = '00000000-0000-0000-0000-00000000000b'), 2::bigint);
 
 -- ------------------------------------------------------------
--- confirm_payment (normal + idempoten)
+-- confirm_payment (normal + idempotent)
 -- ------------------------------------------------------------
 set local role service_role;
 select public.confirm_payment(pg_temp.ctx('orderA'));
@@ -112,7 +112,7 @@ reset role;
 select pg_temp.eq('confirm: idempoten (stok tidak berkurang dua kali)', pg_temp.qty(), 1);
 
 -- ------------------------------------------------------------
--- expire_pending_orders + bayar telat (stok masih ada)
+-- expire_pending_orders + late payment (stock still available)
 -- ------------------------------------------------------------
 select pg_temp.add_to_cart('00000000-0000-0000-0000-00000000000b', 1);
 set local role service_role;
@@ -142,7 +142,7 @@ select pg_temp.check('bayar telat (stok ada): tanpa attention', (pg_temp.order_o
 select pg_temp.eq('bayar telat (stok ada): stok fisik berkurang', pg_temp.qty(), 0);
 
 -- ------------------------------------------------------------
--- Bayar telat (stok habis)
+-- Late payment (out of stock)
 -- ------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000ad');
 set local role authenticated;
@@ -160,7 +160,7 @@ select pg_temp.expire('orderC');
 set local role service_role;
 select public.expire_pending_orders();
 reset role;
-update public.product_variants set quantity = 0 where id = pg_temp.ctx('v'); -- dibeli orang lain
+update public.product_variants set quantity = 0 where id = pg_temp.ctx('v'); -- bought by someone else
 
 set local role service_role;
 select public.confirm_payment(pg_temp.ctx('orderC'));

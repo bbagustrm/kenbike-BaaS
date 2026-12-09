@@ -1,9 +1,9 @@
--- Helper assertion untuk tes database (dipakai scripts/db-test.mjs).
--- Setiap file tes dibungkus BEGIN ... ROLLBACK oleh runner, jadi tidak ada
--- data yang tertinggal di database.
+-- Assertion helpers for database tests (used by scripts/db-test.mjs).
+-- The runner wraps each test file in BEGIN ... ROLLBACK, so no data is left
+-- behind in the database.
 --
--- Hasil dicatat ke temp table _results; runner membaca SELECT terakhir.
--- Helper berada di pg_temp agar bisa dipanggil dari role mana pun dalam sesi.
+-- Results go to the _results temp table; the runner reads the final SELECT.
+-- Helpers live in pg_temp so any role in the session can call them.
 
 create temp table _results (
   n serial primary key,
@@ -38,8 +38,8 @@ as $$
   )
 $$;
 
--- Jalankan SQL sebagai role saat ini; lulus bila error dengan SQLSTATE yang diharapkan.
--- p_message (opsional) dicocokkan sebagai substring dari pesan error.
+-- Runs SQL as the current role; passes if it fails with the expected SQLSTATE.
+-- p_message (optional) is matched as a substring of the error message.
 create function pg_temp.throws(p_name text, p_sql text, p_code text, p_message text default null)
 returns void
 language plpgsql
@@ -68,7 +68,7 @@ exception when others then
 end;
 $$;
 
--- Set klaim JWT untuk auth.uid(); null = anon. Ganti role dengan SET LOCAL ROLE.
+-- Sets the JWT claims for auth.uid(); null = anon. Switch roles with SET LOCAL ROLE.
 create function pg_temp.login(p_uid uuid)
 returns void
 language sql

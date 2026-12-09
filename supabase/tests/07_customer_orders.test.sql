@@ -1,4 +1,4 @@
--- #68/#69 — Customer hanya melihat order, riwayat, dan pengiriman miliknya sendiri.
+-- #68/#69 — Customers only see their own orders, history, and shipments.
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000e1', 'e1@test.local', 'authenticated', 'authenticated'),
@@ -24,7 +24,7 @@ insert into public.shipments (order_id, waybill_id, tracking_url, origin_address
 select id, 'WYB-1', 'https://track.biteship.com/x', '{}', '{}' from _o;
 reset role;
 
--- Pemilik
+-- Owner
 select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
 set local role authenticated;
 select pg_temp.eq('pemilik melihat ordernya', (select count(*) from public.orders), 1::bigint);
@@ -38,7 +38,7 @@ select pg_temp.throws('customer tidak bisa mengubah link pelacakan',
   $$ update public.shipments set tracking_url = 'https://evil.example' $$, '42501');
 reset role;
 
--- Customer lain
+-- Other customer
 select pg_temp.login('00000000-0000-0000-0000-0000000000e2');
 set local role authenticated;
 select pg_temp.eq('customer lain tidak melihat order', (select count(*) from public.orders), 0::bigint);

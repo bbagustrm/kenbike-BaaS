@@ -1,5 +1,5 @@
--- Seed data development KenBike. Dijalankan otomatis oleh `supabase db reset`.
--- Produk ditambahkan lewat pg_temp.seed_product(kategori, nama, slug, deskripsi, payload) — format payload sama dengan admin_create_product.
+-- KenBike development seed data. Runs automatically on `supabase db reset`.
+-- Products are added via pg_temp.seed_product(category, name, slug, description, payload); the payload format matches admin_create_product.
 
 insert into public.categories (name, slug, parent_id, sort_order) values
   ('Sepeda', 'sepeda', null, 1),
@@ -12,8 +12,8 @@ from (values ('MTB', 'mtb', 1), ('Road Bike', 'road', 2), ('Sepeda Lipat', 'lipa
 cross join public.categories c
 where c.slug = 'sepeda';
 
--- Alamat toko (asal pengiriman) contoh untuk dev — ubah lewat /admin/settings.
--- Area Biteship asli: Kebayoran Baru, Jakarta Selatan 12110.
+-- Sample store address (shipping origin) for dev; change it in /admin/settings.
+-- A real Biteship area: Kebayoran Baru, Jakarta Selatan 12110.
 insert into public.store_settings (store_name, contact_name, phone, address_line, city, province, postal_code, biteship_area_id, note)
 values ('KenBike', 'Admin KenBike', '081200000000', 'Jl. Contoh No. 1', 'Jakarta Selatan', 'DKI Jakarta', '12110', 'IDNP6IDNC148IDND838IDZ12110', 'Data contoh');
 
@@ -44,5 +44,5 @@ select pg_temp.seed_product('aksesoris', 'Botol Minum Polygon 750ml', 'botol-min
 select pg_temp.seed_product('aksesoris', 'Pompa Mini Giyo', 'pompa-mini-giyo', 'Pompa portabel presta & schrader.', '{"options": [], "variants": [{"sku": "KB-PMG", "price": 120000, "weight_gram": 180, "length_cm": 25, "width_cm": 6, "height_cm": 6, "initial_stock": 12, "options": {}}]}'::jsonb);
 select pg_temp.seed_product('aksesoris', 'Sarung Tangan Fox Ranger', 'sarung-tangan-fox-ranger', 'Sarung tangan full finger untuk MTB.', '{"options": [{"name": "Ukuran", "values": ["M", "L", "XL"]}], "variants": [{"sku": "KB-STFR-M", "price": 350000, "weight_gram": 120, "length_cm": 20, "width_cm": 12, "height_cm": 3, "initial_stock": 6, "options": {"Ukuran": "M"}}, {"sku": "KB-STFR-L", "price": 350000, "weight_gram": 120, "length_cm": 20, "width_cm": 12, "height_cm": 3, "initial_stock": 6, "options": {"Ukuran": "L"}}, {"sku": "KB-STFR-XL", "price": 350000, "weight_gram": 120, "length_cm": 20, "width_cm": 12, "height_cm": 3, "initial_stock": 6, "options": {"Ukuran": "XL"}}]}'::jsonb);
 
--- Contoh produk pre-order (stok & pembayaran sama, pengiriman lebih lama).
+-- Sample pre-order product (same stock & payment, longer shipping).
 update public.products set is_preorder = true, preorder_days = 21 where slug = 'polygon-strattos-s3';
