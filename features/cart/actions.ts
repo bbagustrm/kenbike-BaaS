@@ -123,7 +123,7 @@ export async function syncGuestCart(
   const { data: outcome, error } = await supabase.rpc("merge_guest_cart", {
     items: items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   return { ...(await userLines(supabase)), outcome: outcome === "adopted" ? "adopted" : "kept" };
 }
 
@@ -148,13 +148,13 @@ export async function changeUserCart(input: unknown, mode: "add" | "set"): Promi
     .select("id, quantity")
     .eq("variant_id", variantId)
     .maybeSingle();
-  if (readError) return { status: "error", message: dbErrorMessage(readError) };
+  if (readError) return { status: "error", message: await dbErrorMessage(readError) };
 
   const wanted = mode === "add" ? (existing?.quantity ?? 0) + quantity : quantity;
   if (wanted <= 0) {
     if (existing) {
       const { error } = await supabase.from("cart_items").delete().eq("id", existing.id);
-      if (error) return { status: "error", message: dbErrorMessage(error) };
+      if (error) return { status: "error", message: await dbErrorMessage(error) };
     }
     return userLines(supabase);
   }
@@ -162,7 +162,7 @@ export async function changeUserCart(input: unknown, mode: "add" | "set"): Promi
   const { data: availability, error: stockError } = await supabase.rpc("get_variant_availability", {
     variant_ids: [variantId],
   });
-  if (stockError) return { status: "error", message: dbErrorMessage(stockError) };
+  if (stockError) return { status: "error", message: await dbErrorMessage(stockError) };
   const available = availability[0]?.available ?? 0;
   if (available <= 0) return { status: "error", message: "Stok varian ini sedang habis." };
 
@@ -180,7 +180,7 @@ export async function changeUserCart(input: unknown, mode: "add" | "set"): Promi
       .from("cart_items")
       .update({ quantity: next })
       .eq("id", existing.id);
-    if (error) return { status: "error", message: dbErrorMessage(error) };
+    if (error) return { status: "error", message: await dbErrorMessage(error) };
   } else {
     const { count } = await supabase
       .from("cart_items")
@@ -189,11 +189,11 @@ export async function changeUserCart(input: unknown, mode: "add" | "set"): Promi
       return { status: "error", message: `Keranjang maksimal ${MAX_CART_LINES} jenis barang.` };
     }
     const { data: cartId, error: cartError } = await supabase.rpc("get_or_create_cart");
-    if (cartError) return { status: "error", message: dbErrorMessage(cartError) };
+    if (cartError) return { status: "error", message: await dbErrorMessage(cartError) };
     const { error } = await supabase
       .from("cart_items")
       .insert({ cart_id: cartId, variant_id: variantId, quantity: next });
-    if (error) return { status: "error", message: dbErrorMessage(error) };
+    if (error) return { status: "error", message: await dbErrorMessage(error) };
   }
 
   return { ...(await userLines(supabase)), message };
@@ -215,7 +215,7 @@ export async function addOrderItemsToCart(orderNumber: string): Promise<CartResu
     .select("items:order_items (variant_id, quantity)")
     .eq("order_number", orderNumber)
     .maybeSingle();
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   if (!order) return { status: "error", message: "Pesanan tidak ditemukan." };
 
   let added = 0;

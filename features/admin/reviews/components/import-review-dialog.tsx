@@ -1,6 +1,7 @@
 "use client";
 
 import { PlusIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -50,12 +51,17 @@ export function ImportReviewDialog({
     setPhotos([]);
   }
 
+  const tForm = useTranslations("ReviewForm");
+
   function submit(form: HTMLFormElement) {
     const data = new FormData(form);
     if (rating === 0) return void toast.error("Pilih bintang dulu.");
     startTransition(async () => {
       const upload = await uploadReviewPhotos(photos, adminId);
-      if (!upload.ok) return void toast.error(upload.message);
+      if (!upload.ok) {
+        const key = upload.error === "tooLarge" ? "fileTooLarge" : "uploadFailed";
+        return void toast.error(tForm(key, { name: upload.name }));
+      }
 
       const result = await importReview({
         productId: String(data.get("productId") ?? ""),

@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { useMemo, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -71,8 +72,10 @@ const invalid = (error: unknown) => (error ? true : undefined);
 
 function AddressForm({ address, onSaved }: { address?: Address; onSaved: () => void }) {
   const [pending, startTransition] = useTransition();
+  const tv = useTranslations("Validation");
+  const schema = useMemo(() => addressFormSchema(tv), [tv]);
   const form = useForm<AddressFormInput, unknown, AddressFormValues>({
-    resolver: zodResolver(addressFormSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       label: address?.label ?? "",
       recipientName: address?.recipientName ?? "",

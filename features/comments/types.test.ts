@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { validationT } from "@/i18n/testing";
+
 import { commentSchema, parseReplies } from "./types";
 
 describe("parseReplies", () => {
@@ -35,7 +37,7 @@ describe("parseReplies", () => {
 
 describe("commentSchema", () => {
   it("wajib diisi & dipangkas", () => {
-    expect(commentSchema.safeParse("   ").success).toBe(false);
-    expect(commentSchema.parse("  Ready? ")).toBe("Ready?");
+    expect(commentSchema(validationT).safeParse("   ").success).toBe(false);
+    expect(commentSchema(validationT).parse("  Ready? ")).toBe("Ready?");
   });
 });

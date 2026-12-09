@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { validationT } from "@/i18n/testing";
+
 import {
   accountSchema,
   cancelSchema,
@@ -16,8 +18,8 @@ const FILE = "0a1b2c3d-aaaa-4bbb-8ccc-ddddeeeeffff";
 
 describe("cancelSchema", () => {
   it("alasan wajib, restock default true", () => {
-    expect(cancelSchema.safeParse({ reason: "  " }).success).toBe(false);
-    expect(cancelSchema.parse({ reason: " Salah ukuran " })).toEqual({
+    expect(cancelSchema(validationT).safeParse({ reason: "  " }).success).toBe(false);
+    expect(cancelSchema(validationT).parse({ reason: " Salah ukuran " })).toEqual({
       reason: "Salah ukuran",
       restock: true,
     });
@@ -27,23 +29,31 @@ describe("cancelSchema", () => {
 describe("accountSchema", () => {
   it("menormalkan nomor rekening & menolak non-angka", () => {
     expect(
-      accountSchema.parse({ bankName: "BCA", accountNumber: "1234-5678 90", accountHolder: "Budi" })
-        .accountNumber,
+      accountSchema(validationT).parse({
+        bankName: "BCA",
+        accountNumber: "1234-5678 90",
+        accountHolder: "Budi",
+      }).accountNumber,
     ).toBe("1234567890");
     expect(
-      accountSchema.safeParse({ bankName: "BCA", accountNumber: "12ab", accountHolder: "Budi" })
-        .success,
+      accountSchema(validationT).safeParse({
+        bankName: "BCA",
+        accountNumber: "12ab",
+        accountHolder: "Budi",
+      }).success,
     ).toBe(false);
   });
 });
 
 describe("completeSchema", () => {
   it("butuh bukti atau catatan", () => {
-    expect(completeSchema.safeParse({ proofPath: null, note: "  " }).success).toBe(false);
-    expect(completeSchema.parse({ proofPath: null, note: "Via Midtrans" }).note).toBe(
+    expect(completeSchema(validationT).safeParse({ proofPath: null, note: "  " }).success).toBe(
+      false,
+    );
+    expect(completeSchema(validationT).parse({ proofPath: null, note: "Via Midtrans" }).note).toBe(
       "Via Midtrans",
     );
-    expect(completeSchema.parse({ proofPath: "x", note: "" }).note).toBeNull();
+    expect(completeSchema(validationT).parse({ proofPath: "x", note: "" }).note).toBeNull();
   });
 });
 
@@ -56,9 +66,11 @@ describe("bukti refund", () => {
   });
 
   it("validasi tipe & ukuran", () => {
-    expect(validateProofFile({ type: "application/pdf", size: 1000 })).toBeNull();
-    expect(validateProofFile({ type: "text/plain", size: 10 })).toMatch(/gambar/);
-    expect(validateProofFile({ type: "image/png", size: 6 * 1024 * 1024 })).toMatch(/5 MB/);
+    expect(validateProofFile({ type: "application/pdf", size: 1000 }, validationT)).toBeNull();
+    expect(validateProofFile({ type: "text/plain", size: 10 }, validationT)).toMatch(/gambar/);
+    expect(validateProofFile({ type: "image/png", size: 6 * 1024 * 1024 }, validationT)).toMatch(
+      /5 MB/,
+    );
   });
 });
 

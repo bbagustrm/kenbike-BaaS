@@ -1,15 +1,11 @@
+import type { useTranslations } from "next-intl";
 import { z } from "zod";
 
-import type { ActionState } from "./action-state";
-
-export function validationError(error: z.ZodError, values?: Record<string, string>): ActionState {
-  return {
-    status: "error",
-    message: "Periksa kembali isian kamu.",
-    fieldErrors: z.flattenError(error).fieldErrors as ActionState["fieldErrors"],
-    values: values && withoutSecrets(values),
-  };
-}
+/**
+ * Translator for the Validation namespace. Schemas are factories taking it, so client
+ * forms (useTranslations) and Server Actions (getTranslations) share the same rules.
+ */
+export type ValidationT = ReturnType<typeof useTranslations<"Validation">>;
 
 /** Drops secret fields before form values go back to the client. */
 export function withoutSecrets(values: Record<string, string>): Record<string, string> {
@@ -29,10 +25,10 @@ export function formDataToObject(formData: FormData): Record<string, string> {
  * Optional text: empty → null. Also accepts null, because client forms send parsed
  * output that the Server Action parses again.
  */
-export const optionalText = (max: number, label: string) =>
+export const optionalText = (max: number, error?: string) =>
   z
     .string()
     .trim()
-    .max(max, { error: `${label} maksimal ${max} karakter` })
+    .max(max, { error })
     .nullish()
     .transform((v) => v || null);

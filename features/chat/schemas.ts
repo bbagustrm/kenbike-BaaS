@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { IMAGE_OR_PDF_TYPES, MAX_UPLOAD_BYTES } from "@/lib/uploads";
+import type { ValidationT } from "@/lib/validation";
 import type { Database } from "@/types/database.types";
 
 export type MessageSender = Database["public"]["Enums"]["message_sender"];
@@ -30,9 +31,12 @@ export function attachmentPath(conversationId: string, id: string, ext: string):
 }
 
 /** Attachment validation error message, or null if valid. */
-export function validateAttachmentFile(file: { type: string; size: number }): string | null {
-  if (!(file.type in ATTACHMENT_TYPES)) return "Lampiran harus gambar (JPG/PNG/WEBP) atau PDF.";
-  if (file.size > MAX_UPLOAD_BYTES) return "Ukuran lampiran maksimal 5 MB.";
+export function validateAttachmentFile(
+  file: { type: string; size: number },
+  t: ValidationT,
+): string | null {
+  if (!(file.type in ATTACHMENT_TYPES)) return t("attachmentType");
+  if (file.size > MAX_UPLOAD_BYTES) return t("attachmentSize", { mb: MAX_UPLOAD_BYTES / 2 ** 20 });
   return null;
 }
 
@@ -43,28 +47,34 @@ const attachmentSchema = z.object({
   size: z.number().int().min(1).max(MAX_UPLOAD_BYTES),
 });
 
-export const sendSchema = z
-  .object({
+export const sendSchema = (t: ValidationT) =>
+  z
+    .object({
+      body: z
+        .string()
+        .trim()
+        .max(MAX_MESSAGE_LENGTH, { error: t("messageMax", { max: MAX_MESSAGE_LENGTH }) }),
+      attachments: z.array(attachmentSchema).max(MAX_ATTACHMENTS, {
+        error: t("attachmentsMax", { max: MAX_ATTACHMENTS }),
+      }),
+    })
+    .refine((v) => v.body.length > 0 || v.attachments.length > 0, {
+      error: t("messageEmpty"),
+    });
+
+export const startSchema = (t: ValidationT) =>
+  z.object({
+    subject: z
+      .string()
+      .trim()
+      .min(3, { error: t("subjectMin", { min: 3 }) })
+      .max(120, { error: t("subjectMax", { max: 120 }) }),
     body: z
       .string()
       .trim()
-      .max(MAX_MESSAGE_LENGTH, { error: `Pesan maksimal ${MAX_MESSAGE_LENGTH} karakter` }),
-    attachments: z.array(attachmentSchema).max(MAX_ATTACHMENTS, {
-      error: `Maksimal ${MAX_ATTACHMENTS} lampiran per pesan`,
-    }),
-  })
-  .refine((v) => v.body.length > 0 || v.attachments.length > 0, {
-    error: "Tulis pesan atau lampirkan file",
+      .min(1, { error: t("messageRequired") })
+      .max(MAX_MESSAGE_LENGTH),
   });
-
-export const startSchema = z.object({
-  subject: z
-    .string()
-    .trim()
-    .min(3, { error: "Tulis topik singkat (min. 3 karakter)" })
-    .max(120, { error: "Topik maksimal 120 karakter" }),
-  body: z.string().trim().min(1, { error: "Tulis pesanmu" }).max(MAX_MESSAGE_LENGTH),
-});
 
 /** Parses the `attachments` jsonb column into a UI-safe list. */
 export function parseAttachments(value: unknown): Attachment[] {

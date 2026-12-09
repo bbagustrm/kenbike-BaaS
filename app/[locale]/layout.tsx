@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
+import { GLOBAL_CLIENT_NAMESPACES, pickMessages } from "@/i18n/client-messages";
 import { isLocale, routing } from "@/i18n/routing";
 import { publicEnv } from "@/lib/env/public";
 
@@ -19,22 +20,6 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
-/**
- * Namespaces read by Client Components. Only these are sent to the browser; Server
- * Components read the full catalog on the server.
- */
-const CLIENT_NAMESPACES = [
-  "Cart",
-  "Common",
-  "Error",
-  "LocaleSwitcher",
-  "Navigation",
-  "RatingStars",
-  "Search",
-  "ThemeToggle",
-  "UserMenu",
-] as const;
 
 // Required with Cache Components: every root param needs at least one prerendered value.
 export function generateStaticParams() {
@@ -63,9 +48,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider
-          messages={Object.fromEntries(CLIENT_NAMESPACES.map((key) => [key, messages[key]]))}
-        >
+        <NextIntlClientProvider messages={pickMessages(messages, GLOBAL_CLIENT_NAMESPACES)}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>
       </body>

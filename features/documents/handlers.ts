@@ -4,7 +4,8 @@ import { getAdminOrder } from "@/features/admin/orders/queries";
 import { getMyOrder } from "@/features/orders/queries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { errorMessage, log } from "@/lib/log";
-import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
+import { serverError } from "@/lib/server-error";
 
 import {
   canDownloadInvoice,
@@ -24,7 +25,7 @@ async function authorize(admin: boolean) {
   if (!user) return Response.json({ error: "Silakan masuk terlebih dahulu" }, { status: 401 });
   if (admin && user.role !== "admin") return notFound();
   if (!(await rateLimit("documents", user.id))) {
-    return Response.json({ error: RATE_LIMITED_MESSAGE }, { status: 429 });
+    return Response.json({ error: await serverError("rateLimited") }, { status: 429 });
   }
   return user;
 }

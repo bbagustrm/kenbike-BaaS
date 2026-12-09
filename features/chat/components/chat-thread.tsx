@@ -1,6 +1,7 @@
 "use client";
 
 import { FileTextIcon, PaperclipIcon, SendHorizontalIcon, XIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   useCallback,
   useEffect,
@@ -280,6 +281,7 @@ function Composer({
   conversationId: string;
   onSent: (message: ChatMessage) => void;
 }) {
+  const tv = useTranslations("Validation");
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [pending, startTransition] = useTransition();
@@ -288,7 +290,7 @@ function Composer({
   function pickFiles(list: FileList | null) {
     if (!list) return;
     const picked = [...files, ...Array.from(list)];
-    const invalid = picked.map(validateAttachmentFile).find(Boolean);
+    const invalid = picked.map((file) => validateAttachmentFile(file, tv)).find(Boolean);
     if (invalid) return void toast.error(invalid);
     if (picked.length > MAX_ATTACHMENTS) {
       return void toast.error(`Maksimal ${MAX_ATTACHMENTS} lampiran per pesan.`);

@@ -1,13 +1,15 @@
 "use server";
 
 import { after } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { notifyCommentReply } from "@/features/notifications/notify";
 
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbErrorMessage } from "@/lib/db-errors";
-import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
+import { getValidationT, serverError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
 
 import { commentSchema, type CommentReply } from "./types";
@@ -27,17 +29,16 @@ export async function postComment(
   body: string,
   parentId?: string | null,
 ): Promise<PostCommentResult> {
+  const t = await getTranslations("Comments");
   const user = await getCurrentUser();
-  if (!user) {
-    return { status: "error", message: "Masuk dulu untuk berkomentar.", needsLogin: true };
-  }
+  if (!user) return { status: "error", message: t("needsLogin"), needsLogin: true };
   if (!uuid.safeParse(productId).success || (parentId && !uuid.safeParse(parentId).success)) {
-    return { status: "error", message: "Komentar tidak ditemukan." };
+    return { status: "error", message: t("notFound") };
   }
-  const parsed = commentSchema.safeParse(body);
+  const parsed = commentSchema(await getValidationT()).safeParse(body);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]!.message };
   if (!(await rateLimit("comment", user.id))) {
-    return { status: "error", message: RATE_LIMITED_MESSAGE };
+    return { status: "error", message: await serverError("rateLimited") };
   }
 
   const supabase = await createClient();
@@ -46,7 +47,7 @@ export async function postComment(
     p_body: parsed.data,
     p_parent_id: parentId ?? undefined,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   if (parentId && user.role === "admin") {
     after(() => notifyCommentReply(parentId, parsed.data));
   }

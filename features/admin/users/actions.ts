@@ -23,7 +23,7 @@ export async function setUserRole(userId: string, role: string): Promise<ActionS
     p_user_id: parsed.data.userId,
     p_role: parsed.data.role,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
 
   refresh();
   return {

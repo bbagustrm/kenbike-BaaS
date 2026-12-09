@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import type { ActionState } from "@/lib/action-state";
 import { dbErrorMessage } from "@/lib/db-errors";
+import { getValidationT } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
 
 import { assertAdminAction } from "../guard";
@@ -15,7 +16,7 @@ export async function saveStoreSettings(input: unknown): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
 
-  const parsed = storeSettingsSchema.safeParse(input);
+  const parsed = storeSettingsSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) {
     return {
       status: "error",
@@ -44,12 +45,12 @@ export async function saveStoreSettings(input: unknown): Promise<ActionState> {
     .select("id")
     .eq("is_active", true)
     .maybeSingle();
-  if (readError) return { status: "error", message: dbErrorMessage(readError) };
+  if (readError) return { status: "error", message: await dbErrorMessage(readError) };
 
   const { error } = active
     ? await supabase.from("store_settings").update(row).eq("id", active.id)
     : await supabase.from("store_settings").insert({ ...row, is_active: true });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
 
   updateTag("store-info");
   refresh();

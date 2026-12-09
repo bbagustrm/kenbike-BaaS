@@ -49,7 +49,7 @@ export async function replyReview(reviewId: string, reply: string): Promise<Acti
     p_review_id: reviewId,
     p_reply: parsed.data,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   await invalidateReviewProducts(reviewId);
   if (parsed.data) after(() => notifyReviewReply(reviewId, parsed.data));
   refresh();
@@ -67,7 +67,7 @@ export async function deleteReview(reviewId: string): Promise<ActionState> {
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_delete_review", { p_review_id: reviewId });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   await invalidateReviewProducts(reviewId);
   refresh();
   return { status: "success", message: "Ulasan dihapus." };
@@ -109,7 +109,7 @@ export async function importReview(input: z.input<typeof importSchema>): Promise
     p_photo_paths: parsed.data.photoPaths,
     p_variant_label: parsed.data.variantLabel || undefined,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   await invalidateReviewProducts(reviewId);
   refresh();
   return { status: "success", message: "Ulasan ditambahkan." };

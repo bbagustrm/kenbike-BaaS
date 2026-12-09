@@ -10,14 +10,13 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { errorMessage, log } from "@/lib/log";
 import { getTransactionStatus } from "@/lib/midtrans/client";
-import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
+import { serverError } from "@/lib/server-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 import { cancelPendingPaymentFor, type PaymentResult, preparePayment } from "./payment";
 import { quoteShipping, type ShippingQuote } from "./shipping";
-
-const SESSION_EXPIRED = "Sesi berakhir. Silakan masuk lagi.";
 
 function paymentCustomer(user: { fullName: string | null; email: string | null }) {
   return {
@@ -32,9 +31,9 @@ export async function getShippingRates(addressId: string): Promise<ShippingQuote
     return { ok: false, message: "Alamat tidak ditemukan." };
   }
   const user = await getCurrentUser();
-  if (!user) return { ok: false, message: SESSION_EXPIRED };
+  if (!user) return { ok: false, message: await serverError("sessionExpired") };
   if (!(await rateLimit("shippingRates", user.id))) {
-    return { ok: false, message: RATE_LIMITED_MESSAGE };
+    return { ok: false, message: await serverError("rateLimited") };
   }
 
   try {
@@ -66,10 +65,11 @@ const DUPLICATE_WINDOW_MS = 2 * 60_000;
  */
 export async function createOrderAndPay(input: unknown): Promise<CheckoutResult> {
   const user = await getCurrentUser();
-  if (!user) return { ok: false, message: SESSION_EXPIRED };
+  if (!user) return { ok: false, message: await serverError("sessionExpired") };
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "Data checkout tidak valid." };
-  if (!(await rateLimit("checkout", user.id))) return { ok: false, message: RATE_LIMITED_MESSAGE };
+  if (!(await rateLimit("checkout", user.id)))
+    return { ok: false, message: await serverError("rateLimited") };
   const { addressId, courierCode, serviceCode, note, expectedTotal } = parsed.data;
 
   const supabase = await createClient();
@@ -122,7 +122,7 @@ export async function createOrderAndPay(input: unknown): Promise<CheckoutResult>
         message: `Stok ${error.details ? `SKU ${error.details}` : "salah satu barang"} tidak cukup. Ubah jumlah di keranjang.`,
       };
     }
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: await dbErrorMessage(error) };
   }
 
   refresh();
@@ -169,8 +169,9 @@ async function myOrderId(orderNumber: string): Promise<string | null> {
  */
 export async function payOrder(orderNumber: string, changeMethod = false): Promise<PaymentResult> {
   const user = await getCurrentUser();
-  if (!user) return { ok: false, message: SESSION_EXPIRED };
-  if (!(await rateLimit("payOrder", user.id))) return { ok: false, message: RATE_LIMITED_MESSAGE };
+  if (!user) return { ok: false, message: await serverError("sessionExpired") };
+  if (!(await rateLimit("payOrder", user.id)))
+    return { ok: false, message: await serverError("rateLimited") };
   const orderId = await myOrderId(orderNumber);
   if (!orderId) return { ok: false, message: "Pesanan tidak ditemukan." };
 
@@ -184,7 +185,7 @@ export async function cancelMyOrder(
   orderNumber: string,
 ): Promise<{ status: "success" | "error"; message: string }> {
   const user = await getCurrentUser();
-  if (!user) return { status: "error", message: SESSION_EXPIRED };
+  if (!user) return { status: "error", message: await serverError("sessionExpired") };
   const orderId = await myOrderId(orderNumber);
   if (!orderId) return { status: "error", message: "Pesanan tidak ditemukan." };
 
@@ -202,7 +203,7 @@ export async function cancelMyOrder(
 
   // The RPC checks ownership (auth.uid()) and pending_payment status.
   const { error } = await (await createClient()).rpc("cancel_order", { p_order_id: orderId });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
 
   refresh();
   return { status: "success", message: "Pesanan dibatalkan. Stok dikembalikan." };

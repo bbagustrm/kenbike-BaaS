@@ -6,10 +6,11 @@ import { z } from "zod";
 import type { ActionState } from "@/lib/action-state";
 import { BiteshipError, searchAreas as biteshipSearchAreas } from "@/lib/biteship/client";
 import { dbErrorMessage } from "@/lib/db-errors";
-import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
+import { getValidationT, serverError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
 
-import { addressFormSchema } from "./schemas";
+import { addressFormSchema, type AddressFormValues } from "./schemas";
 import type { Area } from "./types";
 
 async function session() {
@@ -31,7 +32,8 @@ export async function searchAreas(query: string): Promise<{ areas: Area[]; error
   if (!userId) return { areas: [], error: NOT_LOGGED_IN.message };
   const parsed = searchSchema.safeParse(query);
   if (!parsed.success) return { areas: [] };
-  if (!(await rateLimit("searchAreas", userId))) return { areas: [], error: RATE_LIMITED_MESSAGE };
+  if (!(await rateLimit("searchAreas", userId)))
+    return { areas: [], error: await serverError("rateLimited") };
   try {
     return { areas: (await biteshipSearchAreas(parsed.data)).slice(0, 20) };
   } catch (error) {
@@ -42,7 +44,7 @@ export async function searchAreas(query: string): Promise<{ areas: Area[]; error
   }
 }
 
-function toRow(values: z.output<typeof addressFormSchema>) {
+function toRow(values: AddressFormValues) {
   const area = values.area!;
   return {
     label: values.label,
@@ -74,13 +76,13 @@ export async function saveAddress(id: string | null, input: unknown): Promise<Ac
   if (id !== null && !z.uuid().safeParse(id).success) {
     return { status: "error", message: "Alamat tidak ditemukan." };
   }
-  const parsed = addressFormSchema.safeParse(input);
+  const parsed = addressFormSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
 
   const row = toRow(parsed.data);
   if (id === null) {
     const { error } = await supabase.from("addresses").insert({ ...row, profile_id: userId });
-    if (error) return { status: "error", message: dbErrorMessage(error) };
+    if (error) return { status: "error", message: await dbErrorMessage(error) };
   } else {
     // The default address cannot be unset directly (see trigger); ignore is_default=false.
     const { is_default, ...rest } = row;
@@ -90,7 +92,7 @@ export async function saveAddress(id: string | null, input: unknown): Promise<Ac
       .eq("id", id)
       .select("id")
       .maybeSingle();
-    if (error) return { status: "error", message: dbErrorMessage(error) };
+    if (error) return { status: "error", message: await dbErrorMessage(error) };
     if (!data) return { status: "error", message: "Alamat tidak ditemukan." };
   }
 
@@ -110,7 +112,7 @@ export async function setDefaultAddress(id: string): Promise<ActionState> {
     .eq("id", id)
     .select("id")
     .maybeSingle();
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   if (!data) return { status: "error", message: "Alamat tidak ditemukan." };
 
   refresh();
@@ -129,7 +131,7 @@ export async function deleteAddress(id: string): Promise<ActionState> {
     .eq("id", id)
     .select("id")
     .maybeSingle();
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   if (!data) return { status: "error", message: "Alamat tidak ditemukan." };
 
   refresh();

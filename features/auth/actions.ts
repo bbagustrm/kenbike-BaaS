@@ -9,10 +9,11 @@ import type { ActionState } from "@/lib/action-state";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { publicEnv } from "@/lib/env/public";
 import { log } from "@/lib/log";
-import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
+import { getValidationT, serverError, validationError } from "@/lib/server-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { formDataToObject, validationError, withoutSecrets } from "@/lib/validation";
+import { formDataToObject, withoutSecrets } from "@/lib/validation";
 
 import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schemas";
 
@@ -57,7 +58,7 @@ function authErrorMessage(error: AuthError): string {
 
 export async function signIn(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const values = formDataToObject(formData);
-  const parsed = loginSchema.safeParse(values);
+  const parsed = loginSchema(await getValidationT()).safeParse(values);
   if (!parsed.success) return validationError(parsed.error, values);
 
   const supabase = await createClient();
@@ -71,7 +72,7 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
 
 export async function signUp(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const values = formDataToObject(formData);
-  const parsed = registerSchema.safeParse(values);
+  const parsed = registerSchema(await getValidationT()).safeParse(values);
   if (!parsed.success) return validationError(parsed.error, values);
 
   const supabase = await createClient();
@@ -127,7 +128,7 @@ export async function requestPasswordReset(
   formData: FormData,
 ): Promise<ActionState> {
   const values = formDataToObject(formData);
-  const parsed = forgotPasswordSchema.safeParse(values);
+  const parsed = forgotPasswordSchema(await getValidationT()).safeParse(values);
   if (!parsed.success) return validationError(parsed.error, values);
 
   const result = await sendPasswordReset(parsed.data.email);
@@ -138,7 +139,7 @@ export async function requestPasswordReset(
 async function sendPasswordReset(email: string): Promise<ActionState> {
   // The registered check reveals whether an account exists, so limit it per IP.
   if (!(await rateLimit("authEmail", await clientIp()))) {
-    return { status: "error", message: RATE_LIMITED_MESSAGE };
+    return { status: "error", message: await serverError("rateLimited") };
   }
 
   const { data: registered, error: rpcError } = await createAdminClient().rpc("email_registered", {
@@ -171,17 +172,17 @@ async function sendPasswordReset(email: string): Promise<ActionState> {
 
 /** "Resend" on the forgot-password success screen. */
 export async function resendPasswordReset(email: string): Promise<ActionState> {
-  const parsed = forgotPasswordSchema.safeParse({ email });
+  const parsed = forgotPasswordSchema(await getValidationT()).safeParse({ email });
   if (!parsed.success) return { status: "error", message: "Format email tidak valid." };
   return sendPasswordReset(parsed.data.email);
 }
 
 /** "Resend" on the sign-up success screen. */
 export async function resendSignupEmail(email: string, next?: string): Promise<ActionState> {
-  const parsed = forgotPasswordSchema.safeParse({ email });
+  const parsed = forgotPasswordSchema(await getValidationT()).safeParse({ email });
   if (!parsed.success) return { status: "error", message: "Format email tidak valid." };
   if (!(await rateLimit("authEmail", await clientIp()))) {
-    return { status: "error", message: RATE_LIMITED_MESSAGE };
+    return { status: "error", message: await serverError("rateLimited") };
   }
 
   const supabase = await createClient();
@@ -196,7 +197,7 @@ export async function resendSignupEmail(email: string, next?: string): Promise<A
 }
 
 export async function updatePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = resetPasswordSchema.safeParse(formDataToObject(formData));
+  const parsed = resetPasswordSchema(await getValidationT()).safeParse(formDataToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
 
   const supabase = await createClient();

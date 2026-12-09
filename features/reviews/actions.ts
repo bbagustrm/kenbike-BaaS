@@ -1,19 +1,19 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbErrorMessage } from "@/lib/db-errors";
-import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
+import { getValidationT, serverError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
 
 import { isOwnReviewPhotoPath, reviewSchema } from "./schemas";
 
 const uuid = z.uuid();
-const SESSION_EXPIRED = "Sesi kamu sudah habis. Silakan masuk lagi.";
-
 /** Pages and catalog are cached: revalidate the product whose reviews changed. */
 async function invalidateOrderProducts(orderId: string) {
   const supabase = await createClient();
@@ -31,20 +31,19 @@ export async function submitOrderReview(
   orderId: string,
   input: { rating: number; body: string; photoPaths: string[] },
 ): Promise<ActionState> {
+  const t = await getTranslations("ReviewForm");
   const user = await getCurrentUser();
-  if (!user) return { status: "error", message: SESSION_EXPIRED };
-  if (!uuid.safeParse(orderId).success) {
-    return { status: "error", message: "Pesanan tidak ditemukan." };
-  }
-  const parsed = reviewSchema.safeParse(input);
+  if (!user) return { status: "error", message: await serverError("sessionExpired") };
+  if (!uuid.safeParse(orderId).success) return { status: "error", message: t("orderNotFound") };
+  const parsed = reviewSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues[0]?.message ?? "Ulasan tidak valid." };
+    return { status: "error", message: parsed.error.issues[0]?.message ?? t("invalid") };
   }
   if (parsed.data.photoPaths.some((p) => !isOwnReviewPhotoPath(user.id, p))) {
-    return { status: "error", message: "Foto tidak valid. Unggah ulang." };
+    return { status: "error", message: t("invalidPhotos") };
   }
   if (!(await rateLimit("review", user.id))) {
-    return { status: "error", message: RATE_LIMITED_MESSAGE };
+    return { status: "error", message: await serverError("rateLimited") };
   }
 
   const supabase = await createClient();
@@ -54,11 +53,11 @@ export async function submitOrderReview(
     p_body: parsed.data.body,
     p_photo_paths: parsed.data.photoPaths,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
 
   await invalidateOrderProducts(orderId);
   refresh();
-  return { status: "success", message: "Terima kasih! Ulasanmu sudah tayang." };
+  return { status: "success", message: t("submitted") };
 }
 
 /** Buyer: "Nanti" (later), so the modal never shows for this order again. */

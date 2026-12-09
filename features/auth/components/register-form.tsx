@@ -2,6 +2,7 @@
 
 import { MailCheckIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { FormAlert } from "@/components/shared/form-alert";
@@ -14,13 +15,14 @@ import { Link } from "@/i18n/navigation";
 import { initialActionState } from "@/lib/action-state";
 
 import { resendSignupEmail, signUp } from "../actions";
-import { PASSWORD_RULES } from "../schemas";
+import { passwordRules } from "../schemas";
 import { GoogleButton } from "./google-button";
 import { ResendEmailButton } from "./resend-email-button";
 
 export function RegisterForm() {
   const next = useSearchParams().get("next") ?? undefined;
   const [state, action, pending] = useActionState(signUp, initialActionState);
+  const tv = useTranslations("Validation");
 
   if (state.status === "success") {
     return (
@@ -67,7 +69,7 @@ export function RegisterForm() {
             label="Password"
             autoComplete="new-password"
             required
-            rules={PASSWORD_RULES}
+            rules={passwordRules(tv)}
             errors={state.fieldErrors?.password}
           />
           <PasswordField

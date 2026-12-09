@@ -28,7 +28,7 @@ export async function cancelPaidOrder(params: {
     )
     .eq("id", params.orderId)
     .maybeSingle();
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   if (!order) return { status: "error", message: "Pesanan tidak ditemukan." };
   if (!isCancellable(order.payment_status, order.shipping_status)) {
     return {
@@ -71,7 +71,7 @@ export async function cancelPaidOrder(params: {
       biteshipCancelled: Boolean(biteshipOrderId),
       message: rpcError.message,
     });
-    return { status: "error", message: dbErrorMessage(rpcError) };
+    return { status: "error", message: await dbErrorMessage(rpcError) };
   }
 
   log("info", "refund.order_cancelled", { orderNumber: order.order_number, actor: params.actor });

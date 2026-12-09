@@ -1,4 +1,5 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -14,15 +15,16 @@ export function CatalogPagination({
   params: ProductListParams;
   pageCount: number;
 }) {
+  const t = useTranslations("Catalog");
   if (pageCount <= 1) return null;
   const href = (page: number) => productListHref({ ...params, page });
   const linkClass = (active = false) =>
     buttonVariants({ variant: active ? "outline" : "ghost", size: "icon" });
 
   return (
-    <nav aria-label="Halaman" className="flex items-center justify-center gap-1">
+    <nav aria-label={t("pagination")} className="flex items-center justify-center gap-1">
       {params.page > 1 && (
-        <Link href={href(params.page - 1)} className={linkClass()} aria-label="Halaman sebelumnya">
+        <Link href={href(params.page - 1)} className={linkClass()} aria-label={t("previousPage")}>
           <ChevronLeftIcon />
         </Link>
       )}
@@ -43,7 +45,7 @@ export function CatalogPagination({
         ),
       )}
       {params.page < pageCount && (
-        <Link href={href(params.page + 1)} className={linkClass()} aria-label="Halaman berikutnya">
+        <Link href={href(params.page + 1)} className={linkClass()} aria-label={t("nextPage")}>
           <ChevronRightIcon />
         </Link>
       )}

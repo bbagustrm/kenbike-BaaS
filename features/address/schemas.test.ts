@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { validationT } from "@/i18n/testing";
+
 import { storeSettingsSchema } from "@/features/admin/settings/schemas";
 
 import { addressFormSchema } from "./schemas";
@@ -25,23 +27,23 @@ describe("addressFormSchema", () => {
   };
 
   it("label & catatan opsional: kosong → null", () => {
-    expect(addressFormSchema.parse(input)).toMatchObject({ label: null, note: null });
+    expect(addressFormSchema(validationT).parse(input)).toMatchObject({ label: null, note: null });
   });
 
   // The client form sends parsed output to the Server Action, which parses it again.
   it("idempoten: hasil parse lolos parse ulang di server", () => {
-    const once = addressFormSchema.parse(input);
-    expect(addressFormSchema.parse(once)).toEqual(once);
+    const once = addressFormSchema(validationT).parse(input);
+    expect(addressFormSchema(validationT).parse(once)).toEqual(once);
   });
 
   it("area wajib dipilih", () => {
-    expect(addressFormSchema.safeParse({ ...input, area: null }).success).toBe(false);
+    expect(addressFormSchema(validationT).safeParse({ ...input, area: null }).success).toBe(false);
   });
 });
 
 describe("storeSettingsSchema", () => {
   it("idempoten dengan catatan kosong", () => {
-    const once = storeSettingsSchema.parse({
+    const once = storeSettingsSchema(validationT).parse({
       storeName: "KenBike",
       contactName: "Admin",
       phone: "081200000000",
@@ -50,6 +52,6 @@ describe("storeSettingsSchema", () => {
       note: "",
     });
     expect(once.note).toBeNull();
-    expect(storeSettingsSchema.parse(once)).toEqual(once);
+    expect(storeSettingsSchema(validationT).parse(once)).toEqual(once);
   });
 });

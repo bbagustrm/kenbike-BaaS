@@ -1397,11 +1397,13 @@ export type Database = {
           image_path: string | null
           is_preorder: boolean | null
           name: string | null
+          name_en: string | null
           preorder_days: number | null
           price_max: number | null
           price_min: number | null
           rating_avg: number | null
           rating_count: number | null
+          search_name: string | null
           slug: string | null
         }
         Relationships: [

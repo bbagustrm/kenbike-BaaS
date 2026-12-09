@@ -4,8 +4,9 @@ import { refresh, updateTag } from "next/cache";
 
 import type { ActionState } from "@/lib/action-state";
 import { dbErrorMessage } from "@/lib/db-errors";
+import { validationError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
-import { formDataToObject, validationError } from "@/lib/validation";
+import { formDataToObject } from "@/lib/validation";
 
 import { assertAdminAction } from "../guard";
 import { categorySchema } from "./schemas";
@@ -67,7 +68,7 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
     : await supabase.from("categories").insert(row);
 
   if (error) {
-    const message = dbErrorMessage(error);
+    const message = await dbErrorMessage(error);
     return error.code === "23505"
       ? { status: "error", fieldErrors: { slug: [message] }, values }
       : { status: "error", message, values };
@@ -92,7 +93,7 @@ export async function deleteCategory(id: string): Promise<ActionState> {
       message:
         error.code === "23503"
           ? "Kategori masih dipakai produk atau sub-kategori. Pindahkan dulu isinya."
-          : dbErrorMessage(error),
+          : await dbErrorMessage(error),
     };
   }
   if (!count) return { status: "error", message: "Kategori tidak ditemukan." };

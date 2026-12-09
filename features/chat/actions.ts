@@ -11,7 +11,8 @@ import { redirect } from "@/i18n/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbErrorMessage } from "@/lib/db-errors";
-import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
+import { getValidationT, serverError } from "@/lib/server-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database.types";
@@ -27,8 +28,6 @@ import {
 } from "./schemas";
 
 const uuid = z.uuid();
-const SESSION_EXPIRED = "Sesi kamu sudah habis. Silakan masuk lagi.";
-
 type SendResult =
   { status: "success"; message: ChatMessage } | { status: "error"; message: string };
 
@@ -41,16 +40,16 @@ export async function sendChatMessage(
   input: { body: string; attachments: Attachment[] },
 ): Promise<SendResult> {
   const user = await getCurrentUser();
-  if (!user) return { status: "error", message: SESSION_EXPIRED };
+  if (!user) return { status: "error", message: await serverError("sessionExpired") };
   if (!uuid.safeParse(conversationId).success) {
     return { status: "error", message: "Percakapan tidak ditemukan." };
   }
-  const parsed = sendSchema.safeParse(input);
+  const parsed = sendSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) {
     return { status: "error", message: parsed.error.issues[0]?.message ?? "Pesan tidak valid." };
   }
   if (!(await rateLimit("chatMessage", user.id))) {
-    return { status: "error", message: RATE_LIMITED_MESSAGE };
+    return { status: "error", message: await serverError("rateLimited") };
   }
 
   const supabase = await createClient();
@@ -59,7 +58,7 @@ export async function sendChatMessage(
     p_body: parsed.data.body,
     p_attachments: parsed.data.attachments as unknown as Json,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   const message = toChatMessage(data);
   const preview = message.body || "📎 Lampiran";
   // After responding: email the buyer (admin reply) or alert admins (buyer message).
@@ -104,7 +103,7 @@ export async function setConversationStatus(
     p_conversation_id: conversationId,
     p_status: status,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   refresh();
   return {
     status: "success",
@@ -118,25 +117,25 @@ export async function startConversation(input: {
   body: string;
 }): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!user) return { status: "error", message: SESSION_EXPIRED };
-  const parsed = startSchema.safeParse(input);
+  if (!user) return { status: "error", message: await serverError("sessionExpired") };
+  const parsed = startSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) {
     return { status: "error", message: parsed.error.issues[0]?.message ?? "Data tidak valid." };
   }
   if (!(await rateLimit("chatStart", user.id))) {
-    return { status: "error", message: RATE_LIMITED_MESSAGE };
+    return { status: "error", message: await serverError("rateLimited") };
   }
 
   const supabase = await createClient();
   const { data: conversation, error } = await supabase.rpc("start_conversation", {
     p_subject: parsed.data.subject,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   const { error: sendError } = await supabase.rpc("send_message", {
     p_conversation_id: conversation.id,
     p_body: parsed.data.body,
   });
-  if (sendError) return { status: "error", message: dbErrorMessage(sendError) };
+  if (sendError) return { status: "error", message: await dbErrorMessage(sendError) };
 
   after(() => notifyAdminNewMessage(conversation.id, parsed.data.body));
   redirect({ href: `/account/messages/${conversation.id}`, locale: await getLocale() });
@@ -145,12 +144,12 @@ export async function startConversation(input: {
 /** Buyer: open (or create) the chat for one of their orders. */
 export async function openOrderConversation(orderId: string): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!user) return { status: "error", message: SESSION_EXPIRED };
+  if (!user) return { status: "error", message: await serverError("sessionExpired") };
   if (!uuid.safeParse(orderId).success) {
     return { status: "error", message: "Pesanan tidak ditemukan." };
   }
   if (!(await rateLimit("chatStart", user.id))) {
-    return { status: "error", message: RATE_LIMITED_MESSAGE };
+    return { status: "error", message: await serverError("rateLimited") };
   }
 
   const supabase = await createClient();
@@ -158,7 +157,7 @@ export async function openOrderConversation(orderId: string): Promise<ActionStat
     p_subject: "",
     p_order_id: orderId,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   redirect({ href: `/account/messages/${data.id}`, locale: await getLocale() });
 }
 

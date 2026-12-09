@@ -1,11 +1,12 @@
 "use client";
 
 import { StarIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { RATING_LABELS } from "../schemas";
+const STARS = [1, 2, 3, 4, 5] as const;
 
 /** 1–5 star picker (radio group: click or left/right arrows). */
 export function StarInput({
@@ -17,24 +18,26 @@ export function StarInput({
   onChange: (value: number) => void;
   disabled?: boolean;
 }) {
+  const t = useTranslations("ReviewForm");
   const [hover, setHover] = useState(0);
   const shown = hover || value;
+  const label = (star: number) => t(`ratingLabel.${STARS[star - 1] ?? 1}`);
 
   return (
     <div className="flex flex-col items-center gap-1">
       <div
         role="radiogroup"
-        aria-label="Beri bintang"
+        aria-label={t("starsLabel")}
         className="flex gap-1"
         onMouseLeave={() => setHover(0)}
       >
-        {[1, 2, 3, 4, 5].map((star) => (
+        {STARS.map((star) => (
           <button
             key={star}
             type="button"
             role="radio"
             aria-checked={value === star}
-            aria-label={`${star} bintang — ${RATING_LABELS[star]}`}
+            aria-label={t("starOption", { star, label: label(star) })}
             tabIndex={value === star || (value === 0 && star === 1) ? 0 : -1}
             disabled={disabled}
             onMouseEnter={() => setHover(star)}
@@ -61,7 +64,7 @@ export function StarInput({
         ))}
       </div>
       <p className="h-5 text-sm font-medium" aria-live="polite">
-        {shown ? RATING_LABELS[shown] : ""}
+        {shown ? label(shown) : ""}
       </p>
     </div>
   );

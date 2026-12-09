@@ -2,13 +2,10 @@ import { z } from "zod";
 
 import { firstParam } from "@/lib/search";
 
-export const SORT_OPTIONS = {
-  newest: "Terbaru",
-  price_asc: "Harga terendah",
-  price_desc: "Harga tertinggi",
-} as const;
+/** Labels live in the messages (Catalog.sort.*). */
+export const SORT_OPTIONS = ["newest", "price_asc", "price_desc"] as const;
 
-export type ProductSort = keyof typeof SORT_OPTIONS;
+export type ProductSort = (typeof SORT_OPTIONS)[number];
 
 export const PAGE_SIZE = 12;
 
@@ -35,7 +32,7 @@ const productListParamsSchema = z.object({
   q: optionalText(100),
   min: optionalPrice,
   max: optionalPrice,
-  sort: z.enum(["newest", "price_asc", "price_desc"]).catch("newest").default("newest"),
+  sort: z.enum(SORT_OPTIONS).catch("newest").default("newest"),
   page: z.coerce.number().int().min(1).max(500).catch(1).default(1),
 });
 

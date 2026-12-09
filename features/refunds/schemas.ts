@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { IMAGE_OR_PDF_TYPES, MAX_UPLOAD_BYTES } from "@/lib/uploads";
+import type { ValidationT } from "@/lib/validation";
 import type { Database } from "@/types/database.types";
 
 export type RefundStatus = Database["public"]["Enums"]["refund_status"];
@@ -25,44 +26,47 @@ export const CANCEL_REASONS = [
   "Barang rusak/cacat sebelum dikirim",
 ] as const;
 
-export const cancelSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(3, { error: "Tulis alasan pembatalan" })
-    .max(500, { error: "Alasan maksimal 500 karakter" }),
-  restock: z.boolean().default(true),
-});
-
-export const accountSchema = z.object({
-  bankName: z
-    .string()
-    .trim()
-    .min(2, { error: "Nama bank wajib diisi" })
-    .max(50, { error: "Nama bank terlalu panjang" }),
-  accountNumber: z
-    .string()
-    .transform((v) => v.replace(/[\s-]/g, ""))
-    .pipe(z.string().regex(/^\d{5,30}$/, { error: "Nomor rekening 5–30 digit angka" })),
-  accountHolder: z
-    .string()
-    .trim()
-    .min(2, { error: "Nama pemilik rekening wajib diisi" })
-    .max(100, { error: "Nama pemilik terlalu panjang" }),
-});
-
-export type RefundAccount = z.infer<typeof accountSchema>;
-
-export const completeSchema = z
-  .object({
-    proofPath: z.string().nullable(),
-    note: z
+export const cancelSchema = (t: ValidationT) =>
+  z.object({
+    reason: z
       .string()
       .trim()
-      .max(1000, { error: "Catatan maksimal 1000 karakter" })
-      .transform((v) => v || null),
-  })
-  .refine((v) => v.proofPath || v.note, { error: "Unggah bukti transfer atau tulis catatan" });
+      .min(3, { error: t("cancelReasonRequired") })
+      .max(500, { error: t("cancelReasonMax", { max: 500 }) }),
+    restock: z.boolean().default(true),
+  });
+
+export const accountSchema = (t: ValidationT) =>
+  z.object({
+    bankName: z
+      .string()
+      .trim()
+      .min(2, { error: t("bankNameRequired") })
+      .max(50, { error: t("bankNameTooLong") }),
+    accountNumber: z
+      .string()
+      .transform((v) => v.replace(/[\s-]/g, ""))
+      .pipe(z.string().regex(/^\d{5,30}$/, { error: t("accountNumberInvalid") })),
+    accountHolder: z
+      .string()
+      .trim()
+      .min(2, { error: t("accountHolderRequired") })
+      .max(100, { error: t("accountHolderTooLong") }),
+  });
+
+export type RefundAccount = z.infer<ReturnType<typeof accountSchema>>;
+
+export const completeSchema = (t: ValidationT) =>
+  z
+    .object({
+      proofPath: z.string().nullable(),
+      note: z
+        .string()
+        .trim()
+        .max(1000, { error: t("noteMax", { max: 1000 }) })
+        .transform((v) => v || null),
+    })
+    .refine((v) => v.proofPath || v.note, { error: t("proofOrNote") });
 
 /** Proof path in the bucket: `{orderId}/{id}.{ext}` (policy and RPC check the order folder). */
 export function refundProofPath(orderId: string, id: string, ext: string): string {
@@ -74,9 +78,12 @@ export function isRefundProofPath(orderId: string, path: string): boolean {
 }
 
 /** Proof file validation error message, or null if valid. */
-export function validateProofFile(file: { type: string; size: number }): string | null {
-  if (!(file.type in PROOF_TYPES)) return "Bukti harus berupa gambar (JPG/PNG/WEBP) atau PDF.";
-  if (file.size > MAX_UPLOAD_BYTES) return "Ukuran bukti maksimal 5 MB.";
+export function validateProofFile(
+  file: { type: string; size: number },
+  t: ValidationT,
+): string | null {
+  if (!(file.type in PROOF_TYPES)) return t("proofType");
+  if (file.size > MAX_UPLOAD_BYTES) return t("proofSize", { mb: MAX_UPLOAD_BYTES / 2 ** 20 });
   return null;
 }
 

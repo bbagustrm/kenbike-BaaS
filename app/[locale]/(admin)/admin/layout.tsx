@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminContentSkeleton, AdminSidebar } from "@/features/admin";
+import { ClientMessages } from "@/i18n/client-messages";
 import { requireAdmin } from "@/lib/auth/session";
 
 /**
@@ -30,9 +31,11 @@ export default function AdminLayout({ children }: LayoutProps<"/[locale]/admin">
           </div>
         </header>
         <div className="flex-1 p-4 sm:p-6">
-          <Suspense fallback={<AdminContentSkeleton />}>
-            <AdminGate>{children}</AdminGate>
-          </Suspense>
+          <ClientMessages namespaces={["Validation", "ReviewForm"]}>
+            <Suspense fallback={<AdminContentSkeleton />}>
+              <AdminGate>{children}</AdminGate>
+            </Suspense>
+          </ClientMessages>
         </div>
       </SidebarInset>
     </SidebarProvider>

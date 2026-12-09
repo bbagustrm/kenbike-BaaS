@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { Skeleton } from "@/components/ui/skeleton";
 
 import type { ProductCardData } from "../types";
@@ -16,8 +18,9 @@ export function ProductGrid({ products }: { products: ProductCardData[] }) {
 }
 
 export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
+  const t = useTranslations("Catalog");
   return (
-    <div className={GRID} aria-busy="true" aria-label="Memuat produk">
+    <div className={GRID} aria-busy="true" aria-label={t("loading")}>
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="space-y-3">
           <Skeleton className="aspect-square rounded-lg" />

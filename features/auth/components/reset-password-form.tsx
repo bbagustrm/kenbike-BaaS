@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { FormAlert } from "@/components/shared/form-alert";
@@ -10,10 +11,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { initialActionState } from "@/lib/action-state";
 
 import { updatePassword } from "../actions";
-import { PASSWORD_RULES } from "../schemas";
+import { passwordRules } from "../schemas";
 
 export function ResetPasswordForm() {
   const [state, action, pending] = useActionState(updatePassword, initialActionState);
+  const tv = useTranslations("Validation");
 
   return (
     <form action={action} noValidate>
@@ -24,7 +26,7 @@ export function ResetPasswordForm() {
           label="Password baru"
           autoComplete="new-password"
           required
-          rules={PASSWORD_RULES}
+          rules={passwordRules(tv)}
           errors={state.fieldErrors?.password}
         />
         <PasswordField

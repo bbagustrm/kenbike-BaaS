@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { validationT } from "@/i18n/testing";
+
 import { PASSWORD_RULES, registerSchema, resetPasswordSchema } from "./schemas";
 
 const register = (password: string, confirmPassword = password) =>
-  registerSchema.safeParse({
+  registerSchema(validationT).safeParse({
     fullName: "Budi",
     email: "budi@test.local",
     password,
@@ -14,7 +16,10 @@ describe("password rules", () => {
   it("accepts 8+ characters with a letter and a digit", () => {
     expect(register("sepeda123").success).toBe(true);
     expect(
-      resetPasswordSchema.safeParse({ password: "Ábcdefg1", confirmPassword: "Ábcdefg1" }).success,
+      resetPasswordSchema(validationT).safeParse({
+        password: "Ábcdefg1",
+        confirmPassword: "Ábcdefg1",
+      }).success,
     ).toBe(true);
   });
 

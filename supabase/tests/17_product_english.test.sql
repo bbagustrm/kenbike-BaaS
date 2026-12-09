@@ -78,3 +78,11 @@ select pg_temp.throws('dokumen English yang bukan doc ditolak',
   format($$ update public.products set description_doc_en = '{"type":"paragraph"}' where id = %L $$,
          pg_temp.ctx('p')),
   '23514');
+
+-- Storefront listing: shows the English name and searches both languages.
+update public.products set name_en = 'Language Test Bottle' where id = pg_temp.ctx('p');
+select pg_temp.eq('product_listings menampilkan name_en',
+  (select name_en from public.product_listings where slug = 'botol-uji-bahasa'), 'Language Test Bottle');
+select pg_temp.check('search_name memuat nama kedua bahasa',
+  (select search_name ilike '%Botol Uji%' and search_name ilike '%Language Test%'
+   from public.product_listings where slug = 'botol-uji-bahasa'));

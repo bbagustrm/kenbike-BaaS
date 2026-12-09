@@ -9,7 +9,8 @@ import { notifyOrderCancelled, notifyRefundCompleted } from "@/features/notifica
 import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbErrorMessage } from "@/lib/db-errors";
-import { RATE_LIMITED_MESSAGE, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
+import { getValidationT, serverError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
 
 import { cancelPaidOrder } from "./cancel";
@@ -39,7 +40,7 @@ export async function adminCancelOrder(
   const denied = await assertAdminAction();
   if (denied) return denied;
   if (!uuid.safeParse(orderId).success) return INVALID;
-  const parsed = cancelSchema.safeParse(input);
+  const parsed = cancelSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
 
   const result = await cancelPaidOrder({ orderId, ...parsed.data, actor: "admin" });
@@ -64,15 +65,18 @@ export async function customerCancelOrder(
   input: { reason: string; account?: RefundAccount },
 ): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!user) return { status: "error", message: "Sesi kamu sudah habis. Silakan masuk lagi." };
+  if (!user) return { status: "error", message: await serverError("sessionExpired") };
   if (!uuid.safeParse(orderId).success) return INVALID;
-  const parsed = cancelSchema.safeParse({ reason: input.reason, restock: true });
+  const parsed = cancelSchema(await getValidationT()).safeParse({
+    reason: input.reason,
+    restock: true,
+  });
   if (!parsed.success) return firstIssue(parsed.error);
   // Validate bank details before cancelling so no order is cancelled without them.
-  const account = accountSchema.safeParse(input.account ?? {});
+  const account = accountSchema(await getValidationT()).safeParse(input.account ?? {});
   if (!account.success) return firstIssue(account.error);
   if (!(await rateLimit("cancelOrder", user.id))) {
-    return { status: "error", message: RATE_LIMITED_MESSAGE };
+    return { status: "error", message: await serverError("rateLimited") };
   }
 
   const result = await cancelPaidOrder({ orderId, ...parsed.data, actor: "customer" });
@@ -116,12 +120,12 @@ export async function saveRefundAccount(
   input: { bankName: string; accountNumber: string; accountHolder: string },
 ): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!user) return { status: "error", message: "Sesi kamu sudah habis. Silakan masuk lagi." };
+  if (!user) return { status: "error", message: await serverError("sessionExpired") };
   if (!uuid.safeParse(orderId).success) return INVALID;
   if (user.role !== "admin" && !(await rateLimit("refundAccount", user.id))) {
-    return { status: "error", message: RATE_LIMITED_MESSAGE };
+    return { status: "error", message: await serverError("rateLimited") };
   }
-  const parsed = accountSchema.safeParse(input);
+  const parsed = accountSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
 
   const supabase = await createClient();
@@ -131,7 +135,7 @@ export async function saveRefundAccount(
     p_account_number: parsed.data.accountNumber,
     p_account_holder: parsed.data.accountHolder,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   await postRefundMessage(orderId, refundMessages.accountSaved(parsed.data));
 
   refresh();
@@ -149,7 +153,7 @@ export async function completeRefund(
   const denied = await assertAdminAction();
   if (denied) return denied;
   if (!uuid.safeParse(orderId).success) return INVALID;
-  const parsed = completeSchema.safeParse(input);
+  const parsed = completeSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
   if (parsed.data.proofPath && !isRefundProofPath(orderId, parsed.data.proofPath)) {
     return { status: "error", message: "Bukti transfer tidak valid. Unggah ulang." };
@@ -165,7 +169,7 @@ export async function completeRefund(
     if (parsed.data.proofPath) {
       await supabase.storage.from(REFUND_PROOF_BUCKET).remove([parsed.data.proofPath]);
     }
-    return { status: "error", message: dbErrorMessage(error) };
+    return { status: "error", message: await dbErrorMessage(error) };
   }
   await postRefundMessage(
     orderId,

@@ -1,6 +1,7 @@
 "use client";
 
 import { StarIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -37,11 +38,12 @@ export function AllReviewsDialog({
   count: number;
   distribution: RatingDistribution | null;
 }) {
+  const t = useTranslations("Reviews");
   const [rating, setRating] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState>(null);
 
   const filters: { value: number | null; label: string; n: number }[] = [
-    { value: null, label: "Semua", n: count },
+    { value: null, label: t("all"), n: count },
     ...([5, 4, 3, 2, 1] as const).map((star) => ({
       value: star,
       label: String(star),
@@ -53,12 +55,12 @@ export function AllReviewsDialog({
     <>
       <Dialog>
         <DialogTrigger render={<Button variant="outline" className="w-full sm:w-auto" />}>
-          Tampilkan semua ulasan ({count})
+          {t("showAll", { count })}
         </DialogTrigger>
         <DialogContent className="flex max-h-[90dvh] flex-col gap-0 p-0 sm:max-w-2xl">
           <DialogHeader className="space-y-3 border-b p-4">
-            <DialogTitle>Ulasan pembeli</DialogTitle>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter bintang">
+            <DialogTitle>{t("dialogTitle")}</DialogTitle>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t("starFilter")}>
               {filters.map((f) => (
                 <Button
                   key={f.label}
@@ -108,6 +110,8 @@ function ReviewList({
   rating: number | null;
   onPhotoClick: (photos: string[], index: number) => void;
 }) {
+  const t = useTranslations("Reviews");
+  const tc = useTranslations("Common");
   const [state, setState] = useState<ListState>({ reviews: [], next: null, status: "loading" });
   const sentinel = useRef<HTMLDivElement>(null);
   const inFlight = useRef(false);
@@ -179,13 +183,11 @@ function ReviewList({
         ))}
       </div>
       {state.status === "done" && state.reviews.length === 0 && (
-        <p className="py-10 text-center text-sm text-muted-foreground">
-          Belum ada ulasan dengan bintang ini.
-        </p>
+        <p className="py-10 text-center text-sm text-muted-foreground">{t("emptyStars")}</p>
       )}
       {state.status === "error" && (
         <div className="py-6 text-center text-sm">
-          <p className="text-muted-foreground">Gagal memuat ulasan.</p>
+          <p className="text-muted-foreground">{t("loadFailed")}</p>
           <Button
             variant="link"
             onClick={() => {
@@ -193,7 +195,7 @@ function ReviewList({
               void load(state.next);
             }}
           >
-            Coba lagi
+            {tc("retry")}
           </Button>
         </div>
       )}

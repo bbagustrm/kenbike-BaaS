@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 
 import { RatingStars } from "@/components/shared/rating-stars";
 import { Badge } from "@/components/ui/badge";
@@ -16,17 +17,21 @@ export function ReviewItem({
   review: ProductReview;
   onPhotoClick?: (photos: string[], index: number) => void;
 }) {
+  const t = useTranslations("Reviews");
+  const locale = useLocale();
   return (
     <article className="space-y-2 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="text-sm font-medium">{review.reviewerName}</span>
         <RatingStars value={review.rating} size="xs" />
         <time dateTime={review.createdAt} className="text-xs text-muted-foreground">
-          {formatDate(review.createdAt)}
+          {formatDate(review.createdAt, locale)}
         </time>
       </div>
       {review.variantLabel && (
-        <p className="text-xs text-muted-foreground">Varian: {review.variantLabel}</p>
+        <p className="text-xs text-muted-foreground">
+          {t("variant", { variant: review.variantLabel })}
+        </p>
       )}
       {review.body && <p className="text-sm whitespace-pre-line">{review.body}</p>}
       {review.photos.length > 0 && (
@@ -37,7 +42,7 @@ export function ReviewItem({
               type="button"
               onClick={() => onPhotoClick?.(review.photos, i)}
               className="overflow-hidden rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-              aria-label={`Lihat foto ${i + 1} dari ulasan ${review.reviewerName}`}
+              aria-label={t("viewPhoto", { index: i + 1, name: review.reviewerName })}
             >
               <Image
                 src={reviewPhotoUrl(path)}
@@ -59,7 +64,7 @@ export function ReviewItem({
             </Badge>
             {review.adminReplyAt && (
               <time dateTime={review.adminReplyAt} className="text-muted-foreground">
-                {formatDate(review.adminReplyAt)}
+                {formatDate(review.adminReplyAt, locale)}
               </time>
             )}
           </div>

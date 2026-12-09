@@ -1,48 +1,71 @@
 import { z } from "zod";
 
-const email = z.email({ error: "Format email tidak valid" }).trim().toLowerCase();
+import type { ValidationT } from "@/lib/validation";
+
+const email = (t: ValidationT) =>
+  z
+    .email({ error: t("emailInvalid") })
+    .trim()
+    .toLowerCase();
+
+export const PASSWORD_MIN_LENGTH = 8;
 
 /** New-password rules; shown as a live checklist under the field and enforced by Zod. */
 export const PASSWORD_RULES = [
-  { label: "Minimal 8 karakter", test: (v: string) => v.length >= 8 },
-  { label: "Mengandung huruf", test: (v: string) => /\p{L}/u.test(v) },
-  { label: "Mengandung angka", test: (v: string) => /\d/.test(v) },
+  { key: "passwordRuleLength", test: (v: string) => v.length >= PASSWORD_MIN_LENGTH },
+  { key: "passwordRuleLetter", test: (v: string) => /\p{L}/u.test(v) },
+  { key: "passwordRuleDigit", test: (v: string) => /\d/.test(v) },
 ] as const;
 
+/** The rules with their labels, for PasswordField's checklist. */
+export function passwordRules(t: ValidationT) {
+  return PASSWORD_RULES.map((rule) => ({
+    label: t(rule.key, { min: PASSWORD_MIN_LENGTH }),
+    test: rule.test,
+  }));
+}
+
 // Supabase caps passwords at 72 bytes (bcrypt).
-const newPassword = z
-  .string()
-  .min(8, { error: "Password minimal 8 karakter" })
-  .max(72, { error: "Password maksimal 72 karakter" })
-  .regex(/\p{L}/u, { error: "Password harus mengandung huruf" })
-  .regex(/\d/, { error: "Password harus mengandung angka" });
+const newPassword = (t: ValidationT) =>
+  z
+    .string()
+    .min(PASSWORD_MIN_LENGTH, { error: t("passwordMin", { min: PASSWORD_MIN_LENGTH }) })
+    .max(72, { error: t("passwordMax", { max: 72 }) })
+    .regex(/\p{L}/u, { error: t("passwordLetter") })
+    .regex(/\d/, { error: t("passwordDigit") });
 
-export const loginSchema = z.object({
-  email,
-  password: z.string().min(1, { error: "Password wajib diisi" }),
-});
+export const fullNameSchema = (t: ValidationT) =>
+  z
+    .string()
+    .trim()
+    .min(2, { error: t("nameMin", { min: 2 }) })
+    .max(120, { error: t("nameMax", { max: 120 }) });
 
-export const registerSchema = z
-  .object({
-    fullName: z
-      .string()
-      .trim()
-      .min(2, { error: "Nama minimal 2 karakter" })
-      .max(120, { error: "Nama maksimal 120 karakter" }),
-    email,
-    password: newPassword,
-    confirmPassword: z.string(),
-  })
-  .refine((v) => v.password === v.confirmPassword, {
-    error: "Konfirmasi password tidak sama",
-    path: ["confirmPassword"],
+export const loginSchema = (t: ValidationT) =>
+  z.object({
+    email: email(t),
+    password: z.string().min(1, { error: t("passwordRequired") }),
   });
 
-export const forgotPasswordSchema = z.object({ email });
+export const registerSchema = (t: ValidationT) =>
+  z
+    .object({
+      fullName: fullNameSchema(t),
+      email: email(t),
+      password: newPassword(t),
+      confirmPassword: z.string(),
+    })
+    .refine((v) => v.password === v.confirmPassword, {
+      error: t("passwordMismatch"),
+      path: ["confirmPassword"],
+    });
 
-export const resetPasswordSchema = z
-  .object({ password: newPassword, confirmPassword: z.string() })
-  .refine((v) => v.password === v.confirmPassword, {
-    error: "Konfirmasi password tidak sama",
-    path: ["confirmPassword"],
-  });
+export const forgotPasswordSchema = (t: ValidationT) => z.object({ email: email(t) });
+
+export const resetPasswordSchema = (t: ValidationT) =>
+  z
+    .object({ password: newPassword(t), confirmPassword: z.string() })
+    .refine((v) => v.password === v.confirmPassword, {
+      error: t("passwordMismatch"),
+      path: ["confirmPassword"],
+    });

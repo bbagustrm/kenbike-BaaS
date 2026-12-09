@@ -2,6 +2,7 @@ import { Price } from "@/components/shared/price";
 import { formatRating } from "@/components/shared/rating-stars";
 import { Badge } from "@/components/ui/badge";
 import { StarIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { ProductCardData } from "../types";
 import { ProductImage } from "@/components/shared/product-image";
@@ -14,6 +15,8 @@ export function ProductCard({
   product: ProductCardData;
   priority?: boolean;
 }) {
+  const t = useTranslations("Catalog");
+  const locale = useLocale();
   return (
     <Link
       href={`/products/${product.slug}`}
@@ -29,7 +32,7 @@ export function ProductCard({
         />
         {product.preorderDays !== null && (
           <Badge className="absolute top-2 left-2 bg-amber-500 text-white dark:bg-amber-500">
-            Pre-order
+            {t("preorder")}
           </Badge>
         )}
       </div>
@@ -40,16 +43,18 @@ export function ProductCard({
         <h3 className="line-clamp-2 text-sm font-medium group-hover:underline">{product.name}</h3>
         <p className="text-sm">
           {product.priceMin !== product.priceMax && (
-            <span className="text-muted-foreground">Mulai </span>
+            <span className="text-muted-foreground">{t("priceFrom")} </span>
           )}
           <Price min={product.priceMin} />
         </p>
         {product.rating.count > 0 && (
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <StarIcon className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-            <span className="font-medium text-foreground">{formatRating(product.rating.avg)}</span>
+            <span className="font-medium text-foreground">
+              {formatRating(product.rating.avg, locale)}
+            </span>
             <span>({product.rating.count})</span>
-            <span className="sr-only">ulasan</span>
+            <span className="sr-only">{t("reviews")}</span>
           </p>
         )}
       </div>

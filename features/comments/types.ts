@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { ValidationT } from "@/lib/validation";
+
 export const COMMENT_PAGE_SIZE = 5;
 export const MAX_COMMENT_LENGTH = 1000;
 
@@ -15,11 +17,12 @@ export type ProductComment = CommentReply & { replies: CommentReply[] };
 
 export type CommentCursor = { at: string; id: string };
 
-export const commentSchema = z
-  .string()
-  .trim()
-  .min(1, { error: "Tulis komentar dulu" })
-  .max(MAX_COMMENT_LENGTH, { error: `Komentar maksimal ${MAX_COMMENT_LENGTH} karakter` });
+export const commentSchema = (t: ValidationT) =>
+  z
+    .string()
+    .trim()
+    .min(1, { error: t("commentRequired") })
+    .max(MAX_COMMENT_LENGTH, { error: t("commentMax", { max: MAX_COMMENT_LENGTH }) });
 
 /** Replies from an RPC's jsonb column; invalid items are dropped. */
 export function parseReplies(value: unknown): (CommentReply & { isHidden: boolean })[] {
