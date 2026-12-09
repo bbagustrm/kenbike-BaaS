@@ -55,6 +55,12 @@ const optionFormSchema = z.object({
     }),
 });
 
+/** Rich text editor document (sanitized again in toRpcPayload). */
+const docField = z.custom<DocNode | null>(
+  (v) => v === null || (typeof v === "object" && !Array.isArray(v)),
+  { error: "Deskripsi tidak valid" },
+);
+
 export const productFormSchema = z
   .object({
     name: z
@@ -62,6 +68,8 @@ export const productFormSchema = z
       .trim()
       .min(1, { error: "Nama produk wajib diisi" })
       .max(200, { error: "Maksimal 200 karakter" }),
+    /** Optional: while empty, the English storefront shows `name`. */
+    nameEn: z.string().trim().max(200, { error: "Maksimal 200 karakter" }),
     slug: z
       .string()
       .trim()
@@ -69,11 +77,9 @@ export const productFormSchema = z
       .max(150, { error: "Maksimal 150 karakter" })
       .regex(SLUG_PATTERN, { error: "Hanya huruf kecil, angka, dan tanda hubung" }),
     categoryId: z.uuid({ error: "Pilih kategori" }),
-    /** Rich text editor document (sanitized again in toRpcPayload). */
-    descriptionDoc: z.custom<DocNode | null>(
-      (v) => v === null || (typeof v === "object" && !Array.isArray(v)),
-      { error: "Deskripsi tidak valid" },
-    ),
+    descriptionDoc: docField,
+    /** Optional: while empty, the English storefront shows `descriptionDoc`. */
+    descriptionDocEn: docField,
     isActive: z.boolean(),
     isPreorder: z.boolean(),
     /** Days until ready to ship; required for pre-orders. */
@@ -122,17 +128,27 @@ export type ProductFormValues = z.infer<typeof productFormSchema>;
 export type VariantFormValues = z.infer<typeof variantFormSchema>;
 export type OptionFormValues = z.infer<typeof optionFormSchema>;
 
+/** Sanitized document plus its plain text (which feeds SEO and search); null when empty. */
+function descriptionFields(value: DocNode | null) {
+  // Keep only allowed nodes/attributes.
+  const doc = sanitizeDoc(value, publicEnv.NEXT_PUBLIC_SUPABASE_URL);
+  if (isEmptyDoc(doc)) return { text: null, doc: null };
+  return { text: docToPlainText(doc) || null, doc: doc as unknown as Json };
+}
+
 /** Payload for the admin_create_product / admin_update_product RPCs. */
 export function toRpcPayload(values: ProductFormValues) {
-  // Keep only allowed nodes/attributes; the plain text feeds SEO and search.
-  const doc = sanitizeDoc(values.descriptionDoc, publicEnv.NEXT_PUBLIC_SUPABASE_URL);
-  const empty = isEmptyDoc(doc);
+  const indonesian = descriptionFields(values.descriptionDoc);
+  const english = descriptionFields(values.descriptionDocEn);
   return {
     category_id: values.categoryId,
     name: values.name,
+    name_en: values.nameEn || null,
     slug: values.slug,
-    description: empty ? null : docToPlainText(doc) || null,
-    description_doc: empty ? null : (doc as unknown as Json),
+    description: indonesian.text,
+    description_doc: indonesian.doc,
+    description_en: english.text,
+    description_doc_en: english.doc,
     is_active: values.isActive,
     is_preorder: values.isPreorder,
     preorder_days: values.isPreorder ? values.preorderDays : null,

@@ -9,9 +9,11 @@ import {
 
 const valid: ProductFormValues = {
   name: "Jersey Uji",
+  nameEn: "",
   slug: "jersey-uji",
   categoryId: "11111111-2222-4333-8444-555555555555",
   descriptionDoc: null,
+  descriptionDocEn: null,
   isActive: true,
   isPreorder: false,
   preorderDays: null,
@@ -37,6 +39,11 @@ const valid: ProductFormValues = {
 describe("productFormSchema", () => {
   it("menerima data valid", () => {
     expect(productFormSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("nama English opsional, maksimal 200 karakter", () => {
+    expect(productFormSchema.safeParse({ ...valid, nameEn: "Test Jersey" }).success).toBe(true);
+    expect(productFormSchema.safeParse({ ...valid, nameEn: "x".repeat(201) }).success).toBe(false);
   });
 
   it("menolak SKU ganda (tanpa memedulikan huruf besar)", () => {
@@ -88,6 +95,31 @@ describe("toRpcPayload", () => {
     });
     expect(payload.description).toBe("Frame alloy ringan");
     expect((payload.description_doc as { content: unknown[] }).content).toHaveLength(1);
+  });
+
+  it("versi English kosong dikirim sebagai null", () => {
+    const payload = toRpcPayload({ ...valid, nameEn: "" });
+    expect(payload.name_en).toBeNull();
+    expect(payload.description_en).toBeNull();
+    expect(payload.description_doc_en).toBeNull();
+  });
+
+  it("versi English disimpan terpisah dari versi Indonesia", () => {
+    const payload = toRpcPayload({
+      ...valid,
+      nameEn: "Test Jersey",
+      descriptionDocEn: {
+        type: "doc",
+        content: [
+          { type: "paragraph", content: [{ type: "text", text: "Lightweight alloy frame" }] },
+        ],
+      },
+    });
+    expect(payload.name).toBe("Jersey Uji");
+    expect(payload.name_en).toBe("Test Jersey");
+    expect(payload.description).toBeNull();
+    expect(payload.description_en).toBe("Lightweight alloy frame");
+    expect((payload.description_doc_en as { content: unknown[] }).content).toHaveLength(1);
   });
 });
 

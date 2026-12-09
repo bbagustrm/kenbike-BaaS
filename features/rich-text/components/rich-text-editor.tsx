@@ -50,6 +50,9 @@ type RichTextEditorProps = {
   onChange: (doc: DocNode) => void;
   id?: string;
   invalid?: boolean;
+  /** Accessible name; a <label for> can't name a contenteditable element. */
+  label?: string;
+  placeholder?: string;
 };
 
 const noopSubscribe = () => () => {};
@@ -72,7 +75,14 @@ export function RichTextEditor(props: RichTextEditorProps) {
   return <TiptapEditor {...props} />;
 }
 
-function TiptapEditor({ value, onChange, id, invalid }: RichTextEditorProps) {
+function TiptapEditor({
+  value,
+  onChange,
+  id,
+  invalid,
+  label = "Deskripsi produk",
+  placeholder = "Tulis deskripsi: keunggulan, spesifikasi (pakai tabel), isi paket…",
+}: RichTextEditorProps) {
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -91,15 +101,13 @@ function TiptapEditor({ value, onChange, id, invalid }: RichTextEditorProps) {
       Image.configure({ inline: false }),
       TableKit.configure({ table: { resizable: false } }),
       Youtube.configure({ nocookie: true, controls: true, width: 640, height: 360 }),
-      Placeholder.configure({
-        placeholder: "Tulis deskripsi: keunggulan, spesifikasi (pakai tabel), isi paket…",
-      }),
+      Placeholder.configure({ placeholder }),
     ],
     content: value ?? undefined,
     editorProps: {
       attributes: {
         ...(id ? { id } : {}),
-        "aria-label": "Deskripsi produk",
+        "aria-label": label,
         class: cn(richTextClassName, "min-h-48 px-3 py-2 outline-none"),
       },
     },

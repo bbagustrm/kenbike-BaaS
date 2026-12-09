@@ -1,9 +1,11 @@
 "use client";
 
-import { ClockIcon, PackageIcon } from "lucide-react";
+import { ClockIcon, CopyIcon, PackageIcon } from "lucide-react";
+import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { RichTextEditor } from "@/features/rich-text/components/rich-text-editor";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Field,
@@ -16,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
+import { isEmptyDoc } from "@/features/rich-text/document";
 import { slugify } from "@/lib/slug";
 
 import type { ProductFormValues } from "../schemas";
@@ -60,26 +63,38 @@ export function ProductInfoSection({
 }) {
   const { control, register, setValue, formState } = useFormContext<ProductFormValues>();
   const slug = useWatch({ control, name: "slug" });
+  // Tiptap reads its value only on mount, so a copied description needs a fresh editor.
+  const [englishEditorKey, setEnglishEditorKey] = useState(0);
   const errors = formState.errors;
 
   return (
     <FormSection title="Informasi produk">
       <FieldGroup>
-        <Field data-invalid={invalid(errors.name)}>
-          <FieldLabel htmlFor="name">Nama produk</FieldLabel>
-          <Input
-            id="name"
-            aria-invalid={invalid(errors.name)}
-            {...register("name", {
-              onChange: (e) => {
-                if (autoSlug) {
-                  setValue("slug", slugify(e.target.value, 150), { shouldValidate: true });
-                }
-              },
-            })}
-          />
-          <FieldError>{errors.name?.message}</FieldError>
-        </Field>
+        <div className="grid items-start gap-4 sm:grid-cols-2">
+          <Field data-invalid={invalid(errors.name)}>
+            <FieldLabel htmlFor="name">Nama produk (Indonesia)</FieldLabel>
+            <Input
+              id="name"
+              aria-invalid={invalid(errors.name)}
+              {...register("name", {
+                onChange: (e) => {
+                  if (autoSlug) {
+                    setValue("slug", slugify(e.target.value, 150), { shouldValidate: true });
+                  }
+                },
+              })}
+            />
+            <FieldError>{errors.name?.message}</FieldError>
+          </Field>
+          <Field data-invalid={invalid(errors.nameEn)}>
+            <FieldLabel htmlFor="nameEn">Nama produk (English)</FieldLabel>
+            <Input id="nameEn" aria-invalid={invalid(errors.nameEn)} {...register("nameEn")} />
+            <FieldDescription>
+              Opsional. Jika kosong, halaman bahasa Inggris memakai nama Indonesia.
+            </FieldDescription>
+            <FieldError>{errors.nameEn?.message}</FieldError>
+          </Field>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={invalid(errors.slug)}>
             <FieldLabel htmlFor="slug">Slug</FieldLabel>
@@ -110,13 +125,14 @@ export function ProductInfoSection({
           </Field>
         </div>
         <Field data-invalid={invalid(errors.descriptionDoc)}>
-          <FieldLabel htmlFor="description">Deskripsi</FieldLabel>
+          <FieldLabel htmlFor="description">Deskripsi (Indonesia)</FieldLabel>
           <Controller
             control={control}
             name="descriptionDoc"
             render={({ field }) => (
               <RichTextEditor
                 id="description"
+                label="Deskripsi produk (Indonesia)"
                 value={field.value}
                 onChange={field.onChange}
                 invalid={invalid(errors.descriptionDoc)}
@@ -127,6 +143,31 @@ export function ProductInfoSection({
             Gunakan heading & tabel untuk spesifikasi; gambar dan video YouTube bisa disisipkan.
           </FieldDescription>
           <FieldError>{errors.descriptionDoc?.message}</FieldError>
+        </Field>
+        <Field data-invalid={invalid(errors.descriptionDocEn)}>
+          <div className="flex min-h-8 items-center justify-between gap-2">
+            <FieldLabel htmlFor="descriptionEn">Deskripsi (English)</FieldLabel>
+            <CopyDescriptionButton onCopied={() => setEnglishEditorKey((key) => key + 1)} />
+          </div>
+          <Controller
+            control={control}
+            name="descriptionDocEn"
+            render={({ field }) => (
+              <RichTextEditor
+                key={englishEditorKey}
+                id="descriptionEn"
+                label="Deskripsi produk (English)"
+                placeholder="Tulis deskripsi dalam bahasa Inggris…"
+                value={field.value}
+                onChange={field.onChange}
+                invalid={invalid(errors.descriptionDocEn)}
+              />
+            )}
+          />
+          <FieldDescription>
+            Opsional. Jika kosong, halaman bahasa Inggris memakai deskripsi Indonesia.
+          </FieldDescription>
+          <FieldError>{errors.descriptionDocEn?.message}</FieldError>
         </Field>
         <Field orientation="horizontal">
           <Controller
@@ -140,6 +181,34 @@ export function ProductInfoSection({
         </Field>
       </FieldGroup>
     </FormSection>
+  );
+}
+
+/**
+ * Starts the English description from the Indonesian one (tables, images, videos), so
+ * only the text needs translating. Shown only while the English description is empty.
+ */
+function CopyDescriptionButton({ onCopied }: { onCopied: () => void }) {
+  const { control, setValue } = useFormContext<ProductFormValues>();
+  const [indonesian, english] = useWatch({
+    control,
+    name: ["descriptionDoc", "descriptionDocEn"],
+  });
+  if (isEmptyDoc(indonesian) || !isEmptyDoc(english)) return null;
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      onClick={() => {
+        setValue("descriptionDocEn", structuredClone(indonesian), { shouldDirty: true });
+        onCopied();
+      }}
+    >
+      <CopyIcon />
+      Salin dari Indonesia
+    </Button>
   );
 }
 

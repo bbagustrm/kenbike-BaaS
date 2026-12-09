@@ -108,6 +108,7 @@ Catatan: tabel admin-only (mis. `order_internal_notes`, `stock_adjustments`) tet
 | `*_product_comments.sql`        | komentar produk (balasan 1 tingkat lewat trigger), RPC publik & admin                                                                                                                  |
 | `*_rich_description.sql`        | `products.description_doc` (JSON Tiptap, dibersihkan aplikasi), backfill dari teks lama, RPC produk admin menyimpannya                                                                 |
 | `*_chat_notifications.sql`      | `conversations.customer_notified_at/admin_notified_at`, `claim_chat_email` (service role; 1 email/15 menit, tidak saat penerima sedang membuka)                                        |
+| `*_product_english.sql`         | `products.name_en/description_en/description_doc_en` (opsional; halaman bahasa Inggris memakai versi Indonesia bila kosong), RPC produk admin menyimpannya                             |
 
 ---
 

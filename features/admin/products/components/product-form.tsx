@@ -35,9 +35,11 @@ const NEW_VARIANT_DEFAULTS = { price: 0, stock: 0 };
 
 const EMPTY: ProductFormValues = {
   name: "",
+  nameEn: "",
   slug: "",
   categoryId: "",
   descriptionDoc: null,
+  descriptionDocEn: null,
   isActive: true,
   isPreorder: false,
   preorderDays: null,

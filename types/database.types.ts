@@ -861,10 +861,13 @@ export type Database = {
           created_at: string
           description: string | null
           description_doc: Json | null
+          description_doc_en: Json | null
+          description_en: string | null
           id: string
           is_active: boolean
           is_preorder: boolean
           name: string
+          name_en: string | null
           preorder_days: number | null
           rating_avg: number
           rating_count: number
@@ -876,10 +879,13 @@ export type Database = {
           created_at?: string
           description?: string | null
           description_doc?: Json | null
+          description_doc_en?: Json | null
+          description_en?: string | null
           id?: string
           is_active?: boolean
           is_preorder?: boolean
           name: string
+          name_en?: string | null
           preorder_days?: number | null
           rating_avg?: number
           rating_count?: number
@@ -891,10 +897,13 @@ export type Database = {
           created_at?: string
           description?: string | null
           description_doc?: Json | null
+          description_doc_en?: Json | null
+          description_en?: string | null
           id?: string
           is_active?: boolean
           is_preorder?: boolean
           name?: string
+          name_en?: string | null
           preorder_days?: number | null
           rating_avg?: number
           rating_count?: number
