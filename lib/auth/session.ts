@@ -1,8 +1,10 @@
 import "server-only";
 
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { cache } from "react";
 
+import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database.types";
 
@@ -40,11 +42,15 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   };
 });
 
-/** Requires sign-in; otherwise redirects to /login with a return path. */
+/**
+ * Requires sign-in; otherwise redirects to /login with a return path. `nextPath` is
+ * locale-neutral ("/checkout"); the login page sends the user back in their language.
+ */
 export async function requireUser(nextPath?: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
-    redirect(nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login");
+    const href = nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login";
+    redirect({ href, locale: await getLocale() });
   }
   return user;
 }

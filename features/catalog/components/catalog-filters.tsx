@@ -2,11 +2,11 @@
 
 import { SlidersHorizontalIcon, XIcon } from "lucide-react";
 import Form from "next/form";
-import Link from "next/link";
 import { useState } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { Link } from "@/i18n/navigation";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 

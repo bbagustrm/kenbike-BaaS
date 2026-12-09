@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 
 import { FormAlert } from "@/components/shared/form-alert";
@@ -8,6 +7,7 @@ import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { Link } from "@/i18n/navigation";
 import { initialActionState } from "@/lib/action-state";
 
 import { requestPasswordReset, resendPasswordReset } from "../actions";

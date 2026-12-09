@@ -1,7 +1,6 @@
 "use client";
 
 import { MapPinIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +15,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import { deleteAddress, setDefaultAddress } from "../actions";

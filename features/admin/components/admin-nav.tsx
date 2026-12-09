@@ -18,8 +18,6 @@ import {
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
 
 import {
@@ -41,6 +39,7 @@ import {
 } from "@/components/ui/sidebar";
 import { UnansweredCommentsBadge } from "@/features/admin/comments/components/unanswered-badge";
 import { UnreadBadge } from "@/features/chat/components/unread-badge";
+import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 type BadgeKind = "messages" | "comments";

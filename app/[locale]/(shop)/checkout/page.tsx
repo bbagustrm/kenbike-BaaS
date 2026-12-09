@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 
 import { Container } from "@/components/layout/container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listMyAddresses } from "@/features/address/queries";
 import { CheckoutForm, SnapScript } from "@/features/checkout";
+import { redirect } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
@@ -26,7 +27,9 @@ export default function CheckoutPage() {
 async function Checkout() {
   await requireUser("/checkout");
   const addresses = await listMyAddresses();
-  if (!addresses.some((a) => a.area)) redirect("/account/addresses?next=/checkout");
+  if (!addresses.some((a) => a.area)) {
+    redirect({ href: "/account/addresses?next=/checkout", locale: await getLocale() });
+  }
   return <CheckoutForm addresses={addresses} />;
 }
 

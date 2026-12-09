@@ -1,6 +1,5 @@
 import { ChevronLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -12,13 +11,14 @@ import { getConversation, listMessages } from "@/features/chat/queries";
 import { orderDisplayStatus, StatusBadge } from "@/features/orders";
 import { RefundPanel } from "@/features/refunds";
 import { getRefund } from "@/features/refunds/queries";
+import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Percakapan", robots: { index: false } };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default function ConversationPage({ params }: PageProps<"/account/messages/[id]">) {
+export default function ConversationPage({ params }: PageProps<"/[locale]/account/messages/[id]">) {
   return (
     <div className="space-y-4">
       <Link

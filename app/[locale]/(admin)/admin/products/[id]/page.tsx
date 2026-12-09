@@ -1,6 +1,5 @@
 import { ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
@@ -12,10 +11,13 @@ import { ImageManager } from "@/features/admin/products/components/image-manager
 import { ProductForm } from "@/features/admin/products/components/product-form";
 import { StockPanel } from "@/features/admin/products/components/stock-panel";
 import { getAdminProduct, listCategoryOptions } from "@/features/admin/products/queries";
+import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = { title: "Ubah produk · Admin" };
 
-export default async function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
+export default async function EditProductPage({
+  params,
+}: PageProps<"/[locale]/admin/products/[id]">) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 

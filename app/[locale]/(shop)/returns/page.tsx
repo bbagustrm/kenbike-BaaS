@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { InfoPage } from "@/components/shared/info-page";
+import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
   title: "Pengembalian & Refund",

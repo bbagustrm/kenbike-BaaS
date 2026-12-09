@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { Price } from "@/components/shared/price";
 import { formatRating } from "@/components/shared/rating-stars";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +5,7 @@ import { StarIcon } from "lucide-react";
 
 import type { ProductCardData } from "../types";
 import { ProductImage } from "@/components/shared/product-image";
+import { Link } from "@/i18n/navigation";
 
 export function ProductCard({
   product,

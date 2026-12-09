@@ -1,7 +1,7 @@
 import { Container } from "@/components/layout/container";
 import { AccountNav } from "@/features/account";
 
-export default function AccountLayout({ children }: LayoutProps<"/account">) {
+export default function AccountLayout({ children }: LayoutProps<"/[locale]/account">) {
   return (
     <Container className="space-y-6 py-10">
       <div className="space-y-1">

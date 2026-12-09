@@ -1,10 +1,10 @@
 import { ArrowRightIcon, BikeIcon, PackageIcon, WrenchIcon } from "lucide-react";
-import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
 import { ProductGrid, productListHref } from "@/features/catalog";
 import { listCategories, listProducts } from "@/features/catalog/queries";
+import { Link } from "@/i18n/navigation";
 
 const CATEGORY_ICONS: Record<string, typeof BikeIcon> = {
   sepeda: BikeIcon,

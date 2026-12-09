@@ -1,7 +1,6 @@
 import { PlusIcon, SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -14,11 +13,14 @@ import {
   listAdminProducts,
   listCategoryOptions,
 } from "@/features/admin/products/queries";
+import { Link } from "@/i18n/navigation";
 import { firstParam } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Produk · Admin" };
 
-export default async function AdminProductsPage({ searchParams }: PageProps<"/admin/products">) {
+export default async function AdminProductsPage({
+  searchParams,
+}: PageProps<"/[locale]/admin/products">) {
   const raw = await searchParams;
   const status = firstParam(raw.status);
   const params: AdminProductListParams = {

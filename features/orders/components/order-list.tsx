@@ -1,8 +1,8 @@
 import { ChevronRightIcon } from "lucide-react";
-import Link from "next/link";
 
 import { Price } from "@/components/shared/price";
 import { ProductImage } from "@/components/shared/product-image";
+import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format";
 
 import type { OrderListItem } from "../queries";

@@ -1,6 +1,5 @@
 import { ChevronLeftIcon, ClockIcon, ExternalLinkIcon, MapPinIcon, TruckIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -25,6 +24,7 @@ import {
   StatusBadge,
 } from "@/features/orders";
 import { getMyOrder } from "@/features/orders/queries";
+import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 
@@ -32,7 +32,9 @@ export const metadata: Metadata = { title: "Detail pesanan", robots: { index: fa
 
 const PAYMENT_BUFFER_MS = 15 * 60_000;
 
-export default function OrderDetailPage({ params }: PageProps<"/account/orders/[orderNumber]">) {
+export default function OrderDetailPage({
+  params,
+}: PageProps<"/[locale]/account/orders/[orderNumber]">) {
   return (
     <div className="space-y-6">
       <Link

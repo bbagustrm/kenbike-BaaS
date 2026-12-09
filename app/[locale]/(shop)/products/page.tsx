@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { Container } from "@/components/layout/container";
@@ -15,13 +14,14 @@ import {
   parseProductListParams,
 } from "@/features/catalog";
 import { listCategories, listProducts, priceCeiling } from "@/features/catalog/queries";
+import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
   title: "Produk",
   description: "Sepeda MTB, road bike, sepeda lipat, sparepart, dan aksesoris.",
 };
 
-export default function ProductsPage({ searchParams }: PageProps<"/products">) {
+export default function ProductsPage({ searchParams }: PageProps<"/[locale]/products">) {
   return (
     <Container className="py-10">
       {/* searchParams is request data, so everything reading it sits in Suspense. */}

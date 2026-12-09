@@ -1,8 +1,8 @@
 import { PackageIcon } from "lucide-react";
-import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 

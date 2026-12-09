@@ -1,7 +1,6 @@
 import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -21,11 +20,14 @@ import { listAdminComments } from "@/features/admin/comments/queries";
 import { MasterDetail } from "@/features/admin/components/master-detail";
 import { listProductChoices } from "@/features/admin/reviews/queries";
 import { withSelected } from "@/features/admin/selected-href";
+import { Link } from "@/i18n/navigation";
 import { firstParam } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Komentar · Admin" };
 
-export default async function AdminCommentsPage({ searchParams }: PageProps<"/admin/comments">) {
+export default async function AdminCommentsPage({
+  searchParams,
+}: PageProps<"/[locale]/admin/comments">) {
   const raw = await searchParams;
   const params = parseAdminCommentParams(raw);
   const [{ comments, total, pageCount }, products] = await Promise.all([

@@ -1,7 +1,6 @@
 import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -15,10 +14,13 @@ import {
   parseAdminOrderParams,
 } from "@/features/admin/orders/filters";
 import { listAdminOrders } from "@/features/admin/orders/queries";
+import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = { title: "Pesanan · Admin" };
 
-export default async function AdminOrdersPage({ searchParams }: PageProps<"/admin/orders">) {
+export default async function AdminOrdersPage({
+  searchParams,
+}: PageProps<"/[locale]/admin/orders">) {
   const params = parseAdminOrderParams(await searchParams);
   const { rows, total, pageCount } = await listAdminOrders(params);
   const hasFilters = Boolean(params.filter || params.q || params.from || params.to);

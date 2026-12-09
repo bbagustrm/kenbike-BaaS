@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { Price } from "@/components/shared/price";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,6 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatusBadge } from "@/features/orders";
+import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format";
 import { orderDisplayStatus } from "@/lib/order-status";
 

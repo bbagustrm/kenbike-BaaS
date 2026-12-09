@@ -1,7 +1,6 @@
 import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -10,11 +9,12 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { AdminPageHeader } from "@/features/admin";
 import { UserTable } from "@/features/admin/users/components/user-table";
 import { listAdminUsers, parseAdminUserParams } from "@/features/admin/users/queries";
+import { Link } from "@/i18n/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Pengguna · Admin" };
 
-export default async function AdminUsersPage({ searchParams }: PageProps<"/admin/users">) {
+export default async function AdminUsersPage({ searchParams }: PageProps<"/[locale]/admin/users">) {
   const params = parseAdminUserParams(await searchParams);
   const [me, { users, total, pageCount }] = await Promise.all([
     requireAdmin(),

@@ -12,7 +12,7 @@ import { firstParam } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Alamat" };
 
-export default function AddressesPage({ searchParams }: PageProps<"/account/addresses">) {
+export default function AddressesPage({ searchParams }: PageProps<"/[locale]/account/addresses">) {
   return (
     <Suspense fallback={<Skeleton className="h-48 w-full" />}>
       {searchParams.then((sp) => (

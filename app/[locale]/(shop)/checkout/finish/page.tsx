@@ -1,6 +1,5 @@
 import { CheckCircle2Icon, ClockIcon, XCircleIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -11,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaymentPanel, SnapScript } from "@/features/checkout";
 import { getMyOrderPayment, type PaymentStatus } from "@/features/checkout/queries";
+import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
 import { firstParam } from "@/lib/search";
@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Status pembayaran", robots: { index:
  * Landing page after Snap (also Midtrans' Finish/Unfinish/Error URL). Status
  * comes from the DB: client callbacks are untrusted, only the webhook updates it.
  */
-export default function FinishPage({ searchParams }: PageProps<"/checkout/finish">) {
+export default function FinishPage({ searchParams }: PageProps<"/[locale]/checkout/finish">) {
   return (
     <Container className="max-w-3xl space-y-6 py-10">
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>

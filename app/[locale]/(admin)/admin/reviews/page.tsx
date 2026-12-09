@@ -1,7 +1,6 @@
 import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -22,12 +21,15 @@ import {
 } from "@/features/admin/reviews/params";
 import { listAdminReviews, listProductChoices } from "@/features/admin/reviews/queries";
 import { withSelected } from "@/features/admin/selected-href";
+import { Link } from "@/i18n/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { firstParam } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Ulasan · Admin" };
 
-export default async function AdminReviewsPage({ searchParams }: PageProps<"/admin/reviews">) {
+export default async function AdminReviewsPage({
+  searchParams,
+}: PageProps<"/[locale]/admin/reviews">) {
   const raw = await searchParams;
   const params = parseAdminReviewParams(raw);
   const [admin, { reviews, total, pageCount }, products] = await Promise.all([

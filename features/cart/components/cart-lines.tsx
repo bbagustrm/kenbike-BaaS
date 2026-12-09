@@ -1,11 +1,11 @@
 "use client";
 
 import { ClockIcon, MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import Link from "next/link";
 
 import { Price } from "@/components/shared/price";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/shared/product-image";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 import { MAX_PER_ITEM } from "../items";

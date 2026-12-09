@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { InfoPage } from "@/components/shared/info-page";
 import { StoreContact } from "@/components/shared/store-contact";
+import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
   title: "Kontak",

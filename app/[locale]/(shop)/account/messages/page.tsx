@@ -21,7 +21,7 @@ import { firstParam } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Pesan", robots: { index: false } };
 
-export default function MessagesPage({ searchParams }: PageProps<"/account/messages">) {
+export default function MessagesPage({ searchParams }: PageProps<"/[locale]/account/messages">) {
   return (
     <Suspense fallback={<MessagesSkeleton />}>
       {searchParams.then((sp) => (

@@ -1,10 +1,10 @@
 "use client";
 
 import { Trash2Icon } from "lucide-react";
-import { useRouter } from "next/navigation";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/navigation";
 
 import { deleteProducts } from "../actions";
 

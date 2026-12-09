@@ -1,6 +1,5 @@
 import { PackageIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -20,12 +19,13 @@ import {
   parseOrderFilter,
 } from "@/features/orders";
 import { listMyOrders } from "@/features/orders/queries";
+import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { firstParam } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Pesanan saya" };
 
-export default function OrdersPage({ searchParams }: PageProps<"/account/orders">) {
+export default function OrdersPage({ searchParams }: PageProps<"/[locale]/account/orders">) {
   return (
     <Suspense fallback={<OrdersSkeleton />}>
       {searchParams.then((sp) => (

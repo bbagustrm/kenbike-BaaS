@@ -1,6 +1,5 @@
 import { ChevronLeftIcon, ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +21,7 @@ import {
 import { orderDisplayStatus, StatusBadge } from "@/features/orders";
 import { REFUND_STATUS_LABEL, RefundPanel } from "@/features/refunds";
 import { getRefund } from "@/features/refunds/queries";
+import { Link } from "@/i18n/navigation";
 import { formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Percakapan · Admin" };
@@ -31,7 +31,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default async function AdminConversationPage({
   params,
   searchParams,
-}: PageProps<"/admin/messages/[id]">) {
+}: PageProps<"/[locale]/admin/messages/[id]">) {
   const [{ id }, raw] = await Promise.all([params, searchParams]);
   if (!UUID.test(id)) notFound();
   const inboxParams = parseInboxParams(raw);

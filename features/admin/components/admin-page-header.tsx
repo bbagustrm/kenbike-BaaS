@@ -1,7 +1,7 @@
 import { ChevronLeftIcon } from "lucide-react";
-import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 
 /** Admin page title with an optional back button and a right-side actions slot. */
 export function AdminPageHeader({

@@ -12,7 +12,9 @@ import { listInbox } from "@/features/chat/queries";
 
 export const metadata: Metadata = { title: "Pesan · Admin" };
 
-export default async function AdminMessagesPage({ searchParams }: PageProps<"/admin/messages">) {
+export default async function AdminMessagesPage({
+  searchParams,
+}: PageProps<"/[locale]/admin/messages">) {
   const params = parseInboxParams(await searchParams);
   const { items, next } = await listInbox(params);
 

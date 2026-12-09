@@ -37,7 +37,9 @@ import { orderDisplayStatus } from "@/lib/order-status";
 
 export const metadata: Metadata = { title: "Detail pesanan · Admin" };
 
-export default async function AdminOrderPage({ params }: PageProps<"/admin/orders/[orderNumber]">) {
+export default async function AdminOrderPage({
+  params,
+}: PageProps<"/[locale]/admin/orders/[orderNumber]">) {
   const { orderNumber } = await params;
   const order = await getAdminOrder(decodeURIComponent(orderNumber));
   if (!order) notFound();

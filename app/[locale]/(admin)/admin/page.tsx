@@ -1,6 +1,5 @@
 import { AlertTriangleIcon, ClockIcon, PackageIcon, TruckIcon, Undo2Icon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { Price } from "@/components/shared/price";
 import { buttonVariants } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import { SalesChart } from "@/features/admin/dashboard/components/sales-chart";
 import { getDashboard } from "@/features/admin/dashboard/queries";
 import { AdminOrderTable } from "@/features/admin/orders/components/admin-order-table";
 import { listAdminOrders } from "@/features/admin/orders/queries";
+import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Dashboard · Admin" };
