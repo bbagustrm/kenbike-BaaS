@@ -10,7 +10,8 @@ export type DocumentOrder = {
   createdAt: string;
   paidAt: string | null;
   paymentStatus: PaymentStatus;
-  paymentMethod: string | null;
+  /** Midtrans codes; the invoice names them in the reader's language (paymentMethodLabel). */
+  payment: { type: string | null; channel: string | null } | null;
   customer: { name: string | null; email: string | null };
   address: AddressSnapshot;
   courier: { code: string; service: string };
@@ -42,20 +43,28 @@ export function canDownloadLabel(
   return status === "paid" && shipping !== "cancelled" && shipping !== "returned";
 }
 
-/** "bank_transfer" + "BCA" → "Transfer bank · BCA". */
-export function paymentMethodLabel(type: string | null, channel: string | null): string | null {
-  const TYPES: Record<string, string> = {
-    bank_transfer: "Transfer bank (VA)",
-    echannel: "Mandiri Bill",
-    credit_card: "Kartu kredit/debit",
-    gopay: "GoPay",
-    shopeepay: "ShopeePay",
-    qris: "QRIS",
-    cstore: "Gerai retail",
-    akulaku: "Akulaku",
-    kredivo: "Kredivo",
-  };
-  const name = type ? (TYPES[type] ?? type.replaceAll("_", " ")) : null;
+/** Midtrans payment types with a name in messages (Invoice.paymentTypes). */
+export const PAYMENT_TYPES = [
+  "bank_transfer",
+  "echannel",
+  "credit_card",
+  "gopay",
+  "shopeepay",
+  "qris",
+  "cstore",
+  "akulaku",
+  "kredivo",
+] as const;
+export type PaymentType = (typeof PAYMENT_TYPES)[number];
+
+/** "bank_transfer" + "bca" → "Transfer bank (VA) · BCA"; `typeName` names known types. */
+export function paymentMethodLabel(
+  type: string | null,
+  channel: string | null,
+  typeName: (type: PaymentType) => string,
+): string | null {
+  const known = PAYMENT_TYPES.find((value) => value === type);
+  const name = known ? typeName(known) : (type?.replaceAll("_", " ") ?? null);
   const via = channel?.toUpperCase();
   if (name && via && via !== name.toUpperCase()) return `${name} · ${via}`;
   return name ?? via ?? null;
@@ -72,9 +81,7 @@ export function fromCustomerOrder(
     createdAt: order.createdAt,
     paidAt: order.paidAt,
     paymentStatus: order.paymentStatus,
-    paymentMethod: order.payment
-      ? paymentMethodLabel(order.payment.type, order.payment.channel)
-      : null,
+    payment: order.payment ? { type: order.payment.type, channel: order.payment.channel } : null,
     customer,
     address: order.address,
     courier: order.courier,
@@ -101,7 +108,7 @@ export function fromAdminOrder(order: AdminOrderDetail): DocumentOrder {
     createdAt: order.createdAt,
     paidAt: order.paidAt,
     paymentStatus: order.paymentStatus,
-    paymentMethod: paid ? paymentMethodLabel(paid.type, paid.channel) : null,
+    payment: paid ? { type: paid.type, channel: paid.channel } : null,
     customer: { name: order.customer.name, email: order.customer.email },
     address: order.address,
     courier: order.courier,

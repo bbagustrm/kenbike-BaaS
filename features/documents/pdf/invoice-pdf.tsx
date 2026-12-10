@@ -1,10 +1,15 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import type { useTranslations } from "next-intl";
 
+import type { Locale } from "@/i18n/routing";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import type { StoreInfo } from "@/lib/store-info";
 
-import { type DocumentOrder, formatAddress } from "../data";
+import { type DocumentOrder, formatAddress, paymentMethodLabel } from "../data";
 import "./setup";
+
+/** Invoice translator; the PDF renders outside React context, so it is passed in. */
+export type InvoiceT = ReturnType<typeof useTranslations<"Invoice">>;
 
 const INK = "#111827";
 const MUTED = "#6b7280";
@@ -78,21 +83,37 @@ const s = StyleSheet.create({
   },
 });
 
-export function InvoicePdf({ order, store }: { order: DocumentOrder; store: StoreInfo }) {
+export function InvoicePdf({
+  order,
+  store,
+  t,
+  locale,
+}: {
+  order: DocumentOrder;
+  store: StoreInfo;
+  t: InvoiceT;
+  locale: Locale;
+}) {
   const stamp =
     order.paymentStatus === "refunded"
-      ? { text: "DANA DIKEMBALIKAN", color: "#b45309" }
+      ? { text: t("stamp.refunded"), color: "#b45309" }
       : order.paymentStatus === "refund_pending"
-        ? { text: "DIBATALKAN", color: "#b91c1c" }
-        : { text: "LUNAS", color: "#15803d" };
+        ? { text: t("stamp.cancelled"), color: "#b91c1c" }
+        : { text: t("stamp.paid"), color: "#15803d" };
   const a = order.address;
+  const method =
+    order.payment &&
+    paymentMethodLabel(order.payment.type, order.payment.channel, (type) =>
+      t(`paymentTypes.${type}`),
+    );
+  const contact = [store.email, store.phone].filter(Boolean).join(" / ");
 
   return (
     <Document
       title={`Invoice ${order.orderNumber}`}
       author={store.name}
       creator={store.name}
-      language="id"
+      language={locale}
     >
       <Page size="A4" style={s.page}>
         <View style={s.between}>
@@ -114,35 +135,39 @@ export function InvoicePdf({ order, store }: { order: DocumentOrder; store: Stor
 
         <View style={[s.row, s.section]}>
           <View style={s.col}>
-            <Text style={s.label}>Ditagihkan kepada</Text>
+            <Text style={s.label}>{t("billTo")}</Text>
             <Text style={s.bold}>{order.customer.name ?? a.recipient_name}</Text>
             {order.customer.email && <Text>{order.customer.email}</Text>}
           </View>
           <View style={s.col}>
-            <Text style={s.label}>Dikirim kepada</Text>
+            <Text style={s.label}>{t("shipTo")}</Text>
             <Text style={s.bold}>{a.recipient_name}</Text>
             <Text>{a.phone}</Text>
             <Text>{formatAddress(a)}</Text>
           </View>
           <View style={{ width: 150 }}>
-            <Text style={s.label}>Detail pesanan</Text>
-            <Text>No. pesanan: {order.orderNumber}</Text>
-            <Text>Tanggal: {formatDateTime(order.createdAt)}</Text>
-            {order.paidAt && <Text>Dibayar: {formatDateTime(order.paidAt)}</Text>}
-            {order.paymentMethod && <Text>Metode: {order.paymentMethod}</Text>}
+            <Text style={s.label}>{t("details")}</Text>
+            <Text>{t("orderNumber", { orderNumber: order.orderNumber })}</Text>
+            <Text>{t("date", { date: formatDateTime(order.createdAt, locale) })}</Text>
+            {order.paidAt && (
+              <Text>{t("paidAt", { date: formatDateTime(order.paidAt, locale) })}</Text>
+            )}
+            {method && <Text>{t("method", { method })}</Text>}
             <Text>
-              Kurir: {order.courier.code.toUpperCase()} {order.courier.service.toUpperCase()}
+              {t("courier", {
+                courier: `${order.courier.code.toUpperCase()} ${order.courier.service.toUpperCase()}`,
+              })}
             </Text>
           </View>
         </View>
 
         <View style={s.section}>
           <View style={s.thead} fixed>
-            <Text style={s.cNo}>No</Text>
-            <Text style={s.cItem}>Produk</Text>
-            <Text style={s.cQty}>Qty</Text>
-            <Text style={s.cPrice}>Harga</Text>
-            <Text style={s.cSum}>Subtotal</Text>
+            <Text style={s.cNo}>{t("table.no")}</Text>
+            <Text style={s.cItem}>{t("table.product")}</Text>
+            <Text style={s.cQty}>{t("table.qty")}</Text>
+            <Text style={s.cPrice}>{t("table.price")}</Text>
+            <Text style={s.cSum}>{t("table.subtotal")}</Text>
           </View>
           {order.items.map((item, i) => (
             <View key={i} style={s.tr} wrap={false}>
@@ -164,31 +189,29 @@ export function InvoicePdf({ order, store }: { order: DocumentOrder; store: Stor
 
         <View style={s.totals} wrap={false}>
           <View style={s.totalRow}>
-            <Text style={s.muted}>Subtotal produk</Text>
+            <Text style={s.muted}>{t("itemsSubtotal")}</Text>
             <Text>{formatRupiah(order.subtotal)}</Text>
           </View>
           <View style={s.totalRow}>
-            <Text style={s.muted}>Ongkos kirim</Text>
+            <Text style={s.muted}>{t("shipping")}</Text>
             <Text>{formatRupiah(order.shippingCost)}</Text>
           </View>
           <View style={s.grand}>
-            <Text>Total</Text>
+            <Text>{t("total")}</Text>
             <Text>{formatRupiah(order.total)}</Text>
           </View>
         </View>
 
         {order.note && (
           <View style={s.section} wrap={false}>
-            <Text style={s.label}>Catatan pembeli</Text>
+            <Text style={s.label}>{t("buyerNote")}</Text>
             <Text>{order.note}</Text>
           </View>
         )}
 
         <Text style={s.footer} fixed>
-          Invoice ini dibuat otomatis oleh sistem {store.name} dan sah tanpa tanda tangan.
-          {store.email || store.phone
-            ? ` Pertanyaan: ${[store.email, store.phone].filter(Boolean).join(" / ")}.`
-            : ""}
+          {t("footer", { store: store.name })}
+          {contact ? ` ${t("questions", { contact })}` : ""}
         </Text>
       </Page>
     </Document>
