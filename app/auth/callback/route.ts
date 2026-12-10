@@ -1,5 +1,7 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { after, type NextRequest, NextResponse } from "next/server";
 
+import { saveAccountLanguage } from "@/features/auth/language";
+import { localeFromPathname, routing } from "@/i18n/routing";
 import { loginErrorPath, safeNextPath } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,8 +18,13 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next, origin));
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      // The language the sign-in started in becomes the account's email language.
+      const locale = localeFromPathname(next) ?? routing.defaultLocale;
+      after(() => saveAccountLanguage(data.user.id, locale, data.user.user_metadata));
+      return NextResponse.redirect(new URL(next, origin));
+    }
   }
 
   return NextResponse.redirect(new URL(loginErrorPath(next), origin));

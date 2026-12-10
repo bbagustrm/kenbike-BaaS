@@ -2,10 +2,12 @@
 
 import type { AuthError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { getPathname, redirect } from "@/i18n/navigation";
 import type { ActionState } from "@/lib/action-state";
+import { ACCOUNT_LANGUAGE_KEY } from "@/lib/auth/language";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { publicEnv } from "@/lib/env/public";
 import { log } from "@/lib/log";
@@ -15,6 +17,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formDataToObject, withoutSecrets } from "@/lib/validation";
 
+import { saveAccountLanguage } from "./language";
 import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schemas";
 
 /**
@@ -68,7 +71,7 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
   if (!parsed.success) return validationError(parsed.error, values);
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     return {
       status: "error",
@@ -77,7 +80,10 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
     };
   }
 
-  redirect({ href: safeNextPath(formData.get("next")), locale: await getLocale() });
+  const locale = await getLocale();
+  // Emails follow the language last used on the site; after() keeps it off the redirect.
+  after(() => saveAccountLanguage(data.user.id, locale, data.user.user_metadata));
+  redirect({ href: safeNextPath(formData.get("next")), locale });
 }
 
 export async function signUp(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -90,7 +96,8 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { full_name: parsed.data.fullName },
+      // Read by the confirmation email template ({{ .Data.language }}) and our own emails.
+      data: { full_name: parsed.data.fullName, [ACCOUNT_LANGUAGE_KEY]: await getLocale() },
       emailRedirectTo: await callbackUrl(safeNextPath(formData.get("next"))),
     },
   });

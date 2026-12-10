@@ -1,5 +1,6 @@
+{{ $en := eq .Data.language "en" }}
 <!doctype html>
-<html lang="id">
+<html lang="{{ if $en }}en{{ else }}id{{ end }}">
   <body
     style="
       margin: 0;
@@ -29,19 +30,21 @@
             </tr>
             <tr>
               <td style="font-size: 18px; font-weight: bold; padding-bottom: 12px">
-                Konfirmasi perubahan email
+                {{ if $en }}Confirm your email change{{ else }}Konfirmasi perubahan email{{ end }}
               </td>
             </tr>
             <tr>
               <td style="font-size: 14px; line-height: 22px; color: #404040; padding-bottom: 24px">
-                Konfirmasi perubahan email akun KenBike dari <strong>{{ .Email }}</strong> menjadi
-                <strong>{{ .NewEmail }}</strong>.
+                {{ if $en }}Confirm changing your KenBike account email from
+                <strong>{{ .Email }}</strong> to <strong>{{ .NewEmail }}</strong>.{{ else
+                }}Konfirmasi perubahan email akun KenBike dari <strong>{{ .Email }}</strong> menjadi
+                <strong>{{ .NewEmail }}</strong>.{{ end }}
               </td>
             </tr>
             <tr>
               <td style="padding-bottom: 24px">
                 <a
-                  href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email_change&amp;next=/account"
+                  href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email_change&amp;next={{ if $en }}/en/account{{ else }}/account{{ end }}"
                   style="
                     display: inline-block;
                     background: #171717;
@@ -52,13 +55,15 @@
                     padding: 12px 20px;
                     border-radius: 8px;
                   "
-                  >Konfirmasi email baru</a
+                  >{{ if $en }}Confirm new email{{ else }}Konfirmasi email baru{{ end }}</a
                 >
               </td>
             </tr>
             <tr>
               <td style="font-size: 12px; line-height: 18px; color: #737373">
-                Jika kamu tidak meminta perubahan ini, segera ganti password akunmu.
+                {{ if $en }}If you didn’t request this change, change your account password right
+                away.{{ else }}Jika kamu tidak meminta perubahan ini, segera ganti password
+                akunmu.{{ end }}
               </td>
             </tr>
           </table>

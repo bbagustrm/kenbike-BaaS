@@ -30,6 +30,14 @@ export function LocaleSwitcher() {
     if (!isLocale(next) || next === locale) return;
     // Read by proxy.ts, so Indonesian links (shared, bookmarked) open in this language too.
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
+    // A signed-in account's emails follow the language too. keepalive lets the request
+    // finish while the page reloads; the server ignores it for guests.
+    void fetch("/api/account/language", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ locale: next }),
+      keepalive: true,
+    }).catch(() => {});
     const { pathname, search, hash } = window.location;
     const target = getPathname({ href: stripLocalePrefix(pathname), locale: next });
     // Full load: the root layout (<html lang>, messages) changes with the locale anyway.
