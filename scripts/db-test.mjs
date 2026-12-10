@@ -10,6 +10,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { parseQueryRows } from "./db-test-output.mjs";
+
 const TESTS_DIR = "supabase/tests";
 const filter = process.argv[2];
 
@@ -52,15 +54,14 @@ try {
 
     console.log(`\n▶ ${file}`);
     const out = res.stdout ?? "";
-    const start = out.indexOf("{");
-    if (res.status !== 0 || start === -1) {
+    const rows = res.status === 0 ? parseQueryRows(out) : null;
+    if (!rows) {
       console.log(`  ✗ gagal dijalankan\n${res.stderr || out}`);
       failed++;
       total++;
       continue;
     }
 
-    const rows = JSON.parse(out.slice(start)).rows ?? [];
     for (const row of rows) {
       total++;
       if (row.ok) {
