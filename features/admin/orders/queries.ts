@@ -93,7 +93,7 @@ export type AdminOrderDetail = {
   total: number;
   courier: { code: string; service: string };
   customerNote: string | null;
-  customer: { id: string; name: string | null; email: string | null; phone: string | null };
+  customer: { id: string; name: string | null; email: string | null };
   address: AddressSnapshot;
   items: {
     sku: string | null;
@@ -144,7 +144,7 @@ export async function getAdminOrder(orderNumber: string): Promise<AdminOrderDeta
       `id, order_number, created_at, paid_at, expires_at, payment_status, shipping_status,
        attention_reason, subtotal, shipping_cost, total_amount, courier_code, courier_service,
        customer_note, shipping_address_snapshot, profile_id,
-       customer:profiles (full_name, phone),
+       customer:profiles (full_name),
        items:order_items (quantity, price_at_purchase, product_name_snapshot,
          variant_label_snapshot, image_url_snapshot, weight_gram_snapshot, created_at,
          variant:product_variants (sku)),
@@ -181,7 +181,6 @@ export async function getAdminOrder(orderNumber: string): Promise<AdminOrderDeta
       id: o.profile_id,
       name: o.customer?.full_name ?? null,
       email: user.user?.email ?? null,
-      phone: o.customer?.phone ?? null,
     },
     address: o.shipping_address_snapshot as unknown as AddressSnapshot,
     items: [...o.items].sort(byTime).map((i) => ({

@@ -253,9 +253,6 @@ export default async function AdminOrderPage({
             <CardContent className="space-y-1 text-sm">
               <p className="font-medium">{order.customer.name ?? "—"}</p>
               <p className="text-muted-foreground">{order.customer.email ?? "—"}</p>
-              {order.customer.phone && (
-                <p className="text-muted-foreground">{order.customer.phone}</p>
-              )}
               {order.customerNote && (
                 <p className="mt-2 rounded-lg bg-muted/50 p-2">
                   <span className="text-xs text-muted-foreground">{t("detail.buyerNote")} </span>

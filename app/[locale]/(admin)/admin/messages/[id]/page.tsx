@@ -86,9 +86,6 @@ export default async function AdminConversationPage({
             <p className="text-sm">
               {conversation.customerName ?? t("buyer")}
               {email && <span className="text-muted-foreground"> · {email}</span>}
-              {conversation.customerPhone && (
-                <span className="text-muted-foreground"> · {conversation.customerPhone}</span>
-              )}
             </p>
             {order && (
               <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">

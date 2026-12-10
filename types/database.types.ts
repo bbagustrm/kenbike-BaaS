@@ -926,7 +926,6 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
-          phone: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
         }
@@ -935,7 +934,6 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
-          phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
         }
@@ -944,7 +942,6 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
-          phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
         }
@@ -1531,7 +1528,6 @@ export type Database = {
           id: string
           last_sign_in_at: string
           order_count: number
-          phone: string
           role: Database["public"]["Enums"]["user_role"]
           total_count: number
         }[]

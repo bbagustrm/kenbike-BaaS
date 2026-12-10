@@ -23,7 +23,6 @@ type ConversationDetail = {
   status: ConversationStatus;
   customerId: string;
   customerName: string | null;
-  customerPhone: string | null;
   order: {
     id: string;
     orderNumber: string;
@@ -41,7 +40,7 @@ export async function getConversation(id: string): Promise<ConversationDetail | 
     .from("conversations")
     .select(
       `id, subject, status, customer_id, created_at,
-       customer:profiles (full_name, phone),
+       customer:profiles (full_name),
        order:orders (id, order_number, payment_status, shipping_status, total_amount)`,
     )
     .eq("id", id)
@@ -54,7 +53,6 @@ export async function getConversation(id: string): Promise<ConversationDetail | 
     status: data.status,
     customerId: data.customer_id,
     customerName: data.customer?.full_name ?? null,
-    customerPhone: data.customer?.phone ?? null,
     order: data.order
       ? {
           id: data.order.id,

@@ -18,7 +18,7 @@ export type PaymentResult =
   | { ok: true; orderNumber: string; token: string }
   | { ok: false; orderNumber?: string; message: string };
 
-type PaymentCustomer = { name: string; email?: string; phone?: string };
+type PaymentCustomer = { name: string; email?: string };
 
 /** Don't reuse a Snap token with less time left than this. */
 const REUSE_MIN_MS = 2 * 60_000;
@@ -131,7 +131,8 @@ export async function preparePayment(
       customer: {
         firstName: customer.name,
         email: customer.email,
-        phone: customer.phone ?? address?.phone,
+        // Profiles hold no phone; the recipient's number is the only one on file.
+        phone: address?.phone,
       },
       expiry: { start: now, durationMinutes: expiry.durationMinutes },
       finishUrl: `${publicEnv.NEXT_PUBLIC_SITE_URL}/checkout/finish?order=${encodeURIComponent(orderNumber)}`,

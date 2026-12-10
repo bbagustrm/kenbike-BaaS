@@ -70,7 +70,6 @@ Table profiles {
   full_name text [note: 'Diisi awal dari raw_user_meta_data (full_name/name dari Google) — hanya untuk tampilan, BUKAN otorisasi']
   avatar_url text [note: 'Dari Google OAuth (picture), nullable']
   role user_role [not null, default: 'customer', note: 'Tidak boleh diubah user sendiri (lihat RLS-POLICIES.md). Admin pertama di-set manual via SQL Editor']
-  phone text
   created_at timestamptz [default: `now()`]
   updated_at timestamptz [default: `now()`]
 

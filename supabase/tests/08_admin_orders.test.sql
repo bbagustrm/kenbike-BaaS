@@ -43,6 +43,8 @@ select pg_temp.check('admin_list_users: filter role admin',
   (select bool_and(role = 'admin') from public.admin_list_users(null, 'admin')));
 select pg_temp.eq('admin_list_users: total_count konsisten dengan limit',
   (select count(*) from public.admin_list_users(null, null, 1)), 1::bigint);
+select pg_temp.throws('admin_list_users: tidak mengembalikan nomor HP profil',
+  'select phone from public.admin_list_users()', '42703');
 
 select pg_temp.check('dashboard: omzet mencakup order lunas hari ini',
   (public.admin_dashboard_stats(7) ->> 'revenue')::bigint >= 12900000 + 25000);
