@@ -35,6 +35,7 @@ import { ClientMessages } from "@/i18n/client-messages";
 import { isEmptyDoc } from "@/features/rich-text/document";
 import { getPathname, Link } from "@/i18n/navigation";
 import { publicEnv } from "@/lib/env/public";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { productImageUrl } from "@/lib/product-images";
 
 /** Products prerendered at build; others render on first request. */
@@ -230,8 +231,7 @@ function ProductJsonLd({ product }: { product: ProductDetail }) {
   return (
     <script
       type="application/ld+json"
-      // Escape "<" so DB text cannot close the <script> tag.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
   );
 }
