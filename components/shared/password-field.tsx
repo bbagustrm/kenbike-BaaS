@@ -86,7 +86,7 @@ export function PasswordField({
                   <CircleIcon className="size-3.5" aria-hidden="true" />
                 )}
                 {rule.label}
-                <span className="sr-only">{ok ? "(terpenuhi)" : "(belum terpenuhi)"}</span>
+                <span className="sr-only">{ok ? t("ruleMet") : t("ruleNotMet")}</span>
               </li>
             );
           })}

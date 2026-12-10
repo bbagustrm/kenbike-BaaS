@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageSquarePlusIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -24,6 +25,7 @@ import { MAX_MESSAGE_LENGTH } from "../schemas";
 
 /** Buyer: start a general chat (e.g. stock/size questions); redirects to it on success. */
 export function NewConversationDialog({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  const t = useTranslations("Chat");
   const id = useId();
   const [open, setOpen] = useState(defaultOpen);
   const [pending, startTransition] = useTransition();
@@ -37,7 +39,7 @@ export function NewConversationDialog({ defaultOpen = false }: { defaultOpen?: b
     >
       <DialogTrigger render={<Button />}>
         <MessageSquarePlusIcon />
-        Pesan baru
+        {t("newMessage")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <form
@@ -56,26 +58,23 @@ export function NewConversationDialog({ defaultOpen = false }: { defaultOpen?: b
           }}
         >
           <DialogHeader>
-            <DialogTitle>Kirim pesan ke KenBike</DialogTitle>
-            <DialogDescription>
-              Tanya stok, ukuran sepeda, atau hal lain. Untuk pertanyaan soal pesanan, buka chat
-              dari detail pesanannya.
-            </DialogDescription>
+            <DialogTitle>{t("newTitle")}</DialogTitle>
+            <DialogDescription>{t("newDescription")}</DialogDescription>
           </DialogHeader>
           <FieldGroup className="gap-3">
             <Field>
-              <FieldLabel htmlFor={`${id}-subject`}>Topik</FieldLabel>
+              <FieldLabel htmlFor={`${id}-subject`}>{t("subject")}</FieldLabel>
               <Input
                 id={`${id}-subject`}
                 name="subject"
                 required
                 minLength={3}
                 maxLength={120}
-                placeholder="mis. Ukuran frame untuk tinggi 170 cm"
+                placeholder={t("subjectPlaceholder")}
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor={`${id}-body`}>Pesan</FieldLabel>
+              <FieldLabel htmlFor={`${id}-body`}>{t("body")}</FieldLabel>
               <Textarea
                 id={`${id}-body`}
                 name="body"
@@ -88,7 +87,7 @@ export function NewConversationDialog({ defaultOpen = false }: { defaultOpen?: b
           <DialogFooter>
             <Button type="submit" disabled={pending}>
               {pending && <Spinner />}
-              Kirim
+              {t("send")}
             </Button>
           </DialogFooter>
         </form>

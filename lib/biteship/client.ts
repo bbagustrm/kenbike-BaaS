@@ -9,13 +9,23 @@ import type { Area, BiteshipArea, BiteshipPricing, RateItem, ShippingRate } from
 const BASE_URL = "https://api.biteship.com";
 const TIMEOUT_MS = 10_000;
 
+/** Why a Biteship call failed; pages show ServerError.shipping.<reason>. */
+export type BiteshipFailure = "timeout" | "unreachable" | "failed";
+
+// Indonesian text for callers not translated yet (admin shipments, refunds).
+const FAILURE_TEXT: Record<BiteshipFailure, string> = {
+  timeout: "Layanan pengiriman tidak merespons. Coba lagi.",
+  unreachable: "Gagal menghubungi layanan pengiriman.",
+  failed: "Layanan pengiriman sedang bermasalah. Coba lagi.",
+};
+
 /** Biteship error with a message safe to show users. */
 export class BiteshipError extends Error {
   constructor(
-    message: string,
+    readonly reason: BiteshipFailure,
     readonly code?: number,
   ) {
-    super(message);
+    super(FAILURE_TEXT[reason]);
     this.name = "BiteshipError";
   }
 }
@@ -35,11 +45,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     });
   } catch (error) {
     const timeout = error instanceof DOMException && error.name === "TimeoutError";
-    throw new BiteshipError(
-      timeout
-        ? "Layanan pengiriman tidak merespons. Coba lagi."
-        : "Gagal menghubungi layanan pengiriman.",
-    );
+    throw new BiteshipError(timeout ? "timeout" : "unreachable");
   }
 
   const body = (await res.json().catch(() => null)) as
@@ -52,7 +58,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       code: body?.code,
       error: body?.error,
     });
-    throw new BiteshipError("Layanan pengiriman sedang bermasalah. Coba lagi.", body?.code);
+    throw new BiteshipError("failed", body?.code);
   }
   return body;
 }

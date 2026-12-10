@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { validationT } from "@/i18n/testing";
+
 import {
   hasQuickText,
   isOwnReviewPhotoPath,
@@ -13,10 +15,15 @@ const FILE = "0a1b2c3d-aaaa-4bbb-8ccc-ddddeeeeffff";
 
 describe("reviewSchema", () => {
   it("bintang wajib, teks opsional", () => {
-    expect(reviewSchema.safeParse({ rating: 0, body: "", photoPaths: [] }).success).toBe(false);
-    expect(reviewSchema.parse({ rating: 5, body: "  ", photoPaths: [] }).body).toBe("");
     expect(
-      reviewSchema.safeParse({ rating: 5, body: "", photoPaths: Array(6).fill("x") }).success,
+      reviewSchema(validationT).safeParse({ rating: 0, body: "", photoPaths: [] }).success,
+    ).toBe(false);
+    expect(reviewSchema(validationT).parse({ rating: 5, body: "  ", photoPaths: [] }).body).toBe(
+      "",
+    );
+    expect(
+      reviewSchema(validationT).safeParse({ rating: 5, body: "", photoPaths: Array(6).fill("x") })
+        .success,
     ).toBe(false);
   });
 });

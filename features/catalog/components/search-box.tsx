@@ -51,7 +51,8 @@ export function SearchBox({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, {
+        const qs = new URLSearchParams({ q: term, locale });
+        const res = await fetch(`/api/search?${qs}`, {
           signal: controller.signal,
         });
         if (res.ok) setFetched({ term, data: (await res.json()) as SearchSuggestions });
@@ -63,7 +64,7 @@ export function SearchBox({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [term]);
+  }, [term, locale]);
 
   // Close when clicking outside.
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { PackageIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -23,7 +24,10 @@ import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { firstParam } from "@/lib/search";
 
-export const metadata: Metadata = { title: "Pesanan saya" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Orders");
+  return { title: t("metaTitle") };
+}
 
 export default function OrdersPage({ searchParams }: PageProps<"/[locale]/account/orders">) {
   return (
@@ -40,7 +44,10 @@ export default function OrdersPage({ searchParams }: PageProps<"/[locale]/accoun
 
 async function Orders({ filter, page }: { filter?: OrderFilter; page: number }) {
   await requireUser("/account/orders");
-  const { orders, total, pageCount } = await listMyOrders({ filter, page });
+  const [{ orders, total, pageCount }, t] = await Promise.all([
+    listMyOrders({ filter, page }),
+    getTranslations("Orders"),
+  ]);
 
   return (
     <div className="space-y-4">
@@ -51,16 +58,14 @@ async function Orders({ filter, page }: { filter?: OrderFilter; page: number }) 
             <EmptyMedia variant="icon">
               <PackageIcon />
             </EmptyMedia>
-            <EmptyTitle>
-              {filter ? "Tidak ada pesanan dengan status ini" : "Belum ada pesanan"}
-            </EmptyTitle>
+            <EmptyTitle>{filter ? t("emptyFilteredTitle") : t("emptyTitle")}</EmptyTitle>
             <EmptyDescription>
-              {filter ? "Coba filter lain." : "Pesanan yang kamu buat akan muncul di sini."}
+              {filter ? t("emptyFilteredDescription") : t("emptyDescription")}
             </EmptyDescription>
           </EmptyHeader>
           {!filter && (
             <Link href="/products" className={buttonVariants()}>
-              Mulai belanja
+              {t("startShopping")}
             </Link>
           )}
         </Empty>
@@ -68,9 +73,9 @@ async function Orders({ filter, page }: { filter?: OrderFilter; page: number }) 
         <OrderList orders={orders} />
       )}
       {pageCount > 1 && (
-        <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
+        <nav aria-label={t("pagination")} className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">
-            {total} pesanan · halaman {page} dari {pageCount}
+            {t("pageInfo", { total, page, pages: pageCount })}
           </span>
           <div className="flex gap-2">
             {page > 1 && (
@@ -78,7 +83,7 @@ async function Orders({ filter, page }: { filter?: OrderFilter; page: number }) 
                 href={ordersHref(filter, page - 1)}
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
-                Sebelumnya
+                {t("previous")}
               </Link>
             )}
             {page < pageCount && (
@@ -86,7 +91,7 @@ async function Orders({ filter, page }: { filter?: OrderFilter; page: number }) 
                 href={ordersHref(filter, page + 1)}
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
-                Berikutnya
+                {t("next")}
               </Link>
             )}
           </div>

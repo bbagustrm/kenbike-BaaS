@@ -2,6 +2,7 @@
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -18,6 +19,7 @@ export function PhotoLightbox({
   state: LightboxState;
   onChange: (state: LightboxState) => void;
 }) {
+  const t = useTranslations("Reviews");
   const photos = state?.photos ?? [];
   const index = state?.index ?? 0;
   const go = (delta: number) =>
@@ -33,13 +35,13 @@ export function PhotoLightbox({
         }}
       >
         <DialogTitle className="sr-only">
-          Foto ulasan {index + 1} dari {photos.length}
+          {t("photoTitle", { index: index + 1, total: photos.length })}
         </DialogTitle>
         {photos[index] && (
           <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted sm:aspect-[4/3]">
             <Image
               src={reviewPhotoUrl(photos[index])}
-              alt={`Foto ulasan ${index + 1}`}
+              alt={t("photoAlt", { index: index + 1 })}
               fill
               sizes="(min-width: 768px) 768px, 100vw"
               className="object-contain"
@@ -48,13 +50,18 @@ export function PhotoLightbox({
         )}
         {photos.length > 1 && (
           <div className="flex items-center justify-between px-1 pb-1">
-            <Button variant="ghost" size="icon" onClick={() => go(-1)} aria-label="Foto sebelumnya">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => go(-1)}
+              aria-label={t("previousPhoto")}
+            >
               <ChevronLeftIcon />
             </Button>
             <span className="text-sm text-muted-foreground tabular-nums">
               {index + 1} / {photos.length}
             </span>
-            <Button variant="ghost" size="icon" onClick={() => go(1)} aria-label="Foto berikutnya">
+            <Button variant="ghost" size="icon" onClick={() => go(1)} aria-label={t("nextPhoto")}>
               <ChevronRightIcon />
             </Button>
           </div>

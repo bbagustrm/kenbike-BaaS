@@ -1,6 +1,7 @@
 "use client";
 
 import { FileTextIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -17,6 +18,7 @@ export function InvoiceButton({
   admin?: boolean;
   size?: "default" | "sm";
 }) {
+  const t = useTranslations("Orders");
   const { pending, download } = useDownload();
   const base = admin ? "/api/admin/orders" : "/api/orders";
   return (
@@ -29,7 +31,7 @@ export function InvoiceButton({
       }
     >
       {pending ? <Spinner /> : <FileTextIcon />}
-      Unduh invoice
+      {t("downloadInvoice")}
     </Button>
   );
 }

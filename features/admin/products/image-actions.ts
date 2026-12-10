@@ -100,7 +100,7 @@ export async function addProductImages(input: unknown): Promise<ActionState> {
   if (error) {
     // Don't leave orphaned files in Storage.
     await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove(images.map((img) => img.path));
-    return { status: "error", message: dbErrorMessage(error) };
+    return { status: "error", message: await dbErrorMessage(error) };
   }
 
   await invalidate(productId);
@@ -146,7 +146,7 @@ export async function updateProductImage(input: unknown): Promise<ActionState> {
     .eq("id", id)
     .select("product_id")
     .maybeSingle();
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   if (!data) return { status: "error", message: "Foto tidak ditemukan." };
 
   await invalidate(data.product_id);
@@ -174,7 +174,7 @@ export async function reorderProductImages(input: unknown): Promise<ActionState>
     ),
   );
   const failed = results.find((r) => r.error);
-  if (failed?.error) return { status: "error", message: dbErrorMessage(failed.error) };
+  if (failed?.error) return { status: "error", message: await dbErrorMessage(failed.error) };
 
   await invalidate(productId);
   return { status: "success", message: "Urutan foto disimpan." };
@@ -192,7 +192,7 @@ export async function deleteProductImage(id: string): Promise<ActionState> {
     .eq("id", id)
     .select("product_id, storage_path")
     .maybeSingle();
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   if (!data) return { status: "error", message: "Foto tidak ditemukan." };
 
   // The row is gone; a failed file delete only leaves an orphan.

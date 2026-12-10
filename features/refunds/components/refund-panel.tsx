@@ -1,11 +1,12 @@
 import { AlertTriangleIcon, ExternalLinkIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 
 import type { Refund } from "../queries";
-import { REFUND_STATUS_LABEL } from "../schemas";
+import { cancelReasonKey } from "../schemas";
 import { CompleteRefundDialog } from "./complete-refund-dialog";
 import { RefundAccountDialog } from "./refund-account-dialog";
 
@@ -19,60 +20,62 @@ export function RefundPanel({
   refund: Refund;
   admin?: boolean;
 }) {
+  const t = useTranslations("Refunds");
+  const locale = useLocale();
   const done = refund.status === "completed";
   const overdue = admin && refund.accountOverdue;
+  const reasonKey = cancelReasonKey(refund.reason);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Refund</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <CardAction>
-          <Badge variant={done ? "secondary" : "outline"}>
-            {REFUND_STATUS_LABEL[refund.status]}
-          </Badge>
+          <Badge variant={done ? "secondary" : "outline"}>{t(`status.${refund.status}`)}</Badge>
         </CardAction>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {overdue && (
           <p className="flex items-start gap-2 rounded-lg bg-amber-500/10 p-2 text-amber-700 dark:text-amber-400">
             <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Rekening belum diisi lebih dari 2 hari. Ingatkan pembeli lewat chat.
+            {t("overdue")}
           </p>
         )}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt className="text-muted-foreground">Nominal</dt>
+          <dt className="text-muted-foreground">{t("amount")}</dt>
           <dd className="font-medium">{formatRupiah(refund.amount)}</dd>
-          <dt className="text-muted-foreground">Alasan</dt>
-          <dd>{refund.reason}</dd>
-          <dt className="text-muted-foreground">Dibatalkan</dt>
+          <dt className="text-muted-foreground">{t("reason")}</dt>
+          <dd>{reasonKey ? t(`reasons.${reasonKey}`) : refund.reason}</dd>
+          <dt className="text-muted-foreground">{t("cancelledLabel")}</dt>
           <dd>
-            {formatDateTime(refund.createdAt)} oleh{" "}
-            {refund.requestedBy === "admin" ? "admin" : "pembeli"}
+            {t("cancelledBy", {
+              date: formatDateTime(refund.createdAt, locale),
+              actor: refund.requestedBy,
+            })}
           </dd>
         </dl>
 
         <div className="rounded-lg bg-muted/50 p-3">
-          <p className="text-xs text-muted-foreground">Rekening tujuan</p>
+          <p className="text-xs text-muted-foreground">{t("destination")}</p>
           {refund.account ? (
             <p>
               <span className="font-medium">{refund.account.bankName}</span>{" "}
               <span className="font-mono">{refund.account.accountNumber}</span>
               <br />
-              a.n. {refund.account.accountHolder}
+              {t("holder", { name: refund.account.accountHolder })}
             </p>
           ) : (
             <p className="text-muted-foreground">
-              Belum diisi.{" "}
-              {admin
-                ? "Minta pembeli mengisinya, atau isi sendiri dari percakapan chat."
-                : "Isi agar dana bisa kami transfer."}
+              {t("notFilled")} {admin ? t("notFilledAdmin") : t("notFilledBuyer")}
             </p>
           )}
         </div>
 
         {done ? (
           <div className="space-y-1">
-            <p>Diselesaikan {refund.processedAt && formatDateTime(refund.processedAt)}</p>
+            {refund.processedAt && (
+              <p>{t("completedAt", { date: formatDateTime(refund.processedAt, locale) })}</p>
+            )}
             {refund.note && <p className="text-muted-foreground">{refund.note}</p>}
             {refund.proofUrl && (
               <a
@@ -81,7 +84,7 @@ export function RefundPanel({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 underline underline-offset-4"
               >
-                Lihat bukti transfer
+                {t("viewProof")}
                 <ExternalLinkIcon className="size-3.5" />
               </a>
             )}

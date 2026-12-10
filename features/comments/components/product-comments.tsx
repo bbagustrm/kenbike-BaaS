@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageCircleIcon, ReplyIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -39,6 +40,7 @@ export function ProductComments({
   productId: string;
   productPath: string;
 }) {
+  const t = useTranslations("Comments");
   const [state, setState] = useState<ListState>({ comments: [], next: null, status: "loading" });
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -114,7 +116,7 @@ export function ProductComments({
     <div className="space-y-6">
       <CommentComposer
         productId={productId}
-        placeholder="Tanya soal produk ini…"
+        placeholder={t("placeholder")}
         onFocusGuest={requireLogin}
         onNeedsLogin={() => setLoginOpen(true)}
         onPosted={(comment) =>
@@ -125,7 +127,7 @@ export function ProductComments({
       {state.status !== "loading" && state.comments.length === 0 && state.status !== "error" && (
         <div className="flex flex-col items-center gap-2 py-4 text-center text-muted-foreground">
           <MessageCircleIcon className="size-8" aria-hidden="true" />
-          <p>Belum ada komentar. Jadilah yang pertama bertanya!</p>
+          <p>{t("empty")}</p>
         </div>
       )}
 
@@ -147,7 +149,7 @@ export function ProductComments({
                 <CommentComposer
                   productId={productId}
                   parentId={comment.id}
-                  placeholder={`Balas ${comment.authorName}…`}
+                  placeholder={t("replyPlaceholder", { name: comment.authorName })}
                   autoFocus
                   onCancel={() => setReplyTo(null)}
                   onFocusGuest={requireLogin}
@@ -173,7 +175,7 @@ export function ProductComments({
                 }}
               >
                 <ReplyIcon />
-                Balas
+                {t("reply")}
               </Button>
             )}
           </li>
@@ -181,9 +183,7 @@ export function ProductComments({
       </ul>
 
       {state.status === "error" && (
-        <p className="text-sm text-muted-foreground">
-          Gagal memuat komentar. Tutup lalu buka lagi.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("loadFailed")}</p>
       )}
       <div ref={sentinel} aria-hidden="true" className="h-px" />
       {state.status === "loading" && (
@@ -202,18 +202,20 @@ export function ProductComments({
 }
 
 function CommentBody({ comment }: { comment: CommentReply }) {
+  const t = useTranslations("Comments");
+  const locale = useLocale();
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-medium">{comment.authorName}</span>
         {comment.authorIsAdmin && (
           <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
-            Admin
+            {t("admin")}
           </Badge>
         )}
         {comment.createdAt && (
           <time dateTime={comment.createdAt} className="text-xs text-muted-foreground">
-            {formatDateTime(comment.createdAt)}
+            {formatDateTime(comment.createdAt, locale)}
           </time>
         )}
       </div>
@@ -249,6 +251,8 @@ function CommentComposer({
   onNeedsLogin: () => void;
   onPosted: (comment: CommentReply) => void;
 }) {
+  const t = useTranslations("Comments");
+  const tc = useTranslations("Common");
   const [body, setBody] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -290,12 +294,12 @@ function CommentComposer({
       <div className="flex justify-end gap-2">
         {onCancel && (
           <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={pending}>
-            Batal
+            {tc("cancel")}
           </Button>
         )}
         <Button type="submit" size="sm" disabled={pending || !body.trim()}>
           {pending && <Spinner />}
-          {parentId ? "Balas" : "Kirim komentar"}
+          {parentId ? t("reply") : t("send")}
         </Button>
       </div>
     </form>

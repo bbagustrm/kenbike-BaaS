@@ -52,7 +52,7 @@ export async function saveProduct(
       p_product_id: productId,
       payload,
     });
-    if (error) return { status: "error", message: dbErrorMessage(error) };
+    if (error) return { status: "error", message: await dbErrorMessage(error) };
 
     // Existing variant stock is applied as a delta from the loaded value, so sales
     // made while the admin edits are not overwritten.
@@ -63,7 +63,7 @@ export async function saveProduct(
         p_delta: delta,
         p_reason: "Diubah dari form produk",
       });
-      if (stockError) failed.push(dbErrorMessage(stockError));
+      if (stockError) failed.push(await dbErrorMessage(stockError));
     }
 
     invalidateProduct(before?.slug, parsed.data.slug);
@@ -79,7 +79,7 @@ export async function saveProduct(
   }
 
   const { data: newId, error } = await supabase.rpc("admin_create_product", { payload });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   invalidateProduct(parsed.data.slug);
   const { data: created } = await supabase
     .from("product_variants")
@@ -104,7 +104,7 @@ export async function setProductActive(productId: string, isActive: boolean): Pr
     .eq("id", productId)
     .select("slug")
     .maybeSingle();
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   if (!data) return { status: "error", message: "Produk tidak ditemukan." };
 
   invalidateProduct(data.slug);
@@ -134,7 +134,7 @@ export async function deleteProducts(
   const { data: paths, error } = await supabase.rpc("admin_delete_products", {
     p_product_ids: ids,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
 
   if (paths && paths.length > 0) {
     const { error: storageError } = await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove(paths);
@@ -186,7 +186,7 @@ export async function adjustStock(input: unknown): Promise<ActionState> {
     p_delta: parsed.data.delta,
     p_reason: parsed.data.reason,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
 
   // Public stock is uncached, so re-rendering the admin page is enough.
   refresh();

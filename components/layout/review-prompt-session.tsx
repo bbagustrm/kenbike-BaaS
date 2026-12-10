@@ -1,4 +1,5 @@
 import { ReviewPrompt } from "@/features/reviews/components/review-prompt";
+import { ClientMessages } from "@/i18n/client-messages";
 import { listPendingReviewOrders } from "@/features/reviews/queries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { log } from "@/lib/log";
@@ -15,5 +16,10 @@ export async function ReviewPromptSession() {
     return [];
   });
   if (orders.length === 0) return null;
-  return <ReviewPrompt orders={orders} userId={user.id} />;
+  // The form's messages ship only to buyers who actually see the prompt.
+  return (
+    <ClientMessages namespaces={["ReviewForm"]}>
+      <ReviewPrompt orders={orders} userId={user.id} />
+    </ClientMessages>
+  );
 }

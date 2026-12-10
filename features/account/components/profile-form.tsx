@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { FormAlert } from "@/components/shared/form-alert";
@@ -17,16 +18,24 @@ type ProfileFormProps = {
 };
 
 export function ProfileForm({ email, fullName }: ProfileFormProps) {
+  const t = useTranslations("Account");
   const [state, action, pending] = useActionState(updateProfile, initialActionState);
 
   return (
     <form action={action} noValidate className="max-w-md">
       <FieldGroup>
         <FormAlert state={state} />
-        <FormField name="email" label="Email" type="email" value={email ?? ""} readOnly disabled />
+        <FormField
+          name="email"
+          label={t("email")}
+          type="email"
+          value={email ?? ""}
+          readOnly
+          disabled
+        />
         <FormField
           name="fullName"
-          label="Nama lengkap"
+          label={t("fullName")}
           autoComplete="name"
           required
           defaultValue={state.values?.fullName ?? fullName ?? ""}
@@ -35,7 +44,7 @@ export function ProfileForm({ email, fullName }: ProfileFormProps) {
         <div>
           <Button type="submit" disabled={pending}>
             {pending && <Spinner />}
-            Simpan
+            {t("save")}
           </Button>
         </div>
       </FieldGroup>

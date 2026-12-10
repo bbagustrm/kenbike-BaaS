@@ -5,53 +5,62 @@ type ShippingStatus = Database["public"]["Enums"]["shipping_status"];
 
 export type Tone = "neutral" | "warning" | "info" | "success" | "danger";
 
-/** Combined (payment + shipping) status shown to buyers. */
+/** Combined (payment + shipping) status shown to buyers; worded by OrderStatus.status.<code>. */
+export type OrderStatusCode =
+  | "pending_payment"
+  | "expired"
+  | "cancelled"
+  | "failed"
+  | "refund_pending"
+  | "refunded"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "returned"
+  | "shipping_cancelled";
+
+export type OrderStatus = { code: OrderStatusCode; tone: Tone };
+
 export function orderDisplayStatus(
   payment: PaymentStatus,
   shipping: ShippingStatus | null,
-): { label: string; tone: Tone } {
+): OrderStatus {
   switch (payment) {
     case "pending_payment":
-      return { label: "Menunggu pembayaran", tone: "warning" };
+      return { code: "pending_payment", tone: "warning" };
     case "expired":
-      return { label: "Kedaluwarsa", tone: "neutral" };
+      return { code: "expired", tone: "neutral" };
     case "cancelled":
-      return { label: "Dibatalkan", tone: "neutral" };
+      return { code: "cancelled", tone: "neutral" };
     case "failed":
-      return { label: "Pembayaran gagal", tone: "danger" };
+      return { code: "failed", tone: "danger" };
     case "refund_pending":
-      return { label: "Menunggu refund", tone: "warning" };
+      return { code: "refund_pending", tone: "warning" };
     case "refunded":
-      return { label: "Dana dikembalikan", tone: "neutral" };
+      return { code: "refunded", tone: "neutral" };
     case "paid":
       switch (shipping) {
         case "shipped":
-          return { label: "Dikirim", tone: "info" };
+          return { code: "shipped", tone: "info" };
         case "delivered":
-          return { label: "Selesai", tone: "success" };
+          return { code: "delivered", tone: "success" };
         case "returned":
-          return { label: "Dikembalikan", tone: "danger" };
+          return { code: "returned", tone: "danger" };
         case "cancelled":
-          return { label: "Pengiriman dibatalkan", tone: "danger" };
+          return { code: "shipping_cancelled", tone: "danger" };
         default:
-          return { label: "Diproses", tone: "info" };
+          return { code: "processing", tone: "info" };
       }
   }
 }
 
-/** Order history filter (value = `?status=` query string). */
-export const ORDER_FILTERS = {
-  unpaid: "Menunggu bayar",
-  processing: "Diproses",
-  shipped: "Dikirim",
-  done: "Selesai",
-  cancelled: "Dibatalkan",
-} as const;
+/** Order history filters (value = `?status=`), worded by OrderStatus.filter.<value>. */
+export const ORDER_FILTERS = ["unpaid", "processing", "shipped", "done", "cancelled"] as const;
 
-export type OrderFilter = keyof typeof ORDER_FILTERS;
+export type OrderFilter = (typeof ORDER_FILTERS)[number];
 
 export function parseOrderFilter(value: string | undefined): OrderFilter | undefined {
-  return value && value in ORDER_FILTERS ? (value as OrderFilter) : undefined;
+  return ORDER_FILTERS.find((filter) => filter === value);
 }
 
 /** PostgREST condition (`or(...)`) per filter. */
@@ -71,54 +80,72 @@ type HistoryRow = {
   created_at: string;
 };
 
-export type TimelineEntry = { label: string; at: string; tone: Tone };
+/** Friendly history event, worded by OrderStatus.timeline.<code>. */
+export type TimelineCode =
+  | "orderCreated"
+  | "paymentReceived"
+  | "paymentExpired"
+  | "orderCancelled"
+  | "refundPending"
+  | "refunded"
+  | "packing"
+  | "confirmed"
+  | "allocated"
+  | "pickingUp"
+  | "picked"
+  | "droppingOff"
+  | "onHold"
+  | "delivered"
+  | "returnInTransit"
+  | "returned"
+  | "shippingCancelled"
+  | "rejected";
 
-/** Friendly label for a history event; null = hidden technical event. */
-function labelFor(row: HistoryRow): { label: string; tone: Tone } | null {
+type TimelineEvent = { code: TimelineCode; tone: Tone };
+
+export type TimelineEntry = TimelineEvent & { at: string };
+
+const PAYMENT_EVENTS: Record<string, TimelineEvent> = {
+  pending_payment: { code: "orderCreated", tone: "neutral" },
+  paid: { code: "paymentReceived", tone: "success" },
+  expired: { code: "paymentExpired", tone: "neutral" },
+  cancelled: { code: "orderCancelled", tone: "neutral" },
+  refund_pending: { code: "refundPending", tone: "warning" },
+  refunded: { code: "refunded", tone: "neutral" },
+};
+
+const SHIPPING_EVENTS: Record<string, TimelineEvent> = {
+  processing: { code: "packing", tone: "info" },
+  confirmed: { code: "confirmed", tone: "info" },
+  allocated: { code: "allocated", tone: "info" },
+  picking_up: { code: "pickingUp", tone: "info" },
+  picked: { code: "picked", tone: "info" },
+  dropping_off: { code: "droppingOff", tone: "info" },
+  on_hold: { code: "onHold", tone: "warning" },
+  delivered: { code: "delivered", tone: "success" },
+  return_in_transit: { code: "returnInTransit", tone: "danger" },
+  returned: { code: "returned", tone: "danger" },
+  cancelled: { code: "shippingCancelled", tone: "danger" },
+  rejected: { code: "rejected", tone: "danger" },
+};
+
+/** Event for a history row; null = hidden technical event. */
+function eventFor(row: HistoryRow): TimelineEvent | null {
   if (row.status_type === "payment") {
-    if (row.source !== "system") return null; // Midtrans attempt: technical detail
-    switch (row.status_value) {
-      case "pending_payment":
-        return { label: "Pesanan dibuat", tone: "neutral" };
-      case "paid":
-        return { label: "Pembayaran diterima", tone: "success" };
-      case "expired":
-        return { label: "Batas waktu pembayaran habis", tone: "neutral" };
-      case "cancelled":
-        return { label: "Pesanan dibatalkan", tone: "neutral" };
-      case "refund_pending":
-        return { label: "Pesanan dibatalkan, menunggu refund", tone: "warning" };
-      case "refunded":
-        return { label: "Dana dikembalikan", tone: "neutral" };
-      default:
-        return null;
-    }
+    // Midtrans attempt rows are technical detail; only the system's are shown.
+    return row.source === "system" ? (PAYMENT_EVENTS[row.status_value] ?? null) : null;
   }
-  const SHIPPING: Record<string, { label: string; tone: Tone }> = {
-    processing: { label: "Pesanan dikemas, kurir dijadwalkan", tone: "info" },
-    confirmed: { label: "Pengiriman dikonfirmasi kurir", tone: "info" },
-    allocated: { label: "Kurir ditugaskan", tone: "info" },
-    picking_up: { label: "Kurir menuju lokasi penjemputan", tone: "info" },
-    picked: { label: "Paket diambil kurir", tone: "info" },
-    dropping_off: { label: "Paket dalam perjalanan ke alamatmu", tone: "info" },
-    on_hold: { label: "Pengiriman tertunda", tone: "warning" },
-    delivered: { label: "Paket diterima", tone: "success" },
-    return_in_transit: { label: "Paket dalam perjalanan kembali ke toko", tone: "danger" },
-    returned: { label: "Paket kembali ke toko", tone: "danger" },
-    cancelled: { label: "Pengiriman dibatalkan", tone: "danger" },
-    rejected: { label: "Pengiriman ditolak", tone: "danger" },
-  };
-  return SHIPPING[row.status_value] ?? null;
+  return SHIPPING_EVENTS[row.status_value] ?? null;
 }
 
-/** Order timeline: chronological, technical events filtered, consecutive duplicate labels merged. */
+/** Order timeline: chronological, technical events filtered, consecutive duplicates merged. */
 export function buildTimeline(rows: readonly HistoryRow[]): TimelineEntry[] {
   const sorted = [...rows].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const out: TimelineEntry[] = [];
   for (const row of sorted) {
-    const entry = labelFor(row);
-    if (!entry || out.at(-1)?.label === entry.label) continue;
-    out.push({ ...entry, at: row.created_at });
+    const event = eventFor(row);
+    if (!event || out.at(-1)?.code === event.code) continue;
+    out.push({ ...event, at: row.created_at });
   }
   return out;
 }

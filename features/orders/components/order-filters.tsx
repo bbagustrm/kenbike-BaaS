@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -13,17 +15,15 @@ export function ordersHref(filter?: OrderFilter, page = 1) {
 
 /** Status filters as links (shareable, work without JS). */
 export function OrderFilters({ active }: { active?: OrderFilter }) {
-  const items: [OrderFilter | undefined, string][] = [
-    [undefined, "Semua"],
-    ...(Object.entries(ORDER_FILTERS) as [OrderFilter, string][]),
-  ];
+  const t = useTranslations("OrderStatus.filter");
+  const items = [undefined, ...ORDER_FILTERS];
   return (
-    <nav aria-label="Filter status pesanan" className="flex gap-2 overflow-x-auto pb-1">
-      {items.map(([value, label]) => {
+    <nav aria-label={t("label")} className="flex gap-2 overflow-x-auto pb-1">
+      {items.map((value) => {
         const current = value === active;
         return (
           <Link
-            key={label}
+            key={value ?? "all"}
             href={ordersHref(value)}
             aria-current={current ? "page" : undefined}
             className={cn(
@@ -33,7 +33,7 @@ export function OrderFilters({ active }: { active?: OrderFilter }) {
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            {label}
+            {t(value ?? "all")}
           </Link>
         );
       })}

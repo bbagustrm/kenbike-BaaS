@@ -1,6 +1,7 @@
 "use client";
 
 import { PackageCheckIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 import { ProductImage } from "@/components/shared/product-image";
@@ -43,6 +44,7 @@ function rememberClosed() {
  * opens the form, "Nanti" stops offering that order.
  */
 export function ReviewPrompt({ orders, userId }: { orders: ReviewableOrder[]; userId: string }) {
+  const t = useTranslations("ReviewForm");
   // Server: treated as closed (not rendered), so hydration matches.
   const closedBefore = useSyncExternalStore(noopSubscribe, closedThisSession, () => true);
   const [queue, setQueue] = useState(orders);
@@ -65,10 +67,12 @@ export function ReviewPrompt({ orders, userId }: { orders: ReviewableOrder[]; us
           <DialogContent className="sm:max-w-md">
             <DialogHeader className="items-center text-center">
               <PackageCheckIcon className="size-10 text-primary" aria-hidden="true" />
-              <DialogTitle>Pesananmu sudah sampai! 🎉</DialogTitle>
+              <DialogTitle>{t("promptTitle")}</DialogTitle>
               <DialogDescription>
-                Gimana barangnya? Bantu pembeli lain dengan memberi ulasan untuk pesanan{" "}
-                <span className="font-mono">{current.orderNumber}</span>.
+                {t.rich("promptDescription", {
+                  orderNumber: current.orderNumber,
+                  mono: (chunks) => <span className="font-mono">{chunks}</span>,
+                })}
               </DialogDescription>
             </DialogHeader>
             <ul className="space-y-2">
@@ -85,7 +89,7 @@ export function ReviewPrompt({ orders, userId }: { orders: ReviewableOrder[]; us
               ))}
               {current.items.length > 3 && (
                 <li className="text-xs text-muted-foreground">
-                  +{current.items.length - 3} produk lainnya
+                  {t("moreItems", { count: current.items.length - 3 })}
                 </li>
               )}
             </ul>
@@ -97,9 +101,9 @@ export function ReviewPrompt({ orders, userId }: { orders: ReviewableOrder[]; us
                   setQueue((q) => q.slice(1));
                 }}
               >
-                Nanti
+                {t("later")}
               </Button>
-              <Button onClick={() => setReviewing(current)}>Beri ulasan</Button>
+              <Button onClick={() => setReviewing(current)}>{t("review")}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

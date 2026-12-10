@@ -1,4 +1,5 @@
 import { ArrowRightIcon, BikeIcon, PackageIcon, WrenchIcon } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,9 +16,10 @@ const CATEGORY_ICONS: Record<string, typeof BikeIcon> = {
 // All data here comes from "use cache" queries, so the home page is part of the
 // static shell; only the navbar user slot streams per request.
 export default async function HomePage() {
+  const [t, locale] = await Promise.all([getTranslations("Home"), getLocale()]);
   const [categories, newest] = await Promise.all([
     listCategories(),
-    listProducts({ sort: "newest", page: 1 }),
+    listProducts({ sort: "newest", page: 1 }, locale),
   ]);
   const roots = categories.filter((c) => !c.parentId);
 
@@ -26,20 +28,18 @@ export default async function HomePage() {
       <section className="border-b bg-muted/30">
         <Container className="flex flex-col items-start gap-6 py-16 sm:py-24">
           <h1 className="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">
-            Gowes lebih jauh bersama KenBike
+            {t("heroTitle")}
           </h1>
-          <p className="max-w-xl text-lg text-muted-foreground">
-            Sepeda, sparepart, dan aksesoris pilihan dengan pengiriman ke seluruh Indonesia.
-          </p>
+          <p className="max-w-xl text-lg text-muted-foreground">{t("heroSubtitle")}</p>
           <Link href="/products" className={buttonVariants({ size: "lg" })}>
-            Lihat produk
+            {t("heroCta")}
             <ArrowRightIcon />
           </Link>
         </Container>
       </section>
 
       <Container className="space-y-6 py-12">
-        <h2 className="text-xl font-semibold tracking-tight">Belanja per kategori</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{t("shopByCategory")}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           {roots.map((category) => {
             const Icon = CATEGORY_ICONS[category.slug] ?? PackageIcon;
@@ -67,9 +67,9 @@ export default async function HomePage() {
 
       <Container className="space-y-6 pb-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-xl font-semibold tracking-tight">Produk terbaru</h2>
+          <h2 className="text-xl font-semibold tracking-tight">{t("newest")}</h2>
           <Link href="/products" className={buttonVariants({ variant: "link", className: "px-0" })}>
-            Lihat semua
+            {t("viewAll")}
           </Link>
         </div>
         <ProductGrid products={newest.items.slice(0, 8)} />

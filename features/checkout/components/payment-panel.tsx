@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -26,6 +27,7 @@ export function PaymentPanel({
   expiresAt: string;
 }) {
   const router = useRouter();
+  const t = useTranslations("Checkout.payment");
   const [pending, startTransition] = useTransition();
   // DB status every 5 s; every 15 s also ask Midtrans (webhook fallback).
   usePolling((tick) => {
@@ -43,7 +45,7 @@ export function PaymentPanel({
       try {
         await openSnap(result.token);
       } catch {
-        toast.error("Halaman pembayaran gagal dimuat. Muat ulang halaman lalu coba lagi.");
+        toast.error(t("snapFailed"));
       }
       await syncPaymentStatus(orderNumber);
       router.refresh();
@@ -55,7 +57,7 @@ export function PaymentPanel({
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button size="lg" className="sm:flex-1" disabled={pending} onClick={() => pay(false)}>
           {pending && <Spinner />}
-          Bayar sekarang
+          {t("payNow")}
         </Button>
         <Button
           size="lg"
@@ -64,15 +66,15 @@ export function PaymentPanel({
           disabled={pending}
           onClick={() => pay(true)}
         >
-          Ganti metode pembayaran
+          {t("changeMethod")}
         </Button>
       </div>
       <ConfirmDialog
         trigger={<Button variant="ghost" className="w-full text-destructive" disabled={pending} />}
-        triggerLabel="Batalkan pesanan"
-        title="Batalkan pesanan ini?"
-        description="Pembayaran yang belum selesai dibatalkan dan stok dikembalikan. Tindakan ini tidak bisa diurungkan."
-        confirmLabel="Batalkan pesanan"
+        triggerLabel={t("cancel")}
+        title={t("cancelTitle")}
+        description={t("cancelDescription")}
+        confirmLabel={t("cancel")}
         destructive
         onConfirm={() => cancelMyOrder(orderNumber)}
       />
@@ -95,6 +97,7 @@ function usePolling(callback: (tick: number) => void) {
 }
 
 function Countdown({ expiresAt }: { expiresAt: string }) {
+  const t = useTranslations("Checkout.payment");
   const end = new Date(expiresAt).getTime();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -116,10 +119,10 @@ function Countdown({ expiresAt }: { expiresAt: string }) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
     <p className="text-sm" aria-live="polite">
-      Selesaikan pembayaran dalam{" "}
-      <span className="font-semibold tabular-nums">
-        {pad(h)}:{pad(m)}:{pad(s)}
-      </span>
+      {t.rich("countdown", {
+        remaining: `${pad(h)}:${pad(m)}:${pad(s)}`,
+        clock: (chunks) => <span className="font-semibold tabular-nums">{chunks}</span>,
+      })}
     </p>
   );
 }

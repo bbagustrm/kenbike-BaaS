@@ -1,7 +1,7 @@
 "use client";
 
 import { ClockIcon, MinusIcon, PlusIcon, ShoppingCartIcon } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense, use, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -31,6 +31,7 @@ type ProductViewProps = {
 };
 
 export function ProductView({ product, availabilityPromise }: ProductViewProps) {
+  const t = useTranslations("Product");
   const locale = useLocale();
   const [selection, setSelection] = useState<Selection>(() =>
     initialSelection(product.options, product.variants),
@@ -59,9 +60,9 @@ export function ProductView({ product, availabilityPromise }: ProductViewProps) 
             >
               <RatingStars value={product.rating.avg} size="xs" />
               <span className="font-medium text-foreground">
-                {formatRating(product.rating.avg)}
+                {formatRating(product.rating.avg, locale)}
               </span>
-              <span>({product.rating.count} ulasan)</span>
+              <span>{t("reviewCount", { count: product.rating.count })}</span>
             </a>
           )}
           <p className="text-2xl">
@@ -81,9 +82,10 @@ export function ProductView({ product, availabilityPromise }: ProductViewProps) 
               aria-hidden="true"
             />
             <p>
-              <strong>Pre-order</strong> · barang siap dikirim sekitar{" "}
-              <strong>{product.preorderDays} hari</strong> setelah pembayaran, lebih lama dari
-              pengiriman biasa.
+              {t.rich("preorderNotice", {
+                days: product.preorderDays,
+                strong: (chunks) => <strong>{chunks}</strong>,
+              })}
             </p>
           </div>
         )}
@@ -99,9 +101,9 @@ export function ProductView({ product, availabilityPromise }: ProductViewProps) 
 
         {variant && (
           <dl className="grid grid-cols-2 gap-2 border-t pt-4 text-sm">
-            <dt className="text-muted-foreground">Berat</dt>
+            <dt className="text-muted-foreground">{t("weight")}</dt>
             <dd>{formatNumber(variant.weightGram / 1000, locale)} kg</dd>
-            <dt className="text-muted-foreground">Dimensi paket</dt>
+            <dt className="text-muted-foreground">{t("packageDimensions")}</dt>
             <dd>{variant.dimensionsCm.join(" × ")} cm</dd>
           </dl>
         )}
@@ -110,7 +112,7 @@ export function ProductView({ product, availabilityPromise }: ProductViewProps) 
   );
 }
 
-/** At or below this, stock is highlighted ("Stok tinggal N"). */
+/** At or below this, stock is highlighted ("Only N left"). */
 const LOW_STOCK_NOTICE = 10;
 
 function PurchaseOptions({
@@ -124,6 +126,7 @@ function PurchaseOptions({
   onSelect: (optionId: string, valueId: string) => void;
   availabilityPromise: Promise<Record<string, number>>;
 }) {
+  const t = useTranslations("Product");
   const availability = use(availabilityPromise);
   const [quantity, setQuantity] = useState(1);
   const [adding, startAdding] = useTransition();
@@ -171,7 +174,7 @@ function PurchaseOptions({
                   disabled={state === "unavailable"}
                   onClick={() => onSelect(option.id, value.id)}
                   className={cn(state === "sold-out" && "text-muted-foreground line-through")}
-                  title={state === "sold-out" ? "Stok habis" : undefined}
+                  title={state === "sold-out" ? t("soldOut") : undefined}
                 >
                   {value.value}
                 </Button>
@@ -183,23 +186,23 @@ function PurchaseOptions({
 
       <p className="text-sm" aria-live="polite">
         {!variant ? (
-          <span className="text-muted-foreground">Kombinasi ini tidak tersedia.</span>
+          <span className="text-muted-foreground">{t("unavailable")}</span>
         ) : stock <= 0 ? (
-          <span className="font-medium text-destructive">Stok habis</span>
+          <span className="font-medium text-destructive">{t("soldOut")}</span>
         ) : (
           <>
             {stock <= LOW_STOCK_NOTICE ? (
               <span className="font-medium text-amber-600 dark:text-amber-400">
-                Stok tinggal {stock}
+                {t("lowStock", { stock })}
               </span>
             ) : (
-              <span className="text-muted-foreground">Stok: {stock}</span>
+              <span className="text-muted-foreground">{t("stock", { stock })}</span>
             )}
             {inCart > 0 && (
               <span className="text-muted-foreground">
                 {" "}
-                · {inCart} sudah di keranjang
-                {maxQuantity === 0 && " (maksimal)"}
+                · {t("inCart", { count: inCart })}
+                {maxQuantity === 0 && ` ${t("inCartMax")}`}
               </span>
             )}
           </>
@@ -207,12 +210,16 @@ function PurchaseOptions({
       </p>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center rounded-lg border" role="group" aria-label="Jumlah">
+        <div
+          className="flex items-center rounded-lg border"
+          role="group"
+          aria-label={t("quantity")}
+        >
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Kurangi jumlah"
+            aria-label={t("decrease")}
             disabled={clampedQuantity <= 1}
             onClick={() => setQuantity(clampedQuantity - 1)}
           >
@@ -225,7 +232,7 @@ function PurchaseOptions({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Tambah jumlah"
+            aria-label={t("increase")}
             disabled={clampedQuantity >= maxQuantity}
             onClick={() => setQuantity(clampedQuantity + 1)}
           >
@@ -245,19 +252,19 @@ function PurchaseOptions({
                 toast.error(result.message);
                 return;
               }
-              toast.success("Ditambahkan ke keranjang", {
+              toast.success(t("added"), {
                 description: product.name,
-                action: { label: "Lihat", onClick: () => setCartDrawerOpen(true) },
+                action: { label: t("viewCart"), onClick: () => setCartDrawerOpen(true) },
               });
             })
           }
         >
           {adding ? <Spinner /> : <ShoppingCartIcon />}
           {stock <= 0
-            ? "Stok habis"
+            ? t("soldOut")
             : product.preorderDays !== null
-              ? "Pre-order"
-              : "Tambah ke keranjang"}
+              ? t("preorder")
+              : t("addToCart")}
         </Button>
       </div>
     </div>

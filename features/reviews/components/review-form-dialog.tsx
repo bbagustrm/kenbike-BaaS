@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -21,7 +22,7 @@ import { submitOrderReview } from "../actions";
 import {
   MAX_REVIEW_LENGTH,
   MAX_REVIEW_PHOTOS,
-  QUICK_TEXTS,
+  QUICK_TEXT_KEYS,
   hasQuickText,
   toggleQuickText,
 } from "../schemas";
@@ -49,6 +50,7 @@ export function ReviewFormDialog({
   onOpenChange: (open: boolean) => void;
   onSubmitted?: () => void;
 }) {
+  const t = useTranslations("ReviewForm");
   const id = useId();
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState("");
@@ -56,10 +58,13 @@ export function ReviewFormDialog({
   const [pending, startTransition] = useTransition();
 
   function submit() {
-    if (rating === 0) return void toast.error("Pilih bintang dulu ya.");
+    if (rating === 0) return void toast.error(t("ratingRequired"));
     startTransition(async () => {
       const upload = await uploadReviewPhotos(photos, userId);
-      if (!upload.ok) return void toast.error(upload.message);
+      if (!upload.ok) {
+        const key = upload.error === "tooLarge" ? "fileTooLarge" : "uploadFailed";
+        return void toast.error(t(key, { name: upload.name }));
+      }
 
       const result = await submitOrderReview(order.orderId, {
         rating,
@@ -82,10 +87,12 @@ export function ReviewFormDialog({
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Beri ulasan</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Pesanan <span className="font-mono">{order.orderNumber}</span> · ulasanmu tampil di
-            setiap produk berikut.
+            {t.rich("description", {
+              orderNumber: order.orderNumber,
+              mono: (chunks) => <span className="font-mono">{chunks}</span>,
+            })}
           </DialogDescription>
         </DialogHeader>
 
@@ -111,12 +118,13 @@ export function ReviewFormDialog({
         <StarInput value={rating} onChange={setRating} disabled={pending} />
 
         <div className="space-y-2">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Pilihan cepat">
-            {QUICK_TEXTS.map((text) => {
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("quickPicks")}>
+            {QUICK_TEXT_KEYS.map((key) => {
+              const text = t(`quickText.${key}`);
               const active = hasQuickText(body, text);
               return (
                 <button
-                  key={text}
+                  key={key}
                   type="button"
                   aria-pressed={active}
                   disabled={pending}
@@ -135,8 +143,8 @@ export function ReviewFormDialog({
           </div>
           <Textarea
             id={`${id}-body`}
-            aria-label="Tulis ulasan (opsional)"
-            placeholder="Ceritakan pengalamanmu (opsional)"
+            aria-label={t("bodyLabel")}
+            placeholder={t("bodyPlaceholder")}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             maxLength={MAX_REVIEW_LENGTH}
@@ -147,9 +155,9 @@ export function ReviewFormDialog({
 
         <div className="space-y-2">
           <p className="text-sm font-medium">
-            Foto{" "}
+            {t("photos")}{" "}
             <span className="font-normal text-muted-foreground">
-              (opsional, maks. {MAX_REVIEW_PHOTOS})
+              {t("photosHint", { max: MAX_REVIEW_PHOTOS })}
             </span>
           </p>
           <PhotoPicker photos={photos} onChange={setPhotos} disabled={pending} />
@@ -158,7 +166,7 @@ export function ReviewFormDialog({
         <DialogFooter>
           <Button disabled={pending || rating === 0} onClick={submit} className="w-full sm:w-auto">
             {pending && <Spinner />}
-            Kirim ulasan
+            {t("submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

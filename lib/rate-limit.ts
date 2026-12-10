@@ -23,12 +23,10 @@ const RATE_LIMITS = {
 
 type RateLimitedAction = keyof typeof RATE_LIMITS;
 
-export const RATE_LIMITED_MESSAGE = "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
-
 /**
- * true = allowed. Fails open: if the check errors (DB trouble), the request proceeds
- * and the error is logged; rate limiting is an extra layer, not the only guard (RLS
- * and validation still apply).
+ * true = allowed; when refused, reply with serverError("rateLimited"). Fails open: if
+ * the check errors (DB trouble), the request proceeds and the error is logged; rate
+ * limiting is an extra layer, not the only guard (RLS and validation still apply).
  */
 export async function rateLimit(action: RateLimitedAction, subject: string): Promise<boolean> {
   const { limit, windowSeconds } = RATE_LIMITS[action];

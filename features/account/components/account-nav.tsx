@@ -1,6 +1,7 @@
 "use client";
 
 import { MapPinIcon, MessagesSquareIcon, PackageIcon, UserIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
 import { UnreadBadge } from "@/features/chat/components/unread-badge";
@@ -8,10 +9,10 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
-  { href: "/account/orders", label: "Pesanan", icon: PackageIcon },
-  { href: "/account/messages", label: "Pesan", icon: MessagesSquareIcon, badge: true },
-  { href: "/account", label: "Profil", icon: UserIcon },
-  { href: "/account/addresses", label: "Alamat", icon: MapPinIcon },
+  { href: "/account/orders", label: "orders", icon: PackageIcon },
+  { href: "/account/messages", label: "messages", icon: MessagesSquareIcon, badge: true },
+  { href: "/account", label: "profile", icon: UserIcon },
+  { href: "/account/addresses", label: "addresses", icon: MapPinIcon },
 ] as const;
 
 export function AccountNav() {
@@ -29,9 +30,10 @@ function ActiveNavLinks() {
 }
 
 function NavLinks({ pathname }: { pathname: string | null }) {
+  const t = useTranslations("Account");
   return (
     <nav
-      aria-label="Menu akun"
+      aria-label={t("navLabel")}
       className="flex gap-1 overflow-x-auto border-b md:flex-col md:overflow-visible md:border-b-0"
     >
       {ITEMS.map((item) => {
@@ -52,7 +54,7 @@ function NavLinks({ pathname }: { pathname: string | null }) {
             )}
           >
             <item.icon className="size-4" aria-hidden="true" />
-            {item.label}
+            {t(`nav.${item.label}`)}
             {"badge" in item && <UnreadBadge live />}
           </Link>
         );

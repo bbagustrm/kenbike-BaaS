@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getLocale } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Fragment, Suspense } from "react";
 
@@ -30,6 +31,7 @@ import type { ProductDetail } from "@/features/catalog";
 import { ProductComments } from "@/features/comments";
 import { ProductReviews } from "@/features/reviews";
 import { RichTextView } from "@/features/rich-text/components/rich-text-view";
+import { ClientMessages } from "@/i18n/client-messages";
 import { isEmptyDoc } from "@/features/rich-text/document";
 import { getPathname, Link } from "@/i18n/navigation";
 import { publicEnv } from "@/lib/env/public";
@@ -50,17 +52,19 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
-  if (!product) return { title: "Produk tidak ditemukan" };
+  const [t, locale] = await Promise.all([getTranslations("Product"), getLocale()]);
+  const product = await getProductBySlug(slug, locale);
+  if (!product) return { title: t("notFoundTitle") };
 
-  const description = product.description?.slice(0, 160) ?? `Beli ${product.name} di KenBike.`;
+  const description =
+    product.description?.slice(0, 160) ?? t("metaFallbackDescription", { name: product.name });
   const image = product.images[0];
   return {
     title: product.name,
     description,
     // Per language: hreflang (proxy Link header, sitemap) must not point across languages.
     alternates: {
-      canonical: getPathname({ href: `/products/${product.slug}`, locale: await getLocale() }),
+      canonical: getPathname({ href: `/products/${product.slug}`, locale }),
     },
     openGraph: {
       title: product.name,
@@ -76,18 +80,20 @@ export async function generateMetadata({
 export default function ProductPage({ params }: PageProps<"/[locale]/products/[slug]">) {
   return (
     <Container className="py-8">
-      {/* Slugs outside generateStaticParams are known only at request time, hence Suspense. */}
-      <Suspense fallback={<ProductSkeleton />}>
-        {params.then(({ slug }) => (
-          <ProductContent slug={slug} />
-        ))}
-      </Suspense>
+      <ClientMessages namespaces={["Product", "Reviews", "Comments"]}>
+        {/* Slugs outside generateStaticParams are known only at request time, hence Suspense. */}
+        <Suspense fallback={<ProductSkeleton />}>
+          {params.then(({ slug }) => (
+            <ProductContent slug={slug} />
+          ))}
+        </Suspense>
+      </ClientMessages>
     </Container>
   );
 }
 
 async function ProductContent({ slug }: { slug: string }) {
-  const product = await getProductBySlug(slug);
+  const product = await getProductBySlug(slug, await getLocale());
   if (!product) notFound();
 
   // Not awaited: stock streams separately so the cached product info shows first.
@@ -109,28 +115,32 @@ async function ProductContent({ slug }: { slug: string }) {
  * server-rendered for search engines.
  */
 function ProductSections({ product }: { product: ProductDetail }) {
+  const t = useTranslations("Product");
+  const locale = useLocale();
   const { avg, count } = product.rating;
   return (
     <Accordion multiple defaultValue={["description", "reviews"]} className="max-w-3xl border-t">
       <AccordionItem value="description">
-        <AccordionTrigger className="py-4 text-base font-semibold">Deskripsi</AccordionTrigger>
+        <AccordionTrigger className="py-4 text-base font-semibold">
+          {t("description")}
+        </AccordionTrigger>
         <AccordionContent keepMounted>
           {product.descriptionDoc && !isEmptyDoc(product.descriptionDoc) ? (
             <RichTextView doc={product.descriptionDoc} />
           ) : product.description ? (
             <p className="whitespace-pre-line text-muted-foreground">{product.description}</p>
           ) : (
-            <p className="text-muted-foreground">Belum ada deskripsi.</p>
+            <p className="text-muted-foreground">{t("noDescription")}</p>
           )}
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="reviews" id="ulasan" className="scroll-mt-20">
         <AccordionTrigger className="py-4 text-base font-semibold">
           <span>
-            Ulasan
+            {t("reviews")}
             {count > 0 && (
               <span className="ml-2 text-sm font-normal text-muted-foreground">
-                ★ {formatRating(avg)} · {count}
+                ★ {formatRating(avg, locale)} · {count}
               </span>
             )}
           </span>
@@ -141,7 +151,9 @@ function ProductSections({ product }: { product: ProductDetail }) {
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="comments" id="komentar" className="scroll-mt-20">
-        <AccordionTrigger className="py-4 text-base font-semibold">Komentar</AccordionTrigger>
+        <AccordionTrigger className="py-4 text-base font-semibold">
+          {t("comments")}
+        </AccordionTrigger>
         <AccordionContent className="[&_p:not(:last-child)]:mb-0">
           <ProductComments productId={product.id} productPath={`/products/${product.slug}`} />
         </AccordionContent>
@@ -151,11 +163,14 @@ function ProductSections({ product }: { product: ProductDetail }) {
 }
 
 function ProductBreadcrumb({ product }: { product: ProductDetail }) {
+  const t = useTranslations("Product");
   return (
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink render={<Link href="/products" />}>Produk</BreadcrumbLink>
+          <BreadcrumbLink render={<Link href="/products" />}>
+            {t("breadcrumbProducts")}
+          </BreadcrumbLink>
         </BreadcrumbItem>
         {product.breadcrumb.map((category) => (
           <Fragment key={category.id}>
@@ -178,8 +193,12 @@ function ProductBreadcrumb({ product }: { product: ProductDetail }) {
 
 /** schema.org/Product structured data for search results. */
 function ProductJsonLd({ product }: { product: ProductDetail }) {
+  const locale = useLocale();
   const prices = product.variants.map((v) => v.price);
-  const url = new URL(`/products/${product.slug}`, publicEnv.NEXT_PUBLIC_SITE_URL).toString();
+  const url = new URL(
+    getPathname({ href: `/products/${product.slug}`, locale }),
+    publicEnv.NEXT_PUBLIC_SITE_URL,
+  ).toString();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",

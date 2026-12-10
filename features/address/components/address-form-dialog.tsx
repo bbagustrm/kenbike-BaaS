@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { useMemo, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -40,6 +41,7 @@ export function AddressFormDialog({
   triggerLabel,
   onSaved,
 }: AddressFormDialogProps) {
+  const t = useTranslations("Address");
   const [open, setOpen] = useState(false);
 
   return (
@@ -47,10 +49,8 @@ export function AddressFormDialog({
       <DialogTrigger render={trigger}>{triggerLabel}</DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{address ? "Ubah alamat" : "Tambah alamat"}</DialogTitle>
-          <DialogDescription>
-            Alamat dipakai untuk menghitung ongkir dan pengiriman.
-          </DialogDescription>
+          <DialogTitle>{address ? t("edit") : t("add")}</DialogTitle>
+          <DialogDescription>{t("dialogDescription")}</DialogDescription>
         </DialogHeader>
         {/* Remounted on every open so the form state starts clean. */}
         {open && (
@@ -71,8 +71,11 @@ const invalid = (error: unknown) => (error ? true : undefined);
 
 function AddressForm({ address, onSaved }: { address?: Address; onSaved: () => void }) {
   const [pending, startTransition] = useTransition();
+  const t = useTranslations("Address");
+  const tv = useTranslations("Validation");
+  const schema = useMemo(() => addressFormSchema(tv), [tv]);
   const form = useForm<AddressFormInput, unknown, AddressFormValues>({
-    resolver: zodResolver(addressFormSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       label: address?.label ?? "",
       recipientName: address?.recipientName ?? "",
@@ -104,7 +107,7 @@ function AddressForm({ address, onSaved }: { address?: Address; onSaved: () => v
       <FieldGroup>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={invalid(errors.recipientName)}>
-            <FieldLabel htmlFor="recipientName">Nama penerima</FieldLabel>
+            <FieldLabel htmlFor="recipientName">{t("recipientName")}</FieldLabel>
             <Input
               id="recipientName"
               autoComplete="name"
@@ -114,7 +117,7 @@ function AddressForm({ address, onSaved }: { address?: Address; onSaved: () => v
             <FieldError>{errors.recipientName?.message}</FieldError>
           </Field>
           <Field data-invalid={invalid(errors.phone)}>
-            <FieldLabel htmlFor="phone">Nomor HP</FieldLabel>
+            <FieldLabel htmlFor="phone">{t("phone")}</FieldLabel>
             <Input
               id="phone"
               type="tel"
@@ -129,7 +132,7 @@ function AddressForm({ address, onSaved }: { address?: Address; onSaved: () => v
         </div>
 
         <Field data-invalid={invalid(errors.area)}>
-          <FieldLabel htmlFor="area">Kecamatan / kota</FieldLabel>
+          <FieldLabel htmlFor="area">{t("area")}</FieldLabel>
           <Controller
             control={control}
             name="area"
@@ -149,12 +152,12 @@ function AddressForm({ address, onSaved }: { address?: Address; onSaved: () => v
         </Field>
 
         <Field data-invalid={invalid(errors.addressLine)}>
-          <FieldLabel htmlFor="addressLine">Alamat lengkap</FieldLabel>
+          <FieldLabel htmlFor="addressLine">{t("addressLine")}</FieldLabel>
           <Textarea
             id="addressLine"
             rows={3}
             autoComplete="street-address"
-            placeholder="Nama jalan, nomor rumah, RT/RW, patokan"
+            placeholder={t("addressLinePlaceholder")}
             aria-invalid={invalid(errors.addressLine)}
             {...register("addressLine")}
           />
@@ -163,20 +166,20 @@ function AddressForm({ address, onSaved }: { address?: Address; onSaved: () => v
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={invalid(errors.label)}>
-            <FieldLabel htmlFor="label">Label (opsional)</FieldLabel>
+            <FieldLabel htmlFor="label">{t("label")}</FieldLabel>
             <Input
               id="label"
-              placeholder="Rumah, Kantor, …"
+              placeholder={t("labelPlaceholder")}
               aria-invalid={invalid(errors.label)}
               {...register("label")}
             />
             <FieldError>{errors.label?.message}</FieldError>
           </Field>
           <Field data-invalid={invalid(errors.note)}>
-            <FieldLabel htmlFor="note">Catatan kurir (opsional)</FieldLabel>
+            <FieldLabel htmlFor="note">{t("courierNote")}</FieldLabel>
             <Input
               id="note"
-              placeholder="mis. Pagar hitam"
+              placeholder={t("courierNotePlaceholder")}
               aria-invalid={invalid(errors.note)}
               {...register("note")}
             />
@@ -194,8 +197,8 @@ function AddressForm({ address, onSaved }: { address?: Address; onSaved: () => v
               )}
             />
             <div>
-              <FieldLabel htmlFor="isDefault">Jadikan alamat utama</FieldLabel>
-              <FieldDescription>Dipilih otomatis saat checkout.</FieldDescription>
+              <FieldLabel htmlFor="isDefault">{t("setPrimary")}</FieldLabel>
+              <FieldDescription>{t("setPrimaryDescription")}</FieldDescription>
             </div>
           </Field>
         )}
@@ -203,7 +206,7 @@ function AddressForm({ address, onSaved }: { address?: Address; onSaved: () => v
         <DialogFooter>
           <Button type="submit" disabled={pending}>
             {pending && <Spinner />}
-            Simpan alamat
+            {t("submit")}
           </Button>
         </DialogFooter>
       </FieldGroup>

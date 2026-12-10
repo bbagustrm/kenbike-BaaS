@@ -1,9 +1,12 @@
 import "server-only";
 
+import { getTranslations } from "next-intl/server";
+
 import type { ActionState } from "@/lib/action-state";
 import { BiteshipError, cancelOrder as cancelBiteshipOrder } from "@/lib/biteship/client";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { errorMessage, log } from "@/lib/log";
+import { serverError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
 
 import { isCancellable } from "./schemas";
@@ -28,14 +31,11 @@ export async function cancelPaidOrder(params: {
     )
     .eq("id", params.orderId)
     .maybeSingle();
-  if (error) return { status: "error", message: dbErrorMessage(error) };
-  if (!order) return { status: "error", message: "Pesanan tidak ditemukan." };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
+  if (!order) return { status: "error", message: await serverError("db.order_not_found") };
+  const t = await getTranslations("Refunds.notices");
   if (!isCancellable(order.payment_status, order.shipping_status)) {
-    return {
-      status: "error",
-      message:
-        "Pesanan ini sudah tidak bisa dibatalkan (paket sudah diambil kurir atau sudah dibatalkan).",
-    };
+    return { status: "error", message: t("notCancellable") };
   }
 
   const biteshipOrderId = order.shipment?.biteship_order_id;
@@ -54,8 +54,10 @@ export async function cancelPaidOrder(params: {
         status: "error",
         message:
           cause instanceof BiteshipError
-            ? `Pengiriman tidak bisa dibatalkan: ${cause.message}`
-            : "Gagal membatalkan pengiriman. Coba lagi.",
+            ? t("shipmentNotCancellable", {
+                reason: await serverError(`shipping.${cause.reason}`),
+              })
+            : t("shipmentCancelFailed"),
       };
     }
   }
@@ -71,13 +73,13 @@ export async function cancelPaidOrder(params: {
       biteshipCancelled: Boolean(biteshipOrderId),
       message: rpcError.message,
     });
-    return { status: "error", message: dbErrorMessage(rpcError) };
+    return { status: "error", message: await dbErrorMessage(rpcError) };
   }
 
   log("info", "refund.order_cancelled", { orderNumber: order.order_number, actor: params.actor });
   return {
     status: "success",
-    message: "Pesanan dibatalkan. Refund menunggu diproses.",
+    message: t("cancelled"),
     amount: cancelled.total_amount,
   };
 }

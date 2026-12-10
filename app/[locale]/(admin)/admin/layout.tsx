@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminContentSkeleton, AdminSidebar } from "@/features/admin";
+import { ClientMessages } from "@/i18n/client-messages";
 import { requireAdmin } from "@/lib/auth/session";
 
 /**
@@ -30,9 +31,14 @@ export default function AdminLayout({ children }: LayoutProps<"/[locale]/admin">
           </div>
         </header>
         <div className="flex-1 p-4 sm:p-6">
-          <Suspense fallback={<AdminContentSkeleton />}>
-            <AdminGate>{children}</AdminGate>
-          </Suspense>
+          {/* Shop components reused by admin pages: area picker, chat, invoice, refunds. */}
+          <ClientMessages
+            namespaces={["Address", "Chat", "Orders", "Refunds", "ReviewForm", "Validation"]}
+          >
+            <Suspense fallback={<AdminContentSkeleton />}>
+              <AdminGate>{children}</AdminGate>
+            </Suspense>
+          </ClientMessages>
         </div>
       </SidebarInset>
     </SidebarProvider>

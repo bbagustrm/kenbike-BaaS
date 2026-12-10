@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -35,6 +36,7 @@ export function CompleteRefundDialog({
   hasAccount: boolean;
 }) {
   const id = useId();
+  const tv = useTranslations("Validation");
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -45,7 +47,7 @@ export function CompleteRefundDialog({
     const proof = file instanceof File && file.size > 0 ? file : null;
 
     if (proof) {
-      const invalid = validateProofFile(proof);
+      const invalid = validateProofFile(proof, tv);
       if (invalid) return void toast.error(invalid);
     } else if (!note.trim()) {
       return void toast.error("Unggah bukti transfer atau tulis catatan.");

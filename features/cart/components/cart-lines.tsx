@@ -1,6 +1,7 @@
 "use client";
 
 import { ClockIcon, MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Price } from "@/components/shared/price";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export function CartLines({
   onNavigate?: () => void;
   size?: "default" | "lg";
 }) {
+  const t = useTranslations("Cart");
   const pending = useCartStore((s) => s.pending);
 
   return (
@@ -62,7 +64,7 @@ export function CartLines({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Hapus ${line.productName} dari keranjang`}
+                  aria-label={t("remove", { name: line.productName })}
                   disabled={pending}
                   onClick={() => removeFromCart(line.variantId)}
                 >
@@ -73,13 +75,13 @@ export function CartLines({
               {line.preorderDays !== null && (
                 <p className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
                   <ClockIcon className="size-3" aria-hidden="true" />
-                  Pre-order · dikirim ±{line.preorderDays} hari
+                  {t("preorder", { days: line.preorderDays })}
                 </p>
               )}
-              {soldOut && <p className="text-xs font-medium text-destructive">Stok habis</p>}
+              {soldOut && <p className="text-xs font-medium text-destructive">{t("soldOut")}</p>}
               {short && (
                 <p className="text-xs font-medium text-destructive">
-                  Stok tersisa {line.available} — kurangi jumlahnya
+                  {t("stockShort", { count: line.available })}
                 </p>
               )}
 
@@ -87,12 +89,12 @@ export function CartLines({
                 <div
                   className="flex items-center rounded-lg border"
                   role="group"
-                  aria-label={`Jumlah ${line.productName}`}
+                  aria-label={t("quantityOf", { name: line.productName })}
                 >
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Kurangi jumlah"
+                    aria-label={t("decrease")}
                     disabled={pending || line.quantity <= 1}
                     onClick={() => setCartQuantity(line.variantId, line.quantity - 1)}
                   >
@@ -102,7 +104,7 @@ export function CartLines({
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Tambah jumlah"
+                    aria-label={t("increase")}
                     disabled={pending || soldOut || line.quantity >= max}
                     onClick={() => setCartQuantity(line.variantId, line.quantity + 1)}
                   >

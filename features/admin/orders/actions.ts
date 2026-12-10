@@ -58,7 +58,7 @@ export async function addInternalNote(orderId: string, note: string): Promise<Ac
   const { error } = await supabase
     .from("order_internal_notes")
     .insert({ order_id: orderId, admin_id: claims!.claims.sub, note: parsed.data });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
 
   refresh();
   return { status: "success", message: "Catatan ditambahkan." };
@@ -93,7 +93,7 @@ export async function resolveAttention(orderId: string): Promise<ActionState> {
     return { status: "success", message: "Tidak ada yang perlu ditangani." };
 
   const { error } = await admin.from("orders").update({ attention_reason: null }).eq("id", orderId);
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   await recordEvent(
     orderId,
     order.attention_reason === "shipment_create_failed" ? "shipping" : "payment",

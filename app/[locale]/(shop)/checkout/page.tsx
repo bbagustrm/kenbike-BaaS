@@ -1,24 +1,32 @@
 import type { Metadata } from "next";
-import { getLocale } from "next-intl/server";
+import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { Container } from "@/components/layout/container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listMyAddresses } from "@/features/address/queries";
 import { CheckoutForm, SnapScript } from "@/features/checkout";
+import { ClientMessages } from "@/i18n/client-messages";
 import { redirect } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Checkout");
+  return { title: t("title"), robots: { index: false } };
+}
 
 /** Checkout requires a signed-in user with a shipping address (Biteship area). */
 export default function CheckoutPage() {
+  const t = useTranslations("Checkout");
   return (
     <Container className="space-y-6 py-10">
-      <h1 className="text-2xl font-bold tracking-tight">Checkout</h1>
-      <Suspense fallback={<CheckoutSkeleton />}>
-        <Checkout />
-      </Suspense>
+      <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+      <ClientMessages namespaces={["Address", "Checkout", "Validation"]}>
+        <Suspense fallback={<CheckoutSkeleton />}>
+          <Checkout />
+        </Suspense>
+      </ClientMessages>
       <SnapScript />
     </Container>
   );

@@ -4,18 +4,19 @@ import { buildTimeline, orderDisplayStatus, parseOrderFilter } from "./order-sta
 
 describe("orderDisplayStatus", () => {
   it.each([
-    ["pending_payment", null, "Menunggu pembayaran"],
-    ["paid", "pending", "Diproses"],
-    ["paid", "processing", "Diproses"],
-    ["paid", "shipped", "Dikirim"],
-    ["paid", "delivered", "Selesai"],
-    ["paid", "returned", "Dikembalikan"],
-    ["expired", null, "Kedaluwarsa"],
-    ["cancelled", null, "Dibatalkan"],
-    ["refund_pending", "cancelled", "Menunggu refund"],
-    ["refunded", "cancelled", "Dana dikembalikan"],
-  ] as const)("%s/%s → %s", (payment, shipping, label) => {
-    expect(orderDisplayStatus(payment, shipping).label).toBe(label);
+    ["pending_payment", null, "pending_payment"],
+    ["paid", "pending", "processing"],
+    ["paid", "processing", "processing"],
+    ["paid", "shipped", "shipped"],
+    ["paid", "delivered", "delivered"],
+    ["paid", "returned", "returned"],
+    ["paid", "cancelled", "shipping_cancelled"],
+    ["expired", null, "expired"],
+    ["cancelled", null, "cancelled"],
+    ["refund_pending", "cancelled", "refund_pending"],
+    ["refunded", "cancelled", "refunded"],
+  ] as const)("%s/%s → %s", (payment, shipping, code) => {
+    expect(orderDisplayStatus(payment, shipping).code).toBe(code);
   });
 });
 
@@ -35,7 +36,7 @@ describe("buildTimeline", () => {
     created_at: `2026-10-14T10:${String(minute).padStart(2, "0")}:00Z`,
   });
 
-  it("urut waktu, menyaring event teknis, label ramah", () => {
+  it("urut waktu dan menyaring event teknis", () => {
     const timeline = buildTimeline([
       row("shipping", "picked", "biteship", 30),
       row("payment", "pending_payment", "system", 0),
@@ -45,15 +46,15 @@ describe("buildTimeline", () => {
       row("shipping", "processing", "system", 6),
       row("shipping", "order.waybill_id", "biteship", 7),
     ]);
-    expect(timeline.map((t) => t.label)).toEqual([
-      "Pesanan dibuat",
-      "Pembayaran diterima",
-      "Pesanan dikemas, kurir dijadwalkan",
-      "Paket diambil kurir",
+    expect(timeline.map((t) => t.code)).toEqual([
+      "orderCreated",
+      "paymentReceived",
+      "packing",
+      "picked",
     ]);
   });
 
-  it("menggabungkan label berurutan yang sama", () => {
+  it("menggabungkan event berurutan yang sama", () => {
     const timeline = buildTimeline([
       row("shipping", "picked", "biteship", 1),
       row("shipping", "picked", "biteship", 2),

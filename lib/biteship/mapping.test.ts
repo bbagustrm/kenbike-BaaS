@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   canAdvanceShipping,
-  formatDuration,
   mapBiteshipStatus,
+  parseDuration,
   toArea,
   toShippingRates,
 } from "./mapping";
@@ -44,19 +44,33 @@ describe("toArea", () => {
   });
 });
 
-describe("formatDuration", () => {
-  it("menerjemahkan satuan dan merapikan rentang", () => {
-    expect(formatDuration(pricing({}))).toBe("2–3 hari");
-    expect(formatDuration(pricing({ shipment_duration_range: "1 - 1" }))).toBe("1 hari");
+describe("parseDuration", () => {
+  it("membaca rentang dan satuan", () => {
+    expect(parseDuration(pricing({}))).toEqual({ from: 2, to: 3, unit: "day" });
+    expect(parseDuration(pricing({ shipment_duration_range: "1 - 1" }))).toEqual({
+      from: 1,
+      to: 1,
+      unit: "day",
+    });
+    expect(parseDuration(pricing({ shipment_duration_range: "3" }))).toEqual({
+      from: 3,
+      to: 3,
+      unit: "day",
+    });
     expect(
-      formatDuration(
+      parseDuration(
         pricing({ shipment_duration_range: "8 - 12", shipment_duration_unit: "hours" }),
       ),
-    ).toBe("8–12 jam");
+    ).toEqual({ from: 8, to: 12, unit: "hour" });
   });
 
-  it("jatuh ke teks asli bila rentang tidak ada", () => {
-    expect(formatDuration(pricing({ shipment_duration_range: undefined }))).toBe("2 - 3 days");
+  it("jatuh ke teks asli bila rentang atau satuan tidak dikenal", () => {
+    expect(parseDuration(pricing({ shipment_duration_range: undefined }))).toEqual({
+      text: "2 - 3 days",
+    });
+    expect(parseDuration(pricing({ shipment_duration_unit: "weeks" }))).toEqual({
+      text: "2 - 3 days",
+    });
   });
 });
 

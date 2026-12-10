@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "next-intl";
+
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -6,14 +8,16 @@ import { toneDotClass } from "./order-status-badge";
 
 /** Order status history, newest first. */
 export function OrderTimeline({ entries }: { entries: TimelineEntry[] }) {
+  const t = useTranslations("OrderStatus.timeline");
+  const locale = useLocale();
   if (entries.length === 0) {
-    return <p className="text-sm text-muted-foreground">Belum ada riwayat.</p>;
+    return <p className="text-sm text-muted-foreground">{t("empty")}</p>;
   }
   const latestFirst = [...entries].reverse();
   return (
     <ol className="relative space-y-5 border-l pl-6">
       {latestFirst.map((entry, i) => (
-        <li key={`${entry.label}-${entry.at}`} className="relative">
+        <li key={`${entry.code}-${entry.at}`} className="relative">
           <span
             aria-hidden="true"
             className={cn(
@@ -22,10 +26,10 @@ export function OrderTimeline({ entries }: { entries: TimelineEntry[] }) {
             )}
           />
           <p className={cn("text-sm", i === 0 ? "font-medium" : "text-muted-foreground")}>
-            {entry.label}
+            {t(entry.code)}
           </p>
           <time className="text-xs text-muted-foreground" dateTime={entry.at}>
-            {formatDateTime(entry.at)}
+            {formatDateTime(entry.at, locale)}
           </time>
         </li>
       ))}

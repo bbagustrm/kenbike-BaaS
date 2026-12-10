@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "next-intl";
+
 import { formatRating, RatingStars } from "@/components/shared/rating-stars";
 
 import type { RatingDistribution } from "../types";
@@ -12,15 +14,17 @@ export function RatingSummary({
   count: number;
   distribution: RatingDistribution | null;
 }) {
+  const t = useTranslations("Reviews");
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-6">
       <div className="space-y-1 text-center">
         <p className="text-4xl font-semibold tabular-nums">
-          {formatRating(avg)}
+          {formatRating(avg, locale)}
           <span className="text-base font-normal text-muted-foreground">/5</span>
         </p>
         <RatingStars value={avg} />
-        <p className="text-xs text-muted-foreground">{count} ulasan</p>
+        <p className="text-xs text-muted-foreground">{t("count", { count })}</p>
       </div>
       <dl className="min-w-48 flex-1 space-y-1">
         {([5, 4, 3, 2, 1] as const).map((star) => {

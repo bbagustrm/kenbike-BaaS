@@ -2,21 +2,23 @@ import { z } from "zod";
 
 import { addressLineSchema, requiredAreaSchema } from "@/lib/biteship/schemas";
 import { requiredPhoneSchema } from "@/lib/phone";
-import { optionalText } from "@/lib/validation";
+import { optionalText, type ValidationT } from "@/lib/validation";
 
-export const addressFormSchema = z.object({
-  label: optionalText(50, "Label"),
-  recipientName: z
-    .string()
-    .trim()
-    .min(1, { error: "Nama penerima wajib diisi" })
-    .max(120, { error: "Nama penerima maksimal 120 karakter" }),
-  phone: requiredPhoneSchema,
-  addressLine: addressLineSchema,
-  area: requiredAreaSchema,
-  note: optionalText(200, "Catatan"),
-  isDefault: z.boolean(),
-});
+export const addressFormSchema = (t: ValidationT) =>
+  z.object({
+    label: optionalText(50, t("labelMax", { max: 50 })),
+    recipientName: z
+      .string()
+      .trim()
+      .min(1, { error: t("recipientRequired") })
+      .max(120, { error: t("recipientMax", { max: 120 }) }),
+    phone: requiredPhoneSchema(t),
+    addressLine: addressLineSchema(t),
+    area: requiredAreaSchema(t),
+    note: optionalText(200, t("noteMax", { max: 200 })),
+    isDefault: z.boolean(),
+  });
 
-export type AddressFormInput = z.input<typeof addressFormSchema>;
-export type AddressFormValues = z.output<typeof addressFormSchema>;
+type AddressFormSchema = ReturnType<typeof addressFormSchema>;
+export type AddressFormInput = z.input<AddressFormSchema>;
+export type AddressFormValues = z.output<AddressFormSchema>;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +31,7 @@ type ProductGalleryProps = {
  * Variant photos get the variant label; alt text is shown as the caption.
  */
 export function ProductGallery({ product, variantId, onSelectVariant }: ProductGalleryProps) {
+  const t = useTranslations("Product");
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
 
@@ -64,12 +66,15 @@ export function ProductGallery({ product, variantId, onSelectVariant }: ProductG
 
   return (
     <div className="space-y-3">
-      <Carousel setApi={setApi} opts={{ loop: images.length > 1 }} aria-label="Foto produk">
+      <Carousel setApi={setApi} opts={{ loop: images.length > 1 }} aria-label={t("photos")}>
         <CarouselContent>
           {images.map((img, index) => {
             const label = img.variantId ? labels.get(img.variantId) : undefined;
             return (
-              <CarouselItem key={img.id} aria-label={`Foto ${index + 1} dari ${images.length}`}>
+              <CarouselItem
+                key={img.id}
+                aria-label={t("photoOf", { index: index + 1, total: images.length })}
+              >
                 <div className="relative">
                   <ProductImage
                     path={img.path}
@@ -113,7 +118,11 @@ export function ProductGallery({ product, variantId, onSelectVariant }: ProductG
                   api?.scrollTo(index);
                   if (img.variantId && labels.has(img.variantId)) onSelectVariant(img.variantId);
                 }}
-                aria-label={`Lihat foto ${index + 1}${label ? ` (${label})` : ""}`}
+                aria-label={
+                  label
+                    ? t("viewPhotoLabel", { index: index + 1, label })
+                    : t("viewPhoto", { index: index + 1 })
+                }
                 aria-current={index === current ? "true" : undefined}
                 title={label}
                 className={cn(

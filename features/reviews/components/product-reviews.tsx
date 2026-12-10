@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageSquareTextIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,8 @@ export function ProductReviews({
   avg: number;
   count: number;
 }) {
+  const t = useTranslations("Reviews");
+  const tc = useTranslations("Common");
   const [reviews, setReviews] = useState<ProductReview[] | null>(null);
   const [distribution, setDistribution] = useState<RatingDistribution | null>(null);
   const [failed, setFailed] = useState(false);
@@ -54,8 +57,8 @@ export function ProductReviews({
     return (
       <div className="flex flex-col items-center gap-2 py-6 text-center text-muted-foreground">
         <MessageSquareTextIcon className="size-8" aria-hidden="true" />
-        <p>Belum ada ulasan untuk produk ini.</p>
-        <p className="text-xs">Ulasan ditulis oleh pembeli setelah pesanannya sampai.</p>
+        <p>{t("empty")}</p>
+        <p className="text-xs">{t("emptyHint")}</p>
       </div>
     );
   }
@@ -65,7 +68,7 @@ export function ProductReviews({
       <RatingSummary avg={avg} count={count} distribution={distribution} />
       {failed ? (
         <div className="text-sm">
-          <span className="text-muted-foreground">Gagal memuat ulasan. </span>
+          <span className="text-muted-foreground">{t("loadFailed")} </span>
           <Button
             variant="link"
             className="h-auto p-0"
@@ -74,7 +77,7 @@ export function ProductReviews({
               setAttempt((n) => n + 1);
             }}
           >
-            Coba lagi
+            {tc("retry")}
           </Button>
         </div>
       ) : reviews === null ? (

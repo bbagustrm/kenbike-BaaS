@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { useMemo, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -30,8 +31,10 @@ const invalid = (error: unknown) => (error ? true : undefined);
 
 export function StoreSettingsForm({ initial }: { initial: StoreSettingsInput | null }) {
   const [pending, startTransition] = useTransition();
+  const tv = useTranslations("Validation");
+  const schema = useMemo(() => storeSettingsSchema(tv), [tv]);
   const form = useForm<StoreSettingsInput, unknown, StoreSettingsValues>({
-    resolver: zodResolver(storeSettingsSchema),
+    resolver: zodResolver(schema),
     defaultValues: initial ?? EMPTY,
     mode: "onTouched",
   });

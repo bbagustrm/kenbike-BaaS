@@ -1,39 +1,37 @@
 import { z } from "zod";
 
 import { IMAGE_TYPES } from "@/lib/uploads";
+import type { ValidationT } from "@/lib/validation";
 
 export const MAX_REVIEW_PHOTOS = 5;
 export const MAX_REVIEW_LENGTH = 1000;
 export const REVIEW_PHOTO_TYPES = IMAGE_TYPES;
 
-/** Quick picks (multi-select) that fill the review text. */
-export const QUICK_TEXTS = [
-  "Mantul! 🔥",
-  "Barang ori, sesuai deskripsi",
-  "Pengiriman ngebut 🚀",
-  "Packing rapi & aman",
-  "Seller fast respon",
-  "Kualitas oke banget 👌",
-  "Worth it sama harganya",
-  "Recommended! 👍",
+/** Quick picks (multi-select) that fill the review text; texts in Reviews.quickText.*. */
+export const QUICK_TEXT_KEYS = [
+  "great",
+  "genuine",
+  "fastShipping",
+  "safePacking",
+  "fastResponse",
+  "quality",
+  "worthIt",
+  "recommended",
 ] as const;
 
-export const RATING_LABELS: Record<number, string> = {
-  1: "Sangat buruk",
-  2: "Kurang",
-  3: "Biasa saja",
-  4: "Bagus",
-  5: "Mantap banget!",
-};
-
-export const reviewSchema = z.object({
-  rating: z.number().int().min(1, { error: "Pilih bintang" }).max(5),
-  body: z
-    .string()
-    .trim()
-    .max(MAX_REVIEW_LENGTH, { error: `Ulasan maksimal ${MAX_REVIEW_LENGTH} karakter` }),
-  photoPaths: z.array(z.string().max(300)).max(MAX_REVIEW_PHOTOS),
-});
+export const reviewSchema = (t: ValidationT) =>
+  z.object({
+    rating: z
+      .number()
+      .int()
+      .min(1, { error: t("ratingRequired") })
+      .max(5),
+    body: z
+      .string()
+      .trim()
+      .max(MAX_REVIEW_LENGTH, { error: t("reviewMax", { max: MAX_REVIEW_LENGTH }) }),
+    photoPaths: z.array(z.string().max(300)).max(MAX_REVIEW_PHOTOS),
+  });
 
 /** Review photo path: `{userId}/{uuid}.{ext}` (Storage policy and RPC check the folder). */
 export function reviewPhotoPath(userId: string, id: string, ext: string): string {

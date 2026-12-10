@@ -1,7 +1,10 @@
 import "server-only";
 
+import { getTranslations } from "next-intl/server";
+
 import { BiteshipError, getRates } from "@/lib/biteship/client";
 import type { ShippingRate } from "@/lib/biteship/types";
+import { serverError } from "@/lib/server-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -44,11 +47,10 @@ export async function quoteShipping(
   if (address.error) throw new Error(`addresses: ${address.error.message}`);
   if (cart.error) throw new Error(`cart_items: ${cart.error.message}`);
 
-  if (!address.data) return { ok: false, message: "Alamat tidak ditemukan." };
-  if (!address.data.biteship_area_id) {
-    return { ok: false, message: "Lengkapi kecamatan pada alamat ini untuk menghitung ongkir." };
-  }
-  if (!origin) return { ok: false, message: "Toko belum mengatur alamat pengiriman." };
+  const t = await getTranslations("Checkout.errors");
+  if (!address.data) return { ok: false, message: await serverError("db.address_not_found") };
+  if (!address.data.biteship_area_id) return { ok: false, message: t("needDistrict") };
+  if (!origin) return { ok: false, message: t("noOrigin") };
 
   const items = toRateItems(
     cart.data.flatMap((row) =>
@@ -67,7 +69,7 @@ export async function quoteShipping(
         : [],
     ),
   );
-  if (items.length === 0) return { ok: false, message: "Keranjang masih kosong." };
+  if (items.length === 0) return { ok: false, message: await serverError("db.cart_empty") };
 
   try {
     const rates = await getRates({
@@ -76,11 +78,13 @@ export async function quoteShipping(
       items,
     });
     if (rates.length === 0) {
-      return { ok: false, message: "Belum ada kurir yang melayani alamat ini." };
+      return { ok: false, message: t("noCourier") };
     }
     return { ok: true, rates };
   } catch (error) {
-    if (error instanceof BiteshipError) return { ok: false, message: error.message };
+    if (error instanceof BiteshipError) {
+      return { ok: false, message: await serverError(`shipping.${error.reason}`) };
+    }
     throw error;
   }
 }

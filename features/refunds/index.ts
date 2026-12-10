@@ -3,4 +3,4 @@
 export { CancelOrderDialog } from "./components/cancel-order-dialog";
 export { RefundAccountDialog } from "./components/refund-account-dialog";
 export { RefundPanel } from "./components/refund-panel";
-export { isCancellable, REFUND_STATUS_LABEL } from "./schemas";
+export { isCancellable } from "./schemas";

@@ -3,14 +3,10 @@ import { z } from "zod";
 import { ORDER_FILTER_QUERY, ORDER_FILTERS, type OrderFilter } from "@/lib/order-status";
 import { firstParam } from "@/lib/search";
 
-/** Admin order list filters: customer status, "needs attention", "awaiting refund". */
-export const ADMIN_ORDER_FILTERS = {
-  attention: "Perlu tindakan",
-  refund: "Menunggu refund",
-  ...ORDER_FILTERS,
-} as const;
+/** Admin order list filters: "needs attention", "awaiting refund", then the customer ones. */
+export const ADMIN_ORDER_FILTERS = ["attention", "refund", ...ORDER_FILTERS] as const;
 
-type AdminOrderFilter = keyof typeof ADMIN_ORDER_FILTERS;
+type AdminOrderFilter = (typeof ADMIN_ORDER_FILTERS)[number];
 
 export const ADMIN_ORDER_FILTER_QUERY: Record<Exclude<AdminOrderFilter, "attention">, string> = {
   ...ORDER_FILTER_QUERY,
@@ -35,7 +31,7 @@ export function parseAdminOrderParams(
   const from = firstParam(raw.from);
   const to = firstParam(raw.to);
   return {
-    filter: filter && filter in ADMIN_ORDER_FILTERS ? (filter as AdminOrderFilter) : undefined,
+    filter: ADMIN_ORDER_FILTERS.find((value) => value === filter),
     // Commas/parentheses are PostgREST or() syntax, so strip them.
     q:
       firstParam(raw.q)?.replace(/[,()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100) ||

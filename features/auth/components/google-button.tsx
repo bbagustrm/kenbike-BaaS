@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useFormStatus } from "react-dom";
 
 import { Button } from "@/components/ui/button";
@@ -31,11 +32,12 @@ function GoogleIcon() {
 }
 
 function SubmitGoogle() {
+  const t = useTranslations("Auth");
   const { pending } = useFormStatus();
   return (
     <Button type="submit" variant="outline" className="w-full" disabled={pending}>
       {pending ? <Spinner /> : <GoogleIcon />}
-      Lanjutkan dengan Google
+      {t("google")}
     </Button>
   );
 }

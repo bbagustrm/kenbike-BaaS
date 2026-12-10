@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { FormAlert } from "@/components/shared/form-alert";
@@ -10,10 +11,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { initialActionState } from "@/lib/action-state";
 
 import { updatePassword } from "../actions";
-import { PASSWORD_RULES } from "../schemas";
+import { passwordRules } from "../schemas";
 
 export function ResetPasswordForm() {
   const [state, action, pending] = useActionState(updatePassword, initialActionState);
+  const t = useTranslations("Auth.reset");
+  const tv = useTranslations("Validation");
 
   return (
     <form action={action} noValidate>
@@ -21,22 +24,22 @@ export function ResetPasswordForm() {
         <FormAlert state={state} />
         <PasswordField
           name="password"
-          label="Password baru"
+          label={t("newPassword")}
           autoComplete="new-password"
           required
-          rules={PASSWORD_RULES}
+          rules={passwordRules(tv)}
           errors={state.fieldErrors?.password}
         />
         <PasswordField
           name="confirmPassword"
-          label="Ulangi password baru"
+          label={t("confirmPassword")}
           autoComplete="new-password"
           required
           errors={state.fieldErrors?.confirmPassword}
         />
         <Button type="submit" className="w-full" disabled={pending}>
           {pending && <Spinner />}
-          Simpan password
+          {t("submit")}
         </Button>
       </FieldGroup>
     </form>

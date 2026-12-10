@@ -1,6 +1,7 @@
 "use client";
 
 import { MapPinIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ export function AreaPicker({
   invalid?: boolean;
   id?: string;
 }) {
+  const t = useTranslations("Address");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ query: string; areas: Area[]; error?: string }>({
     query: "",
@@ -71,7 +73,7 @@ export function AreaPicker({
             setQuery("");
           }}
         >
-          Ganti
+          {t("changeArea")}
         </Button>
       </div>
     );
@@ -88,20 +90,20 @@ export function AreaPicker({
         id={id}
         value={query}
         onValueChange={setQuery}
-        placeholder="Ketik kecamatan, kota, atau kode pos…"
+        placeholder={t("areaPlaceholder")}
         aria-invalid={invalid || undefined}
       />
       {showList && (
         <CommandList className="max-h-56">
           {searching ? (
             <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
-              <Spinner /> Mencari…
+              <Spinner /> {t("searching")}
             </div>
           ) : results.error ? (
             <p className="p-3 text-sm text-destructive">{results.error}</p>
           ) : (
             <>
-              <CommandEmpty>Area tidak ditemukan. Coba kata kunci lain.</CommandEmpty>
+              <CommandEmpty>{t("areaNotFound")}</CommandEmpty>
               {results.areas.map((area) => (
                 <CommandItem key={area.id} value={area.id} onSelect={() => onChange(area)}>
                   <MapPinIcon className="text-muted-foreground" />
@@ -114,7 +116,7 @@ export function AreaPicker({
       )}
       {!showList && (
         <p className="px-3 pt-1 pb-2 text-xs text-muted-foreground">
-          Minimal {MIN_QUERY} huruf, mis. &quot;Coblong&quot; atau &quot;40132&quot;.
+          {t("areaHint", { min: MIN_QUERY })}
         </p>
       )}
     </Command>

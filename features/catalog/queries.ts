@@ -3,6 +3,8 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { sanitizeDoc } from "@/features/rich-text/document";
+import { localized } from "@/i18n/content";
+import type { Locale } from "@/i18n/routing";
 import { publicEnv } from "@/lib/env/public";
 import { escapeLike } from "@/lib/search";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -14,7 +16,8 @@ import type { Category, ProductCardData, ProductDetail, SearchSuggestions } from
  * Public catalog queries. All are cached ("use cache") with a cookieless anon client,
  * so results are the same for every visitor and join the static shell. Admin Server
  * Actions invalidate with updateTag("products" / "categories" / `product:${slug}`).
- * Stock is NOT cached; see getVariantAvailability.
+ * Stock is NOT cached; see getVariantAvailability. Functions that return product names take
+ * the locale, which also keys their cache entries.
  */
 
 export async function listCategories(): Promise<Category[]> {
@@ -63,20 +66,24 @@ type ListingFilters = { categoryIds?: string[]; q?: string; min?: number; max?: 
 function applyListingFilters<
   Q extends {
     in(column: "category_id", values: string[]): Q;
-    ilike(column: "name", pattern: string): Q;
+    ilike(column: "search_name", pattern: string): Q;
     gte(column: "price_min", value: number): Q;
     lte(column: "price_min", value: number): Q;
   },
 >(query: Q, f: ListingFilters): Q {
   let q = query;
   if (f.categoryIds) q = q.in("category_id", f.categoryIds);
-  if (f.q) q = q.ilike("name", `%${escapeLike(f.q)}%`);
+  // search_name holds both languages, so either name finds the product.
+  if (f.q) q = q.ilike("search_name", `%${escapeLike(f.q)}%`);
   if (f.min !== undefined) q = q.gte("price_min", f.min);
   if (f.max !== undefined) q = q.lte("price_min", f.max);
   return q;
 }
 
-export async function listProducts(params: ProductListParams): Promise<ProductListResult> {
+export async function listProducts(
+  params: ProductListParams,
+  locale: Locale,
+): Promise<ProductListResult> {
   "use cache";
   cacheTag("products");
   cacheLife("hours");
@@ -96,7 +103,7 @@ export async function listProducts(params: ProductListParams): Promise<ProductLi
     supabase
       .from("product_listings")
       .select(
-        "id, slug, name, category_id, price_min, price_max, image_path, is_preorder, preorder_days, rating_avg, rating_count",
+        "id, slug, name, name_en, category_id, price_min, price_max, image_path, is_preorder, preorder_days, rating_avg, rating_count",
         { count: "exact" },
       ),
     filters,
@@ -135,7 +142,7 @@ export async function listProducts(params: ProductListParams): Promise<ProductLi
     items: (data ?? []).map((row) => ({
       id: row.id!,
       slug: row.slug!,
-      name: row.name!,
+      name: localized(locale, row.name!, row.name_en),
       categoryName: byId.get(row.category_id!)?.name ?? null,
       priceMin: row.price_min ?? 0,
       priceMax: row.price_max ?? 0,
@@ -149,7 +156,10 @@ export async function listProducts(params: ProductListParams): Promise<ProductLi
   };
 }
 
-export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
+export async function getProductBySlug(
+  slug: string,
+  locale: Locale,
+): Promise<ProductDetail | null> {
   "use cache";
   cacheTag("products", `product:${slug}`);
   cacheLife("hours");
@@ -157,7 +167,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   const { data, error } = await createPublicClient()
     .from("products")
     .select(
-      `id, slug, name, description, description_doc, category_id, is_preorder, preorder_days, rating_avg, rating_count,
+      `id, slug, name, name_en, description, description_en, description_doc, description_doc_en, category_id, is_preorder, preorder_days, rating_avg, rating_count,
        options:product_options (id, name, sort_order,
          values:product_option_values (id, value, sort_order)),
        variants:product_variants (id, sku, price, weight_gram, length_cm, width_cm, height_cm,
@@ -196,9 +206,12 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   return {
     id: data.id,
     slug: data.slug,
-    name: data.name,
-    description: data.description,
-    descriptionDoc: sanitizeDoc(data.description_doc, publicEnv.NEXT_PUBLIC_SUPABASE_URL),
+    name: localized(locale, data.name, data.name_en),
+    description: localized(locale, data.description, data.description_en),
+    descriptionDoc: sanitizeDoc(
+      localized(locale, data.description_doc, data.description_doc_en),
+      publicEnv.NEXT_PUBLIC_SUPABASE_URL,
+    ),
     preorderDays: data.is_preorder ? data.preorder_days : null,
     rating: { avg: Number(data.rating_avg), count: data.rating_count },
     breadcrumb,
@@ -258,7 +271,7 @@ export async function getVariantAvailability(
 const SUGGESTION_LIMIT = 6;
 
 /** Search-as-you-type suggestions for the navbar search box. */
-export async function searchSuggestions(q: string): Promise<SearchSuggestions> {
+export async function searchSuggestions(q: string, locale: Locale): Promise<SearchSuggestions> {
   "use cache";
   cacheTag("products", "categories");
   cacheLife("minutes");
@@ -270,8 +283,8 @@ export async function searchSuggestions(q: string): Promise<SearchSuggestions> {
     listCategories(),
     createPublicClient()
       .from("product_listings")
-      .select("slug, name, price_min, image_path")
-      .ilike("name", `%${escapeLike(term)}%`)
+      .select("slug, name, name_en, price_min, image_path")
+      .ilike("search_name", `%${escapeLike(term)}%`)
       .order("name")
       .limit(SUGGESTION_LIMIT),
   ]);
@@ -280,7 +293,7 @@ export async function searchSuggestions(q: string): Promise<SearchSuggestions> {
   return {
     products: (data ?? []).map((row) => ({
       slug: row.slug!,
-      name: row.name!,
+      name: localized(locale, row.name!, row.name_en),
       priceMin: row.price_min ?? 0,
       imagePath: row.image_path,
     })),

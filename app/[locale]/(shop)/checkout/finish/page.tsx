@@ -1,6 +1,7 @@
 import { CheckCircle2Icon, ClockIcon, XCircleIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { Container } from "@/components/layout/container";
@@ -10,12 +11,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaymentPanel, SnapScript } from "@/features/checkout";
 import { getMyOrderPayment, type PaymentStatus } from "@/features/checkout/queries";
+import { ClientMessages } from "@/i18n/client-messages";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
 import { firstParam } from "@/lib/search";
 
-export const metadata: Metadata = { title: "Status pembayaran", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Checkout.finish");
+  return { title: t("metaTitle"), robots: { index: false } };
+}
 
 /**
  * Landing page after Snap (also Midtrans' Finish/Unfinish/Error URL). Status
@@ -24,56 +29,26 @@ export const metadata: Metadata = { title: "Status pembayaran", robots: { index:
 export default function FinishPage({ searchParams }: PageProps<"/[locale]/checkout/finish">) {
   return (
     <Container className="max-w-3xl space-y-6 py-10">
-      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-        {searchParams.then((sp) => (
-          <Finish orderNumber={firstParam(sp.order) ?? ""} />
-        ))}
-      </Suspense>
+      <ClientMessages namespaces={["Checkout"]}>
+        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+          {searchParams.then((sp) => (
+            <Finish orderNumber={firstParam(sp.order) ?? ""} />
+          ))}
+        </Suspense>
+      </ClientMessages>
       <SnapScript />
     </Container>
   );
 }
 
-const STATUS: Record<
-  PaymentStatus,
-  { title: string; description: string; tone: "ok" | "wait" | "bad" }
-> = {
-  pending_payment: {
-    title: "Menunggu pembayaran",
-    description:
-      "Pesanan dibuat dan stok ditahan untukmu. Status diperbarui otomatis setelah pembayaran diterima.",
-    tone: "wait",
-  },
-  paid: {
-    title: "Pembayaran diterima",
-    description: "Terima kasih! Pesananmu segera kami proses.",
-    tone: "ok",
-  },
-  refund_pending: {
-    title: "Pesanan dibatalkan",
-    description: "Pesanan dibatalkan setelah dibayar. Dana dikembalikan melalui proses refund.",
-    tone: "bad",
-  },
-  expired: {
-    title: "Pesanan kedaluwarsa",
-    description: "Batas waktu pembayaran terlewati dan stok sudah dilepas.",
-    tone: "bad",
-  },
-  cancelled: {
-    title: "Pesanan dibatalkan",
-    description: "Pesanan ini sudah dibatalkan.",
-    tone: "bad",
-  },
-  failed: {
-    title: "Pembayaran gagal",
-    description: "Pembayaran tidak berhasil diproses.",
-    tone: "bad",
-  },
-  refunded: {
-    title: "Dana dikembalikan",
-    description: "Pembayaran untuk pesanan ini sudah dikembalikan.",
-    tone: "bad",
-  },
+const TONE: Record<PaymentStatus, "ok" | "wait" | "bad"> = {
+  pending_payment: "wait",
+  paid: "ok",
+  refund_pending: "bad",
+  expired: "bad",
+  cancelled: "bad",
+  failed: "bad",
+  refunded: "bad",
 };
 
 const PAYMENT_BUFFER_MS = 15 * 60_000;
@@ -83,9 +58,9 @@ async function Finish({ orderNumber }: { orderNumber: string }) {
   const order = await getMyOrderPayment(orderNumber);
   if (!order) notFound();
 
-  const status = STATUS[order.paymentStatus];
-  const Icon =
-    status.tone === "ok" ? CheckCircle2Icon : status.tone === "wait" ? ClockIcon : XCircleIcon;
+  const [t, locale] = await Promise.all([getTranslations("Checkout"), getLocale()]);
+  const tone = TONE[order.paymentStatus];
+  const Icon = tone === "ok" ? CheckCircle2Icon : tone === "wait" ? ClockIcon : XCircleIcon;
   // Payment deadline: the pending attempt's, else the order's minus 15 minutes.
   const deadline =
     order.attempt?.status === "pending"
@@ -97,21 +72,29 @@ async function Finish({ orderNumber }: { orderNumber: string }) {
       <div className="flex items-start gap-3">
         <Icon
           className={
-            status.tone === "ok"
+            tone === "ok"
               ? "size-8 shrink-0 text-emerald-600"
-              : status.tone === "wait"
+              : tone === "wait"
                 ? "size-8 shrink-0 text-amber-600"
                 : "size-8 shrink-0 text-destructive"
           }
           aria-hidden="true"
         />
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{status.title}</h1>
-          <p className="text-muted-foreground">{status.description}</p>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {t(`finish.status.${order.paymentStatus}.title`)}
+          </h1>
+          <p className="text-muted-foreground">
+            {t(`finish.status.${order.paymentStatus}.description`)}
+          </p>
           <p className="text-sm text-muted-foreground">
-            No. pesanan{" "}
-            <span className="font-mono font-medium text-foreground">{order.orderNumber}</span> ·{" "}
-            {formatDateTime(order.createdAt)}
+            {t.rich("finish.orderNumber", {
+              number: order.orderNumber,
+              date: formatDateTime(order.createdAt, locale),
+              mono: (chunks) => (
+                <span className="font-mono font-medium text-foreground">{chunks}</span>
+              ),
+            })}
           </p>
         </div>
       </div>
@@ -126,7 +109,7 @@ async function Finish({ orderNumber }: { orderNumber: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Ringkasan pesanan</CardTitle>
+          <CardTitle>{t("finish.summary")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <ul className="divide-y text-sm">
@@ -145,19 +128,21 @@ async function Finish({ orderNumber }: { orderNumber: string }) {
           </ul>
           <dl className="space-y-2 border-t pt-4 text-sm">
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Subtotal</dt>
+              <dt className="text-muted-foreground">{t("subtotal")}</dt>
               <dd>
                 <Price min={order.subtotal} className="font-normal" />
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Ongkir ({order.courier})</dt>
+              <dt className="text-muted-foreground">
+                {t("finish.shippingWith", { courier: order.courier })}
+              </dt>
               <dd>
                 <Price min={order.shippingCost} className="font-normal" />
               </dd>
             </div>
             <div className="flex justify-between text-base">
-              <dt className="font-medium">Total</dt>
+              <dt className="font-medium">{t("total")}</dt>
               <dd>
                 <Price min={order.total} />
               </dd>
@@ -168,10 +153,10 @@ async function Finish({ orderNumber }: { orderNumber: string }) {
 
       <div className="flex flex-wrap gap-2">
         <Link href={`/account/orders/${order.orderNumber}`} className={buttonVariants()}>
-          Lihat detail pesanan
+          {t("finish.viewOrder")}
         </Link>
         <Link href="/products" className={buttonVariants({ variant: "outline" })}>
-          Lanjut belanja
+          {t("finish.continueShopping")}
         </Link>
       </div>
     </div>

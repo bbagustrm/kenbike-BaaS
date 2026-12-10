@@ -1,84 +1,92 @@
+import type { Messages } from "next-intl";
+import { getTranslations } from "next-intl/server";
+
 /** The minimal PostgREST/Postgres error shape needed to map messages. */
 type DbError = { code?: string; message: string; details?: string | null };
 
-const UNIQUE_MESSAGES: Record<string, string> = {
-  categories_slug_key: "Slug kategori sudah dipakai.",
-  products_slug_key: "Slug produk sudah dipakai.",
-  product_variants_sku_key: "SKU sudah dipakai produk/varian lain.",
-};
+export type DbErrorKey = keyof Messages["ServerError"]["db"];
 
-const RAISED_MESSAGES: Record<string, string> = {
-  forbidden: "Kamu tidak punya akses untuk aksi ini.",
-  product_requires_variant: "Produk wajib punya minimal satu varian.",
-  option_requires_values: "Setiap opsi wajib punya minimal satu nilai.",
-  variant_options_mismatch: "Setiap varian wajib punya tepat satu nilai untuk setiap opsi.",
-  duplicate_variant_combination: "Ada dua varian aktif dengan kombinasi opsi yang sama.",
-  invalid_initial_stock: "Stok awal tidak boleh negatif.",
-  reason_required: "Alasan penyesuaian stok wajib diisi.",
-  invalid_delta: "Jumlah penyesuaian tidak boleh nol.",
-  variant_not_found: "Varian tidak ditemukan.",
-  product_not_found: "Produk tidak ditemukan.",
-  invalid_product_ids: "Pilih 1–100 produk yang akan dihapus.",
-  product_in_active_order:
-    "Ada produk yang masih dipakai pesanan berjalan (menunggu bayar / belum sampai). Nonaktifkan dulu atau tunggu pesanan selesai.",
-  too_many_addresses: "Maksimal 20 alamat. Hapus alamat yang tidak dipakai dulu.",
-  default_address_required: "Pilih alamat lain sebagai alamat utama terlebih dahulu.",
-  cart_empty: "Keranjang masih kosong.",
-  address_not_found: "Alamat tidak ditemukan.",
-  insufficient_stock: "Stok salah satu barang tidak cukup. Ubah jumlah di keranjang.",
-  invalid_courier: "Pilih layanan kurir terlebih dahulu.",
-  invalid_shipping_cost: "Ongkir tidak valid. Pilih kurir lagi.",
-  order_not_cancellable: "Pesanan ini sudah tidak bisa dibatalkan.",
-  order_not_found: "Pesanan tidak ditemukan.",
-  invalid_reason: "Tulis alasan pembatalan (maksimal 500 karakter).",
-  invalid_account: "Data rekening tidak valid. Periksa nama bank, nomor, dan pemilik rekening.",
-  refund_not_editable: "Data rekening tidak bisa diubah karena refund sudah selesai.",
-  refund_not_found: "Refund tidak ditemukan atau sudah selesai.",
-  conversation_not_found: "Percakapan tidak ditemukan.",
-  invalid_comment: "Tulis komentar (maksimal 1000 karakter).",
-  comment_not_found: "Komentar tidak ditemukan atau sudah disembunyikan.",
-  reply_depth_exceeded: "Balasan hanya bisa untuk komentar utama.",
-  comment_product_mismatch: "Komentar tidak ditemukan.",
-  order_not_delivered: "Ulasan bisa diberikan setelah pesanan sampai.",
-  already_reviewed: "Pesanan ini sudah kamu ulas.",
-  invalid_rating: "Pilih bintang 1–5.",
-  review_too_long: "Ulasan maksimal 1000 karakter.",
-  invalid_photos: "Foto tidak valid. Unggah ulang (maks. 5 foto).",
-  review_not_found: "Ulasan tidak ditemukan.",
-  invalid_reviewer_name: "Nama pengulas wajib diisi (maks. 100 karakter).",
-  invalid_review_date: "Tanggal ulasan tidak boleh di masa depan.",
-  empty_message: "Tulis pesan atau lampirkan file.",
-  message_too_long: "Pesan terlalu panjang (maksimal 4000 karakter).",
-  invalid_attachments: "Lampiran tidak valid. Unggah ulang.",
-  invalid_subject: "Topik percakapan tidak valid.",
-  refund_account_missing:
-    "Rekening tujuan belum diisi. Minta pembeli mengisinya atau isi dari chat.",
-  proof_or_note_required: "Unggah bukti transfer atau tulis catatan.",
-  invalid_proof_path: "Bukti transfer tidak valid. Unggah ulang.",
-  last_admin: "Tidak bisa menurunkan admin terakhir. Jadikan pengguna lain admin terlebih dahulu.",
-  user_not_found: "Pengguna tidak ditemukan.",
-};
+/** Unique constraints with their own message; other duplicates get "unique_violation". */
+const UNIQUE_CONSTRAINTS = [
+  "categories_slug_key",
+  "products_slug_key",
+  "product_variants_sku_key",
+] as const satisfies DbErrorKey[];
 
-/** Maps a DB error to a user-facing message. The raw message never reaches the client, so schema details don't leak. */
-export function dbErrorMessage(error: DbError, fallback = "Terjadi kesalahan. Coba lagi."): string {
-  // Our RPC exceptions (raise exception '<code>') go first because some reuse generic
-  // SQLSTATEs (e.g. 23505 for a duplicate variant combination).
-  const raised = Object.keys(RAISED_MESSAGES).find(
-    (key) => error.message === key || error.message.startsWith(`${key}:`),
+/** Codes our RPCs raise (`raise exception '<code>'`). */
+const RAISED_CODES = [
+  "forbidden",
+  "product_requires_variant",
+  "option_requires_values",
+  "variant_options_mismatch",
+  "duplicate_variant_combination",
+  "invalid_initial_stock",
+  "reason_required",
+  "invalid_delta",
+  "variant_not_found",
+  "product_not_found",
+  "invalid_product_ids",
+  "product_in_active_order",
+  "too_many_addresses",
+  "default_address_required",
+  "cart_empty",
+  "address_not_found",
+  "insufficient_stock",
+  "invalid_courier",
+  "invalid_shipping_cost",
+  "order_not_cancellable",
+  "order_not_found",
+  "invalid_reason",
+  "invalid_account",
+  "refund_not_editable",
+  "refund_not_found",
+  "conversation_not_found",
+  "invalid_comment",
+  "comment_not_found",
+  "reply_depth_exceeded",
+  "comment_product_mismatch",
+  "order_not_delivered",
+  "already_reviewed",
+  "invalid_rating",
+  "review_too_long",
+  "invalid_photos",
+  "review_not_found",
+  "invalid_reviewer_name",
+  "invalid_review_date",
+  "empty_message",
+  "message_too_long",
+  "invalid_attachments",
+  "invalid_subject",
+  "refund_account_missing",
+  "proof_or_note_required",
+  "invalid_proof_path",
+  "last_admin",
+  "user_not_found",
+] as const satisfies DbErrorKey[];
+
+/** The message key for a DB error; null when unknown, so the raw text (schema details) never reaches the client. */
+export function dbErrorKey(error: DbError): DbErrorKey | null {
+  // Our RPC exceptions go first because some reuse generic SQLSTATEs (e.g. 23505 for a
+  // duplicate variant combination).
+  const raised = RAISED_CODES.find(
+    (code) => error.message === code || error.message.startsWith(`${code}:`),
   );
-  if (raised) return RAISED_MESSAGES[raised]!;
+  if (raised) return raised;
 
   if (error.code === "23505") {
-    const constraint = Object.keys(UNIQUE_MESSAGES).find((name) => error.message.includes(name));
-    return constraint ? UNIQUE_MESSAGES[constraint]! : "Data yang sama sudah ada.";
+    return UNIQUE_CONSTRAINTS.find((name) => error.message.includes(name)) ?? "unique_violation";
   }
-  if (error.code === "23503")
-    return "Data ini masih dipakai data lain sehingga tidak bisa dihapus.";
+  if (error.code === "23503") return "foreign_key_violation";
   if (error.code === "23514") {
-    return error.message.includes("quantity")
-      ? "Stok tidak boleh menjadi negatif."
-      : "Ada nilai yang tidak valid.";
+    return error.message.includes("quantity") ? "negative_stock" : "check_violation";
   }
-  if (error.code === "42501") return RAISED_MESSAGES.forbidden!;
-  return fallback;
+  if (error.code === "42501") return "forbidden";
+  return null;
+}
+
+/** Maps a DB error to a user-facing message in the request's language. */
+export async function dbErrorMessage(error: DbError): Promise<string> {
+  const key = dbErrorKey(error);
+  const t = await getTranslations("ServerError");
+  return key ? t(`db.${key}`) : t("generic");
 }

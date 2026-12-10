@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-export const profileSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, { error: "Nama minimal 2 karakter" })
-    .max(120, { error: "Nama maksimal 120 karakter" }),
-});
+import { fullNameSchema } from "@/features/auth/schemas";
+import type { ValidationT } from "@/lib/validation";
+
+export const profileSchema = (t: ValidationT) => z.object({ fullName: fullNameSchema(t) });

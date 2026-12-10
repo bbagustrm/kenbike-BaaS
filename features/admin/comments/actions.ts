@@ -36,7 +36,7 @@ export async function setCommentHidden(commentId: string, hidden: boolean): Prom
     p_comment_id: commentId,
     p_hidden: hidden,
   });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   refresh();
   return {
     status: "success",
@@ -51,7 +51,7 @@ export async function deleteComment(commentId: string): Promise<ActionState> {
   if (!uuid.safeParse(commentId).success) return NOT_FOUND;
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_delete_comment", { p_comment_id: commentId });
-  if (error) return { status: "error", message: dbErrorMessage(error) };
+  if (error) return { status: "error", message: await dbErrorMessage(error) };
   refresh();
   return { status: "success", message: "Komentar dihapus." };
 }
