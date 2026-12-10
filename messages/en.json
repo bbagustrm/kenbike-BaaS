@@ -1560,5 +1560,21 @@
       "cta": "Reply in admin",
       "footer": "KenBike admin notification."
     }
+  },
+  "Legal": {
+    "lastUpdated": "Last updated: {date}",
+    "translationNote": "This page is a translation of the Indonesian version. If the two differ, the Indonesian version applies.",
+    "terms": {
+      "title": "Terms & Conditions",
+      "description": "The terms and conditions for shopping at KenBike."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "How KenBike collects, uses, and protects your personal data."
+    },
+    "returns": {
+      "title": "Returns & Refunds",
+      "description": "KenBike’s policy on order cancellations, returns, and refunds."
+    }
   }
 }

@@ -1560,5 +1560,21 @@
       "cta": "Balas di admin",
       "footer": "Notifikasi admin KenBike."
     }
+  },
+  "Legal": {
+    "lastUpdated": "Terakhir diperbarui: {date}",
+    "translationNote": "Halaman ini terjemahan dari versi bahasa Indonesia. Bila ada perbedaan, yang berlaku adalah versi bahasa Indonesia.",
+    "terms": {
+      "title": "Syarat & Ketentuan",
+      "description": "Syarat dan ketentuan berbelanja di KenBike."
+    },
+    "privacy": {
+      "title": "Kebijakan Privasi",
+      "description": "Bagaimana KenBike mengumpulkan, memakai, dan melindungi data pribadimu."
+    },
+    "returns": {
+      "title": "Pengembalian & Refund",
+      "description": "Kebijakan pembatalan, pengembalian barang, dan refund di KenBike."
+    }
   }
 }
