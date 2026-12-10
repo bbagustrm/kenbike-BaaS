@@ -44,8 +44,8 @@ export function TermsEn() {
           paid in time, it expires and the stock is released.
         </li>
         <li>
-          Payments are processed by Midtrans. KenBike does not store your card or bank account
-          details.
+          Payments are processed by Midtrans. KenBike does not store the card or bank account
+          details you pay with.
         </li>
         <li>You can cancel an unpaid order yourself from the order page.</li>
       </ul>

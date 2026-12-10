@@ -40,7 +40,8 @@ export function TermsId() {
           dibayar dalam batas waktu, pesanan kedaluwarsa dan stok dilepas.
         </li>
         <li>
-          Pembayaran diproses oleh Midtrans. KenBike tidak menyimpan data kartu atau rekeningmu.
+          Pembayaran diproses oleh Midtrans. KenBike tidak menyimpan data kartu atau rekening yang
+          kamu pakai untuk membayar.
         </li>
         <li>Pesanan yang belum dibayar dapat kamu batalkan sendiri dari halaman pesanan.</li>
       </ul>

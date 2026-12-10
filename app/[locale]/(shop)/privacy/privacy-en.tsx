@@ -12,11 +12,18 @@ export function PrivacyEn() {
       <h2>Data we collect</h2>
       <ul>
         <li>
-          Account data: name, email, phone number, profile photo (if you sign in with Google), and
-          the language you choose on the site (so emails use that language).
+          Account data: name, email, profile photo (if you sign in with Google), and the language
+          you choose on the site (so emails use that language).
         </li>
-        <li>The shipping addresses you save in your address book.</li>
+        <li>
+          The shipping addresses you save in your address book, including the recipient’s name and
+          phone number.
+        </li>
         <li>Order history, cart contents, and payment/shipping status.</li>
+        <li>
+          The bank account (bank name, account number, and account holder’s name) you enter to
+          receive a refund when an order is cancelled.
+        </li>
         <li>
           A guest cart is stored on your device (localStorage) and moved to your account when you
           sign in.
@@ -25,7 +32,7 @@ export function PrivacyEn() {
 
       <h2>What we use it for</h2>
       <ul>
-        <li>Processing orders, payments, and shipments.</li>
+        <li>Processing orders, payments, shipments, and refunds.</li>
         <li>Contacting you about your orders (e.g. confirmations or shipping issues).</li>
         <li>Account security and fraud prevention.</li>
       </ul>
@@ -37,8 +44,8 @@ export function PrivacyEn() {
           <strong>Supabase</strong> — data storage and account authentication.
         </li>
         <li>
-          <strong>Midtrans</strong> — payment processing. Card/bank account details are entered
-          directly on Midtrans’s pages and are not stored by KenBike.
+          <strong>Midtrans</strong> — payment processing. The card/bank account details you pay with
+          are entered directly on Midtrans’s pages and are not stored by KenBike.
         </li>
         <li>
           <strong>Biteship</strong> and couriers — the recipient’s name, phone number, and address,

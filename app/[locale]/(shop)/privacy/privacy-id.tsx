@@ -12,11 +12,17 @@ export function PrivacyId() {
       <h2>Data yang kami kumpulkan</h2>
       <ul>
         <li>
-          Data akun: nama, email, nomor HP, foto profil (bila masuk dengan Google), dan bahasa yang
-          kamu pilih di situs (agar email memakai bahasa itu).
+          Data akun: nama, email, foto profil (bila masuk dengan Google), dan bahasa yang kamu pilih
+          di situs (agar email memakai bahasa itu).
         </li>
-        <li>Alamat pengiriman yang kamu simpan di buku alamat.</li>
+        <li>
+          Alamat pengiriman yang kamu simpan di buku alamat, termasuk nama dan nomor HP penerima.
+        </li>
         <li>Riwayat pesanan, isi keranjang, dan status pembayaran/pengiriman.</li>
+        <li>
+          Rekening bank (nama bank, nomor rekening, dan nama pemilik) yang kamu isi untuk menerima
+          refund saat pesanan dibatalkan.
+        </li>
         <li>
           Keranjang tamu disimpan di perangkatmu (localStorage) dan dipindahkan ke akun saat kamu
           masuk.
@@ -25,7 +31,7 @@ export function PrivacyId() {
 
       <h2>Untuk apa data dipakai</h2>
       <ul>
-        <li>Memproses pesanan, pembayaran, dan pengiriman.</li>
+        <li>Memproses pesanan, pembayaran, pengiriman, dan refund.</li>
         <li>Menghubungimu terkait pesanan (mis. konfirmasi atau kendala pengiriman).</li>
         <li>Keamanan akun dan pencegahan penipuan.</li>
       </ul>
@@ -37,8 +43,8 @@ export function PrivacyId() {
           <strong>Supabase</strong> — penyimpanan data dan autentikasi akun.
         </li>
         <li>
-          <strong>Midtrans</strong> — pemrosesan pembayaran. Data kartu/rekening dimasukkan langsung
-          di halaman Midtrans dan tidak disimpan oleh KenBike.
+          <strong>Midtrans</strong> — pemrosesan pembayaran. Data kartu/rekening yang kamu pakai
+          untuk membayar dimasukkan langsung di halaman Midtrans dan tidak disimpan oleh KenBike.
         </li>
         <li>
           <strong>Biteship</strong> dan kurir — nama, nomor HP, dan alamat penerima untuk
