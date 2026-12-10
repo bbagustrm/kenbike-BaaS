@@ -261,11 +261,20 @@ export async function getVariantAvailability(
   variantIds: string[],
 ): Promise<Record<string, number>> {
   if (variantIds.length === 0) return {};
-  const { data, error } = await createPublicClient().rpc("get_variant_availability", {
-    variant_ids: variantIds,
-  });
-  if (error) throw new Error(`getVariantAvailability: ${error.message}`);
-  return Object.fromEntries(data.map((row) => [row.variant_id, row.available]));
+  try {
+    // throwOnError keeps the fetch's own error; the { error } result flattens it to a message.
+    const { data } = await createPublicClient()
+      .rpc("get_variant_availability", { variant_ids: variantIds })
+      .throwOnError();
+    return Object.fromEntries(data.map((row) => [row.variant_id, row.available]));
+  } catch (error) {
+    // Next aborts this uncached fetch when it stops a render early, e.g. the static shell
+    // validation `next dev` runs after a page load. Next leaves AbortErrors out of error
+    // reporting, so rethrow it as is; wrapped, it reached Sentry as a failure (KENBIKE-BAAS-4).
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`getVariantAvailability: ${message}`, { cause: error });
+  }
 }
 
 const SUGGESTION_LIMIT = 6;
