@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { postComment } from "@/features/comments/actions";
@@ -11,7 +12,11 @@ import { createClient } from "@/lib/supabase/server";
 import { assertAdminAction } from "../guard";
 
 const uuid = z.uuid();
-const NOT_FOUND: ActionState = { status: "error", message: "Komentar tidak ditemukan." };
+
+async function commentNotFound(): Promise<ActionState> {
+  const t = await getTranslations("Admin.comments.notices");
+  return { status: "error", message: t("notFound") };
+}
 
 /** Admin reply to a top-level comment (shown with an Admin badge on the product page). */
 export async function adminReplyComment(
@@ -24,13 +29,14 @@ export async function adminReplyComment(
   const result = await postComment(productId, body, commentId);
   if (result.status === "error") return { status: "error", message: result.message };
   refresh();
-  return { status: "success", message: "Balasan terkirim." };
+  const t = await getTranslations("Admin.comments.notices");
+  return { status: "success", message: t("replySent") };
 }
 
 export async function setCommentHidden(commentId: string, hidden: boolean): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
-  if (!uuid.safeParse(commentId).success) return NOT_FOUND;
+  if (!uuid.safeParse(commentId).success) return commentNotFound();
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_set_comment_hidden", {
     p_comment_id: commentId,
@@ -38,20 +44,19 @@ export async function setCommentHidden(commentId: string, hidden: boolean): Prom
   });
   if (error) return { status: "error", message: await dbErrorMessage(error) };
   refresh();
-  return {
-    status: "success",
-    message: hidden ? "Komentar disembunyikan." : "Komentar ditampilkan.",
-  };
+  const t = await getTranslations("Admin.comments.notices");
+  return { status: "success", message: hidden ? t("hidden") : t("shown") };
 }
 
 /** Permanent delete (replies included). */
 export async function deleteComment(commentId: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
-  if (!uuid.safeParse(commentId).success) return NOT_FOUND;
+  if (!uuid.safeParse(commentId).success) return commentNotFound();
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_delete_comment", { p_comment_id: commentId });
   if (error) return { status: "error", message: await dbErrorMessage(error) };
   refresh();
-  return { status: "success", message: "Komentar dihapus." };
+  const t = await getTranslations("Admin.comments.notices");
+  return { status: "success", message: t("deleted") };
 }

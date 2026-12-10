@@ -12,20 +12,13 @@ const TIMEOUT_MS = 10_000;
 /** Why a Biteship call failed; pages show ServerError.shipping.<reason>. */
 export type BiteshipFailure = "timeout" | "unreachable" | "failed";
 
-// Indonesian text for callers not translated yet (admin shipments, refunds).
-const FAILURE_TEXT: Record<BiteshipFailure, string> = {
-  timeout: "Layanan pengiriman tidak merespons. Coba lagi.",
-  unreachable: "Gagal menghubungi layanan pengiriman.",
-  failed: "Layanan pengiriman sedang bermasalah. Coba lagi.",
-};
-
-/** Biteship error with a message safe to show users. */
+/** Biteship error; callers translate `reason`, the message only goes to logs. */
 export class BiteshipError extends Error {
   constructor(
     readonly reason: BiteshipFailure,
     readonly code?: number,
   ) {
-    super(FAILURE_TEXT[reason]);
+    super(`Biteship request failed: ${reason}`);
     this.name = "BiteshipError";
   }
 }

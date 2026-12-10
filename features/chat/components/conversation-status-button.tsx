@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCheckIcon, RotateCcwIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -18,6 +19,7 @@ export function ConversationStatusButton({
   conversationId: string;
   status: ConversationStatus;
 }) {
+  const t = useTranslations("Admin.messages");
   const [pending, startTransition] = useTransition();
   const next = status === "open" ? "closed" : "open";
   return (
@@ -34,7 +36,7 @@ export function ConversationStatusButton({
       }
     >
       {pending ? <Spinner /> : next === "closed" ? <CheckCheckIcon /> : <RotateCcwIcon />}
-      {next === "closed" ? "Tandai selesai" : "Buka kembali"}
+      {next === "closed" ? t("markClosed") : t("reopen")}
     </Button>
   );
 }

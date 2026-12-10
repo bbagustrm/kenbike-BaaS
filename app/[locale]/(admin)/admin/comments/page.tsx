@@ -1,12 +1,13 @@
 import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
+import { getTranslations } from "next-intl/server";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { AdminPageHeader } from "@/features/admin";
+import { AdminPageHeader, AdminPagination } from "@/features/admin";
 import {
   AdminCommentDetail,
   AdminCommentSummaries,
@@ -20,19 +21,23 @@ import { listAdminComments } from "@/features/admin/comments/queries";
 import { MasterDetail } from "@/features/admin/components/master-detail";
 import { listProductChoices } from "@/features/admin/reviews/queries";
 import { withSelected } from "@/features/admin/selected-href";
-import { Link } from "@/i18n/navigation";
 import { firstParam } from "@/lib/search";
 
-export const metadata: Metadata = { title: "Komentar · Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Admin.comments");
+  return { title: t("title") };
+}
 
 export default async function AdminCommentsPage({
   searchParams,
 }: PageProps<"/[locale]/admin/comments">) {
   const raw = await searchParams;
   const params = parseAdminCommentParams(raw);
-  const [{ comments, total, pageCount }, products] = await Promise.all([
+  const [{ comments, total, pageCount }, products, t, tAdmin] = await Promise.all([
     listAdminComments(params),
     listProductChoices(),
+    getTranslations("Admin.comments"),
+    getTranslations("Admin"),
   ]);
 
   // ?id= picks the question shown on the right; defaults to the first on this page.
@@ -42,8 +47,8 @@ export default async function AdminCommentsPage({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Komentar"
-        description={`${total} ${COMMENT_FILTERS[params.filter].toLowerCase()} · tanya-jawab di halaman produk`}
+        title={t("title")}
+        description={t(`counts.${params.filter}`, { count: total })}
       />
 
       <Form action="/admin/comments" className="flex flex-wrap items-center gap-2">
@@ -52,33 +57,33 @@ export default async function AdminCommentsPage({
           <Input
             name="q"
             type="search"
-            placeholder="Isi komentar, nama, atau produk…"
-            aria-label="Cari komentar"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchLabel")}
             defaultValue={params.q}
             className="pl-8"
           />
         </div>
-        <NativeSelect name="status" defaultValue={params.filter} aria-label="Status">
-          {Object.entries(COMMENT_FILTERS).map(([value, label]) => (
+        <NativeSelect name="status" defaultValue={params.filter} aria-label={tAdmin("status")}>
+          {COMMENT_FILTERS.map((value) => (
             <NativeSelectOption key={value} value={value}>
-              {label}
+              {t(`filters.${value}`)}
             </NativeSelectOption>
           ))}
         </NativeSelect>
         <NativeSelect
           name="product"
           defaultValue={params.productId ?? ""}
-          aria-label="Produk"
+          aria-label={tAdmin("product")}
           className="max-w-56"
         >
-          <NativeSelectOption value="">Semua produk</NativeSelectOption>
+          <NativeSelectOption value="">{tAdmin("allProducts")}</NativeSelectOption>
           {products.map((p) => (
             <NativeSelectOption key={p.id} value={p.id}>
               {p.name}
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <Button type="submit">Terapkan</Button>
+        <Button type="submit">{tAdmin("apply")}</Button>
       </Form>
 
       {comments.length > 0 ? (
@@ -97,44 +102,20 @@ export default async function AdminCommentsPage({
         <Empty className="border">
           <EmptyHeader>
             <EmptyTitle>
-              {params.filter === "unanswered"
-                ? "Semua pertanyaan sudah dijawab 🎉"
-                : "Tidak ada komentar"}
+              {params.filter === "unanswered" ? t("emptyAllAnswered") : t("emptyTitle")}
             </EmptyTitle>
             <EmptyDescription>
-              {params.q || params.productId
-                ? "Ubah filter pencarian."
-                : "Pertanyaan pembeli di halaman produk akan muncul di sini."}
+              {params.q || params.productId ? tAdmin("emptyFiltered") : t("emptyDescription")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}
 
-      {pageCount > 1 && (
-        <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            Halaman {params.page} dari {pageCount}
-          </span>
-          <div className="flex gap-2">
-            {params.page > 1 && (
-              <Link
-                href={adminCommentsHref({ ...params, page: params.page - 1 })}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Sebelumnya
-              </Link>
-            )}
-            {params.page < pageCount && (
-              <Link
-                href={adminCommentsHref({ ...params, page: params.page + 1 })}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Berikutnya
-              </Link>
-            )}
-          </div>
-        </nav>
-      )}
+      <AdminPagination
+        page={params.page}
+        pageCount={pageCount}
+        href={(page) => adminCommentsHref({ ...params, page })}
+      />
     </div>
   );
 }

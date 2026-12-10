@@ -2,6 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 import { after } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import {
@@ -13,12 +14,17 @@ import { notifyReviewReply } from "@/features/notifications/notify";
 import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbErrorMessage } from "@/lib/db-errors";
+import { getValidationT, serverError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
+import type { ValidationT } from "@/lib/validation";
 
 import { assertAdminAction } from "../guard";
 
 const uuid = z.uuid();
-const NOT_FOUND: ActionState = { status: "error", message: "Ulasan tidak ditemukan." };
+
+async function reviewNotFound(): Promise<ActionState> {
+  return { status: "error", message: await serverError("db.review_not_found") };
+}
 
 /** Product and catalog pages are cached: revalidate the product this review belongs to. */
 async function invalidateReviewProducts(reviewId: string) {
@@ -31,17 +37,18 @@ async function invalidateReviewProducts(reviewId: string) {
   updateTag("products");
 }
 
-const replySchema = z
-  .string()
-  .trim()
-  .max(MAX_REVIEW_LENGTH, { error: `Balasan maksimal ${MAX_REVIEW_LENGTH} karakter` });
+const replySchema = (t: ValidationT) =>
+  z
+    .string()
+    .trim()
+    .max(MAX_REVIEW_LENGTH, { error: t("replyMax", { max: MAX_REVIEW_LENGTH }) });
 
 /** Replies to a review (empty = remove reply). Shown with an Admin badge. */
 export async function replyReview(reviewId: string, reply: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
-  if (!uuid.safeParse(reviewId).success) return NOT_FOUND;
-  const parsed = replySchema.safeParse(reply);
+  if (!uuid.safeParse(reviewId).success) return reviewNotFound();
+  const parsed = replySchema(await getValidationT()).safeParse(reply);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]!.message };
 
   const supabase = await createClient();
@@ -53,49 +60,55 @@ export async function replyReview(reviewId: string, reply: string): Promise<Acti
   await invalidateReviewProducts(reviewId);
   if (parsed.data) after(() => notifyReviewReply(reviewId, parsed.data));
   refresh();
-  return {
-    status: "success",
-    message: parsed.data ? "Balasan disimpan." : "Balasan dihapus.",
-  };
+  const t = await getTranslations("Admin.reviews.notices");
+  return { status: "success", message: parsed.data ? t("replySaved") : t("replyRemoved") };
 }
 
 /** Deletes a review (soft delete; the product rating recalculates automatically). */
 export async function deleteReview(reviewId: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
-  if (!uuid.safeParse(reviewId).success) return NOT_FOUND;
+  if (!uuid.safeParse(reviewId).success) return reviewNotFound();
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_delete_review", { p_review_id: reviewId });
   if (error) return { status: "error", message: await dbErrorMessage(error) };
   await invalidateReviewProducts(reviewId);
   refresh();
-  return { status: "success", message: "Ulasan dihapus." };
+  const t = await getTranslations("Admin.reviews.notices");
+  return { status: "success", message: t("deleted") };
 }
 
-const importSchema = z.object({
-  productId: z.uuid({ error: "Pilih produk" }),
-  reviewerName: z
-    .string()
-    .trim()
-    .min(1, { error: "Nama pengulas wajib diisi" })
-    .max(100, { error: "Nama maksimal 100 karakter" }),
-  rating: z.number().int().min(1, { error: "Pilih bintang" }).max(5),
-  body: z.string().trim().max(MAX_REVIEW_LENGTH),
-  date: z.iso.date({ error: "Tanggal tidak valid" }).optional(),
-  variantLabel: z.string().trim().max(300).optional(),
-  photoPaths: z.array(z.string()).max(MAX_REVIEW_PHOTOS),
-});
+const importSchema = (t: ValidationT) =>
+  z.object({
+    productId: z.uuid({ error: t("productRequired") }),
+    reviewerName: z
+      .string()
+      .trim()
+      .min(1, { error: t("reviewerNameRequired") })
+      .max(100, { error: t("nameMax", { max: 100 }) }),
+    rating: z
+      .number()
+      .int()
+      .min(1, { error: t("ratingRequired") })
+      .max(5),
+    body: z.string().trim().max(MAX_REVIEW_LENGTH),
+    date: z.iso.date({ error: t("dateInvalid") }).optional(),
+    variantLabel: z.string().trim().max(300).optional(),
+    photoPaths: z.array(z.string()).max(MAX_REVIEW_PHOTOS),
+  });
 
 /** Adds a review manually (e.g. migrated from Shopee) with its original date. */
-export async function importReview(input: z.input<typeof importSchema>): Promise<ActionState> {
+export async function importReview(
+  input: z.input<ReturnType<typeof importSchema>>,
+): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
-  const parsed = importSchema.safeParse(input);
+  const parsed = importSchema(await getValidationT()).safeParse(input);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]!.message };
   const user = await getCurrentUser();
   if (!user || parsed.data.photoPaths.some((p) => !isOwnReviewPhotoPath(user.id, p))) {
-    return { status: "error", message: "Foto tidak valid. Unggah ulang." };
+    return { status: "error", message: await serverError("db.invalid_photos") };
   }
 
   const supabase = await createClient();
@@ -112,5 +125,6 @@ export async function importReview(input: z.input<typeof importSchema>): Promise
   if (error) return { status: "error", message: await dbErrorMessage(error) };
   await invalidateReviewProducts(reviewId);
   refresh();
-  return { status: "success", message: "Ulasan ditambahkan." };
+  const t = await getTranslations("Admin.reviews.notices");
+  return { status: "success", message: t("imported") };
 }

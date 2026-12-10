@@ -41,6 +41,8 @@ export function ImportReviewDialog({
   adminId: string;
 }) {
   const id = useId();
+  const t = useTranslations("Admin.reviews.import");
+  const tv = useTranslations("Validation");
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(0);
   const [photos, setPhotos] = useState<File[]>([]);
@@ -55,7 +57,7 @@ export function ImportReviewDialog({
 
   function submit(form: HTMLFormElement) {
     const data = new FormData(form);
-    if (rating === 0) return void toast.error("Pilih bintang dulu.");
+    if (rating === 0) return void toast.error(tv("ratingRequired"));
     startTransition(async () => {
       const upload = await uploadReviewPhotos(photos, adminId);
       if (!upload.ok) {
@@ -92,7 +94,7 @@ export function ImportReviewDialog({
     >
       <DialogTrigger render={<Button />}>
         <PlusIcon />
-        Tambah ulasan
+        {t("trigger")}
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <form
@@ -103,18 +105,15 @@ export function ImportReviewDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>Tambah ulasan manual</DialogTitle>
-            <DialogDescription>
-              Untuk memindahkan ulasan dari marketplace (mis. Shopee). Tampil sama seperti ulasan
-              pembeli dan ikut dihitung di rating produk.
-            </DialogDescription>
+            <DialogTitle>{t("title")}</DialogTitle>
+            <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
           <FieldGroup className="gap-3">
             <Field>
-              <FieldLabel htmlFor={`${id}-product`}>Produk</FieldLabel>
+              <FieldLabel htmlFor={`${id}-product`}>{t("product")}</FieldLabel>
               <NativeSelect id={`${id}-product`} name="productId" required defaultValue="">
                 <NativeSelectOption value="" disabled>
-                  Pilih produk…
+                  {t("productPlaceholder")}
                 </NativeSelectOption>
                 {products.map((p) => (
                   <NativeSelectOption key={p.id} value={p.id}>
@@ -125,41 +124,41 @@ export function ImportReviewDialog({
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor={`${id}-name`}>Nama pengulas</FieldLabel>
+                <FieldLabel htmlFor={`${id}-name`}>{t("reviewerName")}</FieldLabel>
                 <Input id={`${id}-name`} name="reviewerName" required maxLength={100} />
               </Field>
               <Field>
-                <FieldLabel htmlFor={`${id}-date`}>Tanggal ulasan</FieldLabel>
+                <FieldLabel htmlFor={`${id}-date`}>{t("date")}</FieldLabel>
                 <Input id={`${id}-date`} name="date" type="date" max={todayWib()} />
               </Field>
             </div>
             <Field>
-              <FieldLabel htmlFor={`${id}-variant`}>Varian (opsional)</FieldLabel>
+              <FieldLabel htmlFor={`${id}-variant`}>{t("variant")}</FieldLabel>
               <Input
                 id={`${id}-variant`}
                 name="variantLabel"
                 maxLength={300}
-                placeholder="mis. Ukuran 50 · Hitam"
+                placeholder={t("variantPlaceholder")}
               />
             </Field>
             <div className="space-y-1">
-              <p className="text-sm font-medium">Bintang</p>
+              <p className="text-sm font-medium">{t("rating")}</p>
               <StarInput value={rating} onChange={setRating} disabled={pending} />
             </div>
             <Field>
-              <FieldLabel htmlFor={`${id}-body`}>Teks ulasan (opsional)</FieldLabel>
+              <FieldLabel htmlFor={`${id}-body`}>{t("body")}</FieldLabel>
               <Textarea id={`${id}-body`} name="body" rows={3} maxLength={MAX_REVIEW_LENGTH} />
             </Field>
             <div className="space-y-2">
-              <p className="text-sm font-medium">Foto (opsional, maks. {MAX_REVIEW_PHOTOS})</p>
+              <p className="text-sm font-medium">{t("photos", { max: MAX_REVIEW_PHOTOS })}</p>
               <PhotoPicker photos={photos} onChange={setPhotos} disabled={pending} />
-              <FieldDescription>Foto dikompres otomatis sebelum diunggah.</FieldDescription>
+              <FieldDescription>{t("photosHint")}</FieldDescription>
             </div>
           </FieldGroup>
           <DialogFooter>
             <Button type="submit" disabled={pending || rating === 0}>
               {pending && <Spinner />}
-              Simpan ulasan
+              {t("submit")}
             </Button>
           </DialogFooter>
         </form>

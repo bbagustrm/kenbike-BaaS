@@ -360,7 +360,12 @@
     "reasonMin": "Alasan minimal {min} karakter",
     "reasonMax": "Alasan maksimal {max} karakter",
     "imageType": "{name}: format harus JPG, PNG, atau WebP.",
-    "imageSize": "{name}: ukuran maksimal {mb} MB."
+    "imageSize": "{name}: ukuran maksimal {mb} MB.",
+    "noteRequired": "Catatan tidak boleh kosong",
+    "replyMax": "Balasan maksimal {max} karakter",
+    "productRequired": "Pilih produk",
+    "reviewerNameRequired": "Nama pengulas wajib diisi",
+    "dateInvalid": "Tanggal tidak valid"
   },
   "Comments": {
     "placeholder": "Tanya soal produk ini…",
@@ -1223,6 +1228,291 @@
         "deleteTable": "Hapus tabel",
         "undo": "Urungkan",
         "redo": "Ulangi"
+      }
+    },
+    "apply": "Terapkan",
+    "reset": "Reset",
+    "status": "Status",
+    "allStatuses": "Semua status",
+    "emptyFiltered": "Ubah filter pencarian.",
+    "orders": {
+      "title": "Pesanan",
+      "count": "{count} pesanan",
+      "searchPlaceholder": "Nomor pesanan atau nama penerima…",
+      "searchLabel": "Cari pesanan",
+      "from": "Dari",
+      "to": "Sampai",
+      "emptyTitle": "Tidak ada pesanan yang cocok",
+      "emptyDescription": "Pesanan pertama akan muncul di sini.",
+      "table": {
+        "orderNumber": "No. pesanan",
+        "customer": "Pelanggan",
+        "total": "Total",
+        "courier": "Kurir",
+        "created": "Dibuat"
+      },
+      "attention": {
+        "late_payment_out_of_stock": {
+          "label": "Bayar telat, stok habis",
+          "guide": "Pembayaran masuk setelah pesanan kedaluwarsa dan stok sudah tidak cukup. Tambah stok lalu klik “Selesaikan” dan “Buat pengiriman”, atau klik “Batalkan & refund” lalu proses refund ke pembeli."
+        },
+        "shipment_create_failed": {
+          "label": "Gagal membuat pengiriman",
+          "guide": "Order Biteship gagal dibuat (mis. alamat toko belum diatur atau layanan kurir menolak). Perbaiki penyebabnya lalu klik “Buat pengiriman”."
+        },
+        "amount_mismatch": {
+          "label": "Nominal tidak cocok",
+          "guide": "Nominal dari Midtrans berbeda dengan tagihan. Cek transaksinya di dashboard Midtrans: bila salah, klik “Batalkan & refund”; bila sudah benar, klik “Selesaikan”."
+        },
+        "duplicate_payment": {
+          "label": "Pembayaran dobel",
+          "guide": "Ada dua pembayaran lunas untuk pesanan ini. Refund salah satunya di dashboard Midtrans, lalu klik “Selesaikan”. Pesanan tetap diproses."
+        }
+      },
+      "detail": {
+        "metaTitle": "Detail pesanan",
+        "backToList": "Kembali ke daftar pesanan",
+        "created": "Dibuat {date}",
+        "paid": "Dibayar {date}",
+        "attentionTitle": "Perlu tindakan: {label}",
+        "items": "Barang",
+        "payments": "Pembayaran (Midtrans)",
+        "noPayments": "Belum ada percobaan pembayaran.",
+        "transactionId": "ID transaksi",
+        "method": "Metode",
+        "amount": "Nominal",
+        "rawResponse": "Respons mentah",
+        "history": "Riwayat lengkap",
+        "buyerNote": "Catatan pembeli:",
+        "shipping": "Pengiriman",
+        "addressNote": "Catatan: {note}",
+        "waybill": "Resi: <mono>{waybill}</mono>",
+        "waybillPending": "menunggu",
+        "track": "Lacak",
+        "noShipment": "Belum ada order pengiriman.",
+        "internalNotes": "Catatan internal"
+      },
+      "actions": {
+        "syncPayment": "Cek status Midtrans",
+        "createShipment": "Buat pengiriman",
+        "resolve": "Selesaikan",
+        "resolveTitle": "Tandai sudah ditangani?",
+        "resolveDescription": "Tanda “perlu tindakan” dihapus dan dicatat di riwayat. Pastikan masalahnya sudah diselesaikan."
+      },
+      "notes": {
+        "empty": "Belum ada catatan.",
+        "label": "Catatan baru",
+        "placeholder": "mis. Sudah refund via dashboard Midtrans, ID refund …",
+        "add": "Tambah catatan",
+        "added": "Catatan ditambahkan."
+      },
+      "notices": {
+        "shipmentCreated": "Pengiriman berhasil dibuat.",
+        "shipmentExists": "Pengiriman sudah ada sebelumnya.",
+        "nothingToResolve": "Tidak ada yang perlu ditangani.",
+        "resolved": "Tanda perlu tindakan dihapus.",
+        "noPayment": "Order ini belum punya pembayaran.",
+        "noPaymentMethod": "Pembeli belum memilih metode pembayaran.",
+        "paymentStatus": "Status Midtrans: {status}.",
+        "paymentStatusRecorded": "Status Midtrans: {status} (sudah tercatat).",
+        "syncFailed": "Gagal menghubungi Midtrans."
+      },
+      "shipmentErrors": {
+        "order_not_found": "Pesanan tidak ditemukan.",
+        "not_paid": "Pesanan belum lunas.",
+        "out_of_stock": "Stok tidak cukup untuk pesanan bayar-telat. Putuskan refund.",
+        "store_address_missing": "Alamat toko belum diatur.",
+        "destination_area_missing": "Alamat tujuan tidak punya area Biteship.",
+        "create_failed": "Gagal membuat pengiriman.",
+        "timeout": "Layanan pengiriman tidak merespons. Coba lagi.",
+        "unreachable": "Gagal menghubungi layanan pengiriman.",
+        "failed": "Layanan pengiriman sedang bermasalah. Coba lagi."
+      },
+      "shippingLabel": {
+        "download": "Unduh resi",
+        "chooseSize": "Pilih ukuran resi",
+        "paperSize": "Ukuran kertas",
+        "customSize": "Ukuran kustom…",
+        "customTitle": "Ukuran resi kustom",
+        "customDescription": "Sesuaikan dengan kertas printer thermal (mm).",
+        "width": "Lebar",
+        "height": "Tinggi",
+        "auto": "Otomatis",
+        "limits": "Lebar {min}–{max} mm. Kosongkan tinggi untuk kertas roll (tinggi mengikuti isi)."
+      }
+    },
+    "refunds": {
+      "complete": "Selesaikan refund",
+      "accountMissing": "Rekening tujuan belum diisi",
+      "description": "Transfer dana ke rekening pembeli di luar sistem, lalu unggah bukti transfernya (atau tulis catatan).",
+      "proof": "Bukti transfer",
+      "proofHint": "JPG, PNG, WEBP, atau PDF, maks. {mb} MB.",
+      "note": "Catatan",
+      "notePlaceholder": "mis. Transfer BCA 14 Okt, ref. 123456",
+      "submit": "Tandai selesai",
+      "uploadFailed": "Gagal mengunggah bukti: {message}"
+    },
+    "product": "Produk",
+    "allProducts": "Semua produk",
+    "messages": {
+      "title": "Pesan",
+      "description": "Chat pembeli: pertanyaan umum & per pesanan.",
+      "pickConversation": "Pilih percakapan untuk membaca & membalas.",
+      "conversationTitle": "Percakapan",
+      "allMessages": "Semua pesan",
+      "buyer": "Pembeli",
+      "searchPlaceholder": "Nama, email, topik, no. pesanan…",
+      "searchLabel": "Cari percakapan",
+      "filters": {
+        "needs_reply": "Butuh balasan",
+        "open": "Terbuka",
+        "closed": "Selesai",
+        "all": "Semua"
+      },
+      "kind": "Jenis",
+      "allKinds": "Semua jenis",
+      "kinds": {
+        "general": "Umum",
+        "order": "Pesanan"
+      },
+      "emptyAllReplied": "Semua pesan sudah dibalas",
+      "emptyTitle": "Tidak ada percakapan",
+      "emptyDescription": "Pesan pembeli akan muncul di sini.",
+      "unread": "Belum dibaca",
+      "fromYou": "Kamu: {text}",
+      "older": "Lebih lama",
+      "markClosed": "Tandai selesai",
+      "reopen": "Buka kembali"
+    },
+    "reviews": {
+      "title": "Ulasan",
+      "count": "{count} ulasan",
+      "searchPlaceholder": "Nama pengulas atau isi ulasan…",
+      "searchLabel": "Cari ulasan",
+      "replyStatus": "Status balasan",
+      "statusFilters": {
+        "unreplied": "Belum dibalas",
+        "replied": "Sudah dibalas"
+      },
+      "rating": "Bintang",
+      "allRatings": "Semua bintang",
+      "stars": "{count} bintang",
+      "source": "Sumber",
+      "allSources": "Semua sumber",
+      "sourceFilters": {
+        "customer": "Pembeli",
+        "imported": "Impor"
+      },
+      "emptyTitle": "Tidak ada ulasan",
+      "emptyDescription": "Ulasan pembeli akan muncul di sini. Pindahkan ulasan Shopee lewat “Tambah ulasan”.",
+      "delete": {
+        "title": "Hapus ulasan ini?",
+        "description": "Ulasan tidak tampil lagi dan rating produk dihitung ulang. Jejaknya tetap tersimpan.",
+        "confirm": "Hapus ulasan"
+      },
+      "reply": {
+        "trigger": "Balas",
+        "edit": "Ubah balasan",
+        "title": "Balas ulasan {name}",
+        "description": "Balasan tampil di bawah ulasan dengan badge Admin. Kosongkan untuk menghapus balasan.",
+        "label": "Balasan",
+        "placeholder": "Terima kasih kak, selamat gowes! 🚴"
+      },
+      "import": {
+        "trigger": "Tambah ulasan",
+        "title": "Tambah ulasan manual",
+        "description": "Untuk memindahkan ulasan dari marketplace (mis. Shopee). Tampil sama seperti ulasan pembeli dan ikut dihitung di rating produk.",
+        "product": "Produk",
+        "productPlaceholder": "Pilih produk…",
+        "reviewerName": "Nama pengulas",
+        "date": "Tanggal ulasan",
+        "variant": "Varian (opsional)",
+        "variantPlaceholder": "mis. Ukuran 50 · Hitam",
+        "rating": "Bintang",
+        "body": "Teks ulasan (opsional)",
+        "photos": "Foto (opsional, maks. {max})",
+        "photosHint": "Foto dikompres otomatis sebelum diunggah.",
+        "submit": "Simpan ulasan"
+      },
+      "notices": {
+        "replySaved": "Balasan disimpan.",
+        "replyRemoved": "Balasan dihapus.",
+        "deleted": "Ulasan dihapus.",
+        "imported": "Ulasan ditambahkan."
+      }
+    },
+    "comments": {
+      "title": "Komentar",
+      "counts": {
+        "unanswered": "{count} belum dijawab · tanya-jawab di halaman produk",
+        "hidden": "{count} disembunyikan · tanya-jawab di halaman produk",
+        "all": "{count} komentar · tanya-jawab di halaman produk"
+      },
+      "searchPlaceholder": "Isi komentar, nama, atau produk…",
+      "searchLabel": "Cari komentar",
+      "filters": {
+        "unanswered": "Belum dijawab",
+        "hidden": "Disembunyikan",
+        "all": "Semua"
+      },
+      "emptyAllAnswered": "Semua pertanyaan sudah dijawab 🎉",
+      "emptyTitle": "Tidak ada komentar",
+      "emptyDescription": "Pertanyaan pembeli di halaman produk akan muncul di sini.",
+      "replyCount": "{count} balasan",
+      "moderation": {
+        "show": "Tampilkan",
+        "hide": "Sembunyikan",
+        "deleteReplyTitle": "Hapus balasan ini?",
+        "deleteCommentTitle": "Hapus komentar ini?",
+        "deleteReplyDescription": "Balasan dihapus permanen.",
+        "deleteCommentDescription": "Komentar beserta semua balasannya dihapus permanen. Pilih Sembunyikan bila hanya ingin menutupnya dari publik."
+      },
+      "reply": {
+        "trigger": "Balas",
+        "label": "Balasan admin",
+        "placeholder": "Tulis jawaban…",
+        "submit": "Kirim balasan"
+      },
+      "notices": {
+        "notFound": "Komentar tidak ditemukan.",
+        "replySent": "Balasan terkirim.",
+        "hidden": "Komentar disembunyikan.",
+        "shown": "Komentar ditampilkan.",
+        "deleted": "Komentar dihapus."
+      }
+    },
+    "users": {
+      "title": "Pengguna",
+      "count": "{count} pengguna",
+      "searchPlaceholder": "Cari nama atau email…",
+      "searchLabel": "Cari pengguna",
+      "role": "Role",
+      "allRoles": "Semua role",
+      "roles": {
+        "admin": "Admin",
+        "customer": "Customer"
+      },
+      "emptyTitle": "Tidak ada pengguna yang cocok",
+      "emptyDescription": "Ubah kata kunci atau filter role.",
+      "table": {
+        "user": "Pengguna",
+        "orders": "Pesanan",
+        "registered": "Terdaftar",
+        "lastSignIn": "Login terakhir"
+      },
+      "you": "(kamu)",
+      "revoke": "Cabut admin",
+      "revokeSelfTitle": "Cabut akses admin dirimu sendiri?",
+      "revokeTitle": "Cabut akses admin {email}?",
+      "revokeSelfDescription": "Kamu akan langsung kehilangan akses ke halaman admin. Admin terakhir tidak bisa dicabut.",
+      "revokeDescription": "Pengguna ini tidak lagi bisa membuka halaman admin.",
+      "promote": "Jadikan admin",
+      "promoteTitle": "Jadikan {email} admin?",
+      "promoteDescription": "Admin bisa mengelola produk, pesanan, pengaturan toko, dan pengguna lain.",
+      "notices": {
+        "invalid": "Data tidak valid.",
+        "promoted": "Pengguna dijadikan admin.",
+        "revoked": "Akses admin dicabut."
       }
     }
   }

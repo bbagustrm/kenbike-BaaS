@@ -1,7 +1,7 @@
 import { firstParam } from "@/lib/search";
 
 import type { InboxParams } from "./queries";
-import { INBOX_FILTERS, INBOX_KINDS, type InboxFilter, type InboxKind } from "./schemas";
+import { INBOX_FILTERS, INBOX_KINDS } from "./schemas";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -16,8 +16,8 @@ export function parseInboxParams(raw: Record<string, string | string[] | undefin
     .slice(0, 100);
   const [at, id] = (firstParam(raw.before) ?? "").split("_");
   return {
-    filter: status && status in INBOX_FILTERS ? (status as InboxFilter) : "needs_reply",
-    kind: kind && kind in INBOX_KINDS ? (kind as InboxKind) : undefined,
+    filter: INBOX_FILTERS.find((value) => value === status) ?? "needs_reply",
+    kind: INBOX_KINDS.find((value) => value === kind),
     q: q || undefined,
     before: at && id && UUID.test(id) && !Number.isNaN(Date.parse(at)) ? { at, id } : undefined,
   };

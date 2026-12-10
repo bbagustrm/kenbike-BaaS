@@ -1,24 +1,29 @@
 import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
+import { getTranslations } from "next-intl/server";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { AdminPageHeader } from "@/features/admin";
+import { AdminPageHeader, AdminPagination } from "@/features/admin";
 import { UserTable } from "@/features/admin/users/components/user-table";
 import { listAdminUsers, parseAdminUserParams } from "@/features/admin/users/queries";
-import { Link } from "@/i18n/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Pengguna · Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Admin.users");
+  return { title: t("title") };
+}
 
 export default async function AdminUsersPage({ searchParams }: PageProps<"/[locale]/admin/users">) {
   const params = parseAdminUserParams(await searchParams);
-  const [me, { users, total, pageCount }] = await Promise.all([
+  const [me, { users, total, pageCount }, t, tAdmin] = await Promise.all([
     requireAdmin(),
     listAdminUsers(params),
+    getTranslations("Admin.users"),
+    getTranslations("Admin"),
   ]);
 
   const href = (page: number) => {
@@ -32,7 +37,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/[loca
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Pengguna" description={`${total} pengguna`} />
+      <AdminPageHeader title={t("title")} description={t("count", { count: total })} />
 
       <Form action="/admin/users" className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
@@ -40,18 +45,18 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/[loca
           <Input
             name="q"
             type="search"
-            placeholder="Cari nama atau email…"
-            aria-label="Cari pengguna"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchLabel")}
             defaultValue={params.q}
             className="pl-8"
           />
         </div>
-        <NativeSelect name="role" defaultValue={params.role ?? ""} aria-label="Role">
-          <NativeSelectOption value="">Semua role</NativeSelectOption>
-          <NativeSelectOption value="admin">Admin</NativeSelectOption>
-          <NativeSelectOption value="customer">Customer</NativeSelectOption>
+        <NativeSelect name="role" defaultValue={params.role ?? ""} aria-label={t("role")}>
+          <NativeSelectOption value="">{t("allRoles")}</NativeSelectOption>
+          <NativeSelectOption value="admin">{t("roles.admin")}</NativeSelectOption>
+          <NativeSelectOption value="customer">{t("roles.customer")}</NativeSelectOption>
         </NativeSelect>
-        <Button type="submit">Terapkan</Button>
+        <Button type="submit">{tAdmin("apply")}</Button>
       </Form>
 
       {users.length > 0 ? (
@@ -59,37 +64,13 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/[loca
       ) : (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyTitle>Tidak ada pengguna yang cocok</EmptyTitle>
-            <EmptyDescription>Ubah kata kunci atau filter role.</EmptyDescription>
+            <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+            <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}
 
-      {pageCount > 1 && (
-        <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            Halaman {params.page} dari {pageCount}
-          </span>
-          <div className="flex gap-2">
-            {params.page > 1 && (
-              <Link
-                href={href(params.page - 1)}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Sebelumnya
-              </Link>
-            )}
-            {params.page < pageCount && (
-              <Link
-                href={href(params.page + 1)}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Berikutnya
-              </Link>
-            )}
-          </div>
-        </nav>
-      )}
+      <AdminPagination page={params.page} pageCount={pageCount} href={href} />
     </div>
   );
 }

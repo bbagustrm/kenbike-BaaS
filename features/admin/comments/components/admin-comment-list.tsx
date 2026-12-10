@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "next-intl";
+
 import { Badge } from "@/components/ui/badge";
 import { MasterDetailItem } from "@/features/admin/components/master-detail";
 import { Link } from "@/i18n/navigation";
@@ -17,6 +19,8 @@ export function AdminCommentSummaries({
   selectedId: string | null;
   hrefFor: (id: string) => string;
 }) {
+  const t = useTranslations("Admin.comments");
+  const locale = useLocale();
   return (
     <ul className="divide-y overflow-hidden rounded-xl border">
       {comments.map((c) => (
@@ -24,22 +28,24 @@ export function AdminCommentSummaries({
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-sm font-medium">{c.authorName}</span>
             <span className="shrink-0 text-xs text-muted-foreground">
-              {formatDateTime(c.createdAt)}
+              {formatDateTime(c.createdAt, locale)}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {!c.answered && !c.isHidden && (
               <Badge variant="destructive" className="h-4 px-1.5 text-[10px]">
-                Belum dijawab
+                {t("filters.unanswered")}
               </Badge>
             )}
             {c.isHidden && (
               <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
-                Disembunyikan
+                {t("filters.hidden")}
               </Badge>
             )}
             {c.replies.length > 0 && (
-              <span className="text-xs text-muted-foreground">{c.replies.length} balasan</span>
+              <span className="text-xs text-muted-foreground">
+                {t("replyCount", { count: c.replies.length })}
+              </span>
             )}
           </div>
           <p className="truncate text-xs text-muted-foreground">{c.productName}</p>
@@ -52,6 +58,8 @@ export function AdminCommentSummaries({
 
 /** Right pane: the question with its reply thread, moderation, and reply form. */
 export function AdminCommentDetail({ comment: c }: { comment: AdminComment }) {
+  const t = useTranslations("Admin.comments");
+  const locale = useLocale();
   return (
     <div className={cn("space-y-3 p-4", c.isHidden && "bg-muted/40")}>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -59,11 +67,13 @@ export function AdminCommentDetail({ comment: c }: { comment: AdminComment }) {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-medium">{c.authorName}</span>
             {c.authorEmail && <span className="text-muted-foreground">{c.authorEmail}</span>}
-            {!c.answered && !c.isHidden && <Badge variant="destructive">Belum dijawab</Badge>}
-            {c.isHidden && <Badge variant="outline">Disembunyikan</Badge>}
+            {!c.answered && !c.isHidden && (
+              <Badge variant="destructive">{t("filters.unanswered")}</Badge>
+            )}
+            {c.isHidden && <Badge variant="outline">{t("filters.hidden")}</Badge>}
           </div>
           <p className="text-xs text-muted-foreground">
-            {formatDateTime(c.createdAt)} ·{" "}
+            {formatDateTime(c.createdAt, locale)} ·{" "}
             <Link
               href={`/products/${c.productSlug}#komentar`}
               target="_blank"
@@ -90,9 +100,9 @@ export function AdminCommentDetail({ comment: c }: { comment: AdminComment }) {
                       Admin
                     </Badge>
                   )}
-                  {r.isHidden && <Badge variant="outline">Disembunyikan</Badge>}
+                  {r.isHidden && <Badge variant="outline">{t("filters.hidden")}</Badge>}
                   <span className="text-xs text-muted-foreground">
-                    {formatDateTime(r.createdAt)}
+                    {formatDateTime(r.createdAt, locale)}
                   </span>
                 </div>
                 <CommentModeration commentId={r.id} hidden={r.isHidden} isReply />

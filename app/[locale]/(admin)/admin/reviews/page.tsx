@@ -1,12 +1,13 @@
 import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
+import { getTranslations } from "next-intl/server";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { AdminPageHeader } from "@/features/admin";
+import { AdminPageHeader, AdminPagination } from "@/features/admin";
 import { MasterDetail } from "@/features/admin/components/master-detail";
 import {
   AdminReviewDetail,
@@ -25,17 +26,22 @@ import { Link } from "@/i18n/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { firstParam } from "@/lib/search";
 
-export const metadata: Metadata = { title: "Ulasan · Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Admin.reviews");
+  return { title: t("title") };
+}
 
 export default async function AdminReviewsPage({
   searchParams,
 }: PageProps<"/[locale]/admin/reviews">) {
   const raw = await searchParams;
   const params = parseAdminReviewParams(raw);
-  const [admin, { reviews, total, pageCount }, products] = await Promise.all([
+  const [admin, { reviews, total, pageCount }, products, t, tAdmin] = await Promise.all([
     requireAdmin(),
     listAdminReviews(params),
     listProductChoices(),
+    getTranslations("Admin.reviews"),
+    getTranslations("Admin"),
   ]);
   // ?id= picks the review shown on the right; defaults to the first on this page.
   const requestedId = firstParam(raw.id);
@@ -47,8 +53,8 @@ export default async function AdminReviewsPage({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Ulasan"
-        description={`${total} ulasan`}
+        title={t("title")}
+        description={t("count", { count: total })}
         actions={<ImportReviewDialog products={products} adminId={admin.id} />}
       />
 
@@ -58,53 +64,57 @@ export default async function AdminReviewsPage({
           <Input
             name="q"
             type="search"
-            placeholder="Nama pengulas atau isi ulasan…"
-            aria-label="Cari ulasan"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchLabel")}
             defaultValue={params.q}
             className="pl-8"
           />
         </div>
-        <NativeSelect name="status" defaultValue={params.status ?? ""} aria-label="Status balasan">
-          <NativeSelectOption value="">Semua status</NativeSelectOption>
-          {Object.entries(REVIEW_STATUS_FILTERS).map(([value, label]) => (
+        <NativeSelect
+          name="status"
+          defaultValue={params.status ?? ""}
+          aria-label={t("replyStatus")}
+        >
+          <NativeSelectOption value="">{tAdmin("allStatuses")}</NativeSelectOption>
+          {REVIEW_STATUS_FILTERS.map((value) => (
             <NativeSelectOption key={value} value={value}>
-              {label}
+              {t(`statusFilters.${value}`)}
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <NativeSelect name="rating" defaultValue={params.rating ?? ""} aria-label="Bintang">
-          <NativeSelectOption value="">Semua bintang</NativeSelectOption>
+        <NativeSelect name="rating" defaultValue={params.rating ?? ""} aria-label={t("rating")}>
+          <NativeSelectOption value="">{t("allRatings")}</NativeSelectOption>
           {[5, 4, 3, 2, 1].map((star) => (
             <NativeSelectOption key={star} value={star}>
-              {star} bintang
+              {t("stars", { count: star })}
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <NativeSelect name="source" defaultValue={params.source ?? ""} aria-label="Sumber">
-          <NativeSelectOption value="">Semua sumber</NativeSelectOption>
-          {Object.entries(REVIEW_SOURCE_FILTERS).map(([value, label]) => (
+        <NativeSelect name="source" defaultValue={params.source ?? ""} aria-label={t("source")}>
+          <NativeSelectOption value="">{t("allSources")}</NativeSelectOption>
+          {REVIEW_SOURCE_FILTERS.map((value) => (
             <NativeSelectOption key={value} value={value}>
-              {label}
+              {t(`sourceFilters.${value}`)}
             </NativeSelectOption>
           ))}
         </NativeSelect>
         <NativeSelect
           name="product"
           defaultValue={params.productId ?? ""}
-          aria-label="Produk"
+          aria-label={tAdmin("product")}
           className="max-w-56"
         >
-          <NativeSelectOption value="">Semua produk</NativeSelectOption>
+          <NativeSelectOption value="">{tAdmin("allProducts")}</NativeSelectOption>
           {products.map((p) => (
             <NativeSelectOption key={p.id} value={p.id}>
               {p.name}
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <Button type="submit">Terapkan</Button>
+        <Button type="submit">{tAdmin("apply")}</Button>
         {hasFilters && (
           <Link href="/admin/reviews" className={buttonVariants({ variant: "ghost" })}>
-            Reset
+            {tAdmin("reset")}
           </Link>
         )}
       </Form>
@@ -124,41 +134,19 @@ export default async function AdminReviewsPage({
       ) : (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyTitle>Tidak ada ulasan</EmptyTitle>
+            <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
             <EmptyDescription>
-              {hasFilters
-                ? "Ubah filter pencarian."
-                : "Ulasan pembeli akan muncul di sini. Pindahkan ulasan Shopee lewat “Tambah ulasan”."}
+              {hasFilters ? tAdmin("emptyFiltered") : t("emptyDescription")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}
 
-      {pageCount > 1 && (
-        <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            Halaman {params.page} dari {pageCount}
-          </span>
-          <div className="flex gap-2">
-            {params.page > 1 && (
-              <Link
-                href={adminReviewsHref({ ...params, page: params.page - 1 })}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Sebelumnya
-              </Link>
-            )}
-            {params.page < pageCount && (
-              <Link
-                href={adminReviewsHref({ ...params, page: params.page + 1 })}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Berikutnya
-              </Link>
-            )}
-          </div>
-        </nav>
-      )}
+      <AdminPagination
+        page={params.page}
+        pageCount={pageCount}
+        href={(page) => adminReviewsHref({ ...params, page })}
+      />
     </div>
   );
 }

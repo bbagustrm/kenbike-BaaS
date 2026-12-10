@@ -1,6 +1,7 @@
 "use client";
 
 import { EyeIcon, EyeOffIcon, ReplyIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -22,6 +23,8 @@ export function CommentModeration({
   hidden: boolean;
   isReply?: boolean;
 }) {
+  const t = useTranslations("Admin.comments.moderation");
+  const tAdmin = useTranslations("Admin");
   const [pending, startTransition] = useTransition();
   return (
     <div className="flex gap-1">
@@ -38,18 +41,14 @@ export function CommentModeration({
         }
       >
         {pending ? <Spinner /> : hidden ? <EyeIcon /> : <EyeOffIcon />}
-        {hidden ? "Tampilkan" : "Sembunyikan"}
+        {hidden ? t("show") : t("hide")}
       </Button>
       <ConfirmDialog
         trigger={<Button variant="ghost" size="sm" className="text-destructive" />}
-        triggerLabel="Hapus"
-        title={isReply ? "Hapus balasan ini?" : "Hapus komentar ini?"}
-        description={
-          isReply
-            ? "Balasan dihapus permanen."
-            : "Komentar beserta semua balasannya dihapus permanen. Pilih Sembunyikan bila hanya ingin menutupnya dari publik."
-        }
-        confirmLabel="Hapus"
+        triggerLabel={tAdmin("delete")}
+        title={isReply ? t("deleteReplyTitle") : t("deleteCommentTitle")}
+        description={isReply ? t("deleteReplyDescription") : t("deleteCommentDescription")}
+        confirmLabel={tAdmin("delete")}
         destructive
         onConfirm={() => deleteComment(commentId)}
       />
@@ -59,6 +58,8 @@ export function CommentModeration({
 
 /** Admin reply form (shown with an Admin badge on the product page). */
 export function AdminReplyForm({ productId, commentId }: { productId: string; commentId: string }) {
+  const t = useTranslations("Admin.comments.reply");
+  const tCommon = useTranslations("Common");
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
   const [pending, startTransition] = useTransition();
@@ -67,7 +68,7 @@ export function AdminReplyForm({ productId, commentId }: { productId: string; co
     return (
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <ReplyIcon />
-        Balas
+        {t("trigger")}
       </Button>
     );
   }
@@ -89,8 +90,8 @@ export function AdminReplyForm({ productId, commentId }: { productId: string; co
       <Textarea
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        aria-label="Balasan admin"
-        placeholder="Tulis jawaban…"
+        aria-label={t("label")}
+        placeholder={t("placeholder")}
         maxLength={MAX_COMMENT_LENGTH}
         rows={2}
         autoFocus
@@ -104,11 +105,11 @@ export function AdminReplyForm({ productId, commentId }: { productId: string; co
           onClick={() => setOpen(false)}
           disabled={pending}
         >
-          Batal
+          {tCommon("cancel")}
         </Button>
         <Button type="submit" size="sm" disabled={pending || !body.trim()}>
           {pending && <Spinner />}
-          Kirim balasan
+          {t("submit")}
         </Button>
       </div>
     </form>

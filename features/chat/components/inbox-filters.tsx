@@ -1,5 +1,6 @@
 import { SearchIcon } from "lucide-react";
 import Form from "next/form";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,8 @@ import { INBOX_FILTERS, INBOX_KINDS } from "../schemas";
 
 /** Admin inbox filters (GET form → query string). */
 export function InboxFilters({ params }: { params: InboxParams }) {
+  const t = useTranslations("Admin.messages");
+  const tAdmin = useTranslations("Admin");
   return (
     <Form action="/admin/messages" className="flex flex-wrap items-center gap-2">
       <div className="relative min-w-48 flex-1">
@@ -17,28 +20,28 @@ export function InboxFilters({ params }: { params: InboxParams }) {
         <Input
           name="q"
           type="search"
-          placeholder="Nama, email, topik, no. pesanan…"
-          aria-label="Cari percakapan"
+          placeholder={t("searchPlaceholder")}
+          aria-label={t("searchLabel")}
           defaultValue={params.q}
           className="pl-8"
         />
       </div>
-      <NativeSelect name="status" defaultValue={params.filter} aria-label="Status">
-        {Object.entries(INBOX_FILTERS).map(([value, label]) => (
+      <NativeSelect name="status" defaultValue={params.filter} aria-label={tAdmin("status")}>
+        {INBOX_FILTERS.map((value) => (
           <NativeSelectOption key={value} value={value}>
-            {label}
+            {t(`filters.${value}`)}
           </NativeSelectOption>
         ))}
       </NativeSelect>
-      <NativeSelect name="kind" defaultValue={params.kind ?? ""} aria-label="Jenis">
-        <NativeSelectOption value="">Semua jenis</NativeSelectOption>
-        {Object.entries(INBOX_KINDS).map(([value, label]) => (
+      <NativeSelect name="kind" defaultValue={params.kind ?? ""} aria-label={t("kind")}>
+        <NativeSelectOption value="">{t("allKinds")}</NativeSelectOption>
+        {INBOX_KINDS.map((value) => (
           <NativeSelectOption key={value} value={value}>
-            {label}
+            {t(`kinds.${value}`)}
           </NativeSelectOption>
         ))}
       </NativeSelect>
-      <Button type="submit">Terapkan</Button>
+      <Button type="submit">{tAdmin("apply")}</Button>
     </Form>
   );
 }

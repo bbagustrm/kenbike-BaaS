@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { RatingStars } from "@/components/shared/rating-stars";
@@ -23,6 +24,8 @@ export function AdminReviewSummaries({
   selectedId: string | null;
   hrefFor: (id: string) => string;
 }) {
+  const t = useTranslations("Admin.reviews");
+  const locale = useLocale();
   return (
     <ul className="divide-y overflow-hidden rounded-xl border">
       {reviews.map((review) => (
@@ -34,19 +37,19 @@ export function AdminReviewSummaries({
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-sm font-medium">{review.reviewerName}</span>
             <span className="shrink-0 text-xs text-muted-foreground">
-              {formatDate(review.createdAt)}
+              {formatDate(review.createdAt, locale)}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <RatingStars value={review.rating} size="xs" />
             {!review.adminReply && (
               <Badge variant="destructive" className="h-4 px-1.5 text-[10px]">
-                Belum dibalas
+                {t("statusFilters.unreplied")}
               </Badge>
             )}
             {review.source === "imported" && (
               <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
-                Impor
+                {t("sourceFilters.imported")}
               </Badge>
             )}
           </div>
@@ -62,6 +65,9 @@ export function AdminReviewSummaries({
 
 /** Right pane: the full review with its reply thread and actions. */
 export function AdminReviewDetail({ review }: { review: AdminReview }) {
+  const t = useTranslations("Admin.reviews");
+  const tAdmin = useTranslations("Admin");
+  const locale = useLocale();
   return (
     <div className="space-y-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -69,11 +75,15 @@ export function AdminReviewDetail({ review }: { review: AdminReview }) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{review.reviewerName}</span>
             <RatingStars value={review.rating} size="xs" />
-            {review.source === "imported" && <Badge variant="outline">Impor</Badge>}
-            {!review.adminReply && <Badge variant="destructive">Belum dibalas</Badge>}
+            {review.source === "imported" && (
+              <Badge variant="outline">{t("sourceFilters.imported")}</Badge>
+            )}
+            {!review.adminReply && (
+              <Badge variant="destructive">{t("statusFilters.unreplied")}</Badge>
+            )}
           </div>
           <p className="text-xs text-muted-foreground">
-            {formatDate(review.createdAt)}
+            {formatDate(review.createdAt, locale)}
             {review.orderNumber && (
               <>
                 {" · "}
@@ -112,10 +122,10 @@ export function AdminReviewDetail({ review }: { review: AdminReview }) {
           />
           <ConfirmDialog
             trigger={<Button variant="ghost" size="sm" className="text-destructive" />}
-            triggerLabel="Hapus"
-            title="Hapus ulasan ini?"
-            description="Ulasan tidak tampil lagi dan rating produk dihitung ulang. Jejaknya tetap tersimpan."
-            confirmLabel="Hapus ulasan"
+            triggerLabel={tAdmin("delete")}
+            title={t("delete.title")}
+            description={t("delete.description")}
+            confirmLabel={t("delete.confirm")}
             destructive
             onConfirm={deleteReview.bind(null, review.id)}
           />
@@ -146,7 +156,9 @@ export function AdminReviewDetail({ review }: { review: AdminReview }) {
               Admin
             </Badge>
             {review.adminReplyAt && (
-              <span className="text-muted-foreground">{formatDateTime(review.adminReplyAt)}</span>
+              <span className="text-muted-foreground">
+                {formatDateTime(review.adminReplyAt, locale)}
+              </span>
             )}
           </div>
           <p className="whitespace-pre-line text-muted-foreground">{review.adminReply}</p>

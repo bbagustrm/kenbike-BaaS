@@ -360,7 +360,12 @@
     "reasonMin": "Reason must be at least {min} characters",
     "reasonMax": "Reason can be at most {max} characters",
     "imageType": "{name}: the format must be JPG, PNG, or WebP.",
-    "imageSize": "{name}: the maximum size is {mb} MB."
+    "imageSize": "{name}: the maximum size is {mb} MB.",
+    "noteRequired": "Note can’t be empty",
+    "replyMax": "Replies can be up to {max} characters",
+    "productRequired": "Choose a product",
+    "reviewerNameRequired": "Enter the reviewer’s name",
+    "dateInvalid": "Invalid date"
   },
   "Comments": {
     "placeholder": "Ask about this product…",
@@ -1223,6 +1228,291 @@
         "deleteTable": "Delete table",
         "undo": "Undo",
         "redo": "Redo"
+      }
+    },
+    "apply": "Apply",
+    "reset": "Reset",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "emptyFiltered": "Try changing the filters.",
+    "orders": {
+      "title": "Orders",
+      "count": "{count, plural, one {# order} other {# orders}}",
+      "searchPlaceholder": "Order number or recipient name…",
+      "searchLabel": "Search orders",
+      "from": "From",
+      "to": "To",
+      "emptyTitle": "No matching orders",
+      "emptyDescription": "Your first order will show up here.",
+      "table": {
+        "orderNumber": "Order no.",
+        "customer": "Customer",
+        "total": "Total",
+        "courier": "Courier",
+        "created": "Created"
+      },
+      "attention": {
+        "late_payment_out_of_stock": {
+          "label": "Late payment, out of stock",
+          "guide": "The payment arrived after the order expired, and there’s no longer enough stock. Add stock, then click “Resolve” and “Create shipment”, or click “Cancel & refund” and refund the buyer."
+        },
+        "shipment_create_failed": {
+          "label": "Shipment failed",
+          "guide": "The Biteship order couldn’t be created (e.g. the store address isn’t set or the courier service declined it). Fix the cause, then click “Create shipment”."
+        },
+        "amount_mismatch": {
+          "label": "Amount mismatch",
+          "guide": "The amount from Midtrans doesn’t match the bill. Check the transaction in the Midtrans dashboard: if it’s wrong, click “Cancel & refund”; if it’s correct, click “Resolve”."
+        },
+        "duplicate_payment": {
+          "label": "Duplicate payment",
+          "guide": "This order has two settled payments. Refund one of them in the Midtrans dashboard, then click “Resolve”. The order is still processed."
+        }
+      },
+      "detail": {
+        "metaTitle": "Order details",
+        "backToList": "Back to orders",
+        "created": "Created {date}",
+        "paid": "Paid {date}",
+        "attentionTitle": "Needs action: {label}",
+        "items": "Items",
+        "payments": "Payments (Midtrans)",
+        "noPayments": "No payment attempts yet.",
+        "transactionId": "Transaction ID",
+        "method": "Method",
+        "amount": "Amount",
+        "rawResponse": "Raw response",
+        "history": "Full history",
+        "buyerNote": "Buyer’s note:",
+        "shipping": "Shipping",
+        "addressNote": "Note: {note}",
+        "waybill": "Waybill: <mono>{waybill}</mono>",
+        "waybillPending": "pending",
+        "track": "Track",
+        "noShipment": "No shipment order yet.",
+        "internalNotes": "Internal notes"
+      },
+      "actions": {
+        "syncPayment": "Check Midtrans status",
+        "createShipment": "Create shipment",
+        "resolve": "Resolve",
+        "resolveTitle": "Mark as handled?",
+        "resolveDescription": "The “needs action” flag is removed and logged in the history. Make sure the issue is actually resolved."
+      },
+      "notes": {
+        "empty": "No notes yet.",
+        "label": "New note",
+        "placeholder": "e.g. Refunded via the Midtrans dashboard, refund ID …",
+        "add": "Add note",
+        "added": "Note added."
+      },
+      "notices": {
+        "shipmentCreated": "Shipment created.",
+        "shipmentExists": "The shipment already exists.",
+        "nothingToResolve": "Nothing needs handling.",
+        "resolved": "“Needs action” flag removed.",
+        "noPayment": "This order has no payment yet.",
+        "noPaymentMethod": "The buyer hasn’t chosen a payment method yet.",
+        "paymentStatus": "Midtrans status: {status}.",
+        "paymentStatusRecorded": "Midtrans status: {status} (already recorded).",
+        "syncFailed": "Couldn’t reach Midtrans."
+      },
+      "shipmentErrors": {
+        "order_not_found": "Order not found.",
+        "not_paid": "The order isn’t paid yet.",
+        "out_of_stock": "Not enough stock for this late-paid order. Decide on a refund.",
+        "store_address_missing": "The store address hasn’t been set.",
+        "destination_area_missing": "The destination address has no Biteship area.",
+        "create_failed": "Couldn’t create the shipment.",
+        "timeout": "The shipping service isn’t responding. Please try again.",
+        "unreachable": "Couldn’t reach the shipping service.",
+        "failed": "The shipping service is having problems. Please try again."
+      },
+      "shippingLabel": {
+        "download": "Download label",
+        "chooseSize": "Choose label size",
+        "paperSize": "Paper size",
+        "customSize": "Custom size…",
+        "customTitle": "Custom label size",
+        "customDescription": "Match your thermal printer paper (mm).",
+        "width": "Width",
+        "height": "Height",
+        "auto": "Auto",
+        "limits": "Width {min}–{max} mm. Leave the height empty for roll paper (it follows the content)."
+      }
+    },
+    "refunds": {
+      "complete": "Complete refund",
+      "accountMissing": "The destination account hasn’t been filled in",
+      "description": "Transfer the funds to the buyer’s account outside the system, then upload the transfer receipt (or write a note).",
+      "proof": "Transfer receipt",
+      "proofHint": "JPG, PNG, WEBP, or PDF, up to {mb} MB.",
+      "note": "Note",
+      "notePlaceholder": "e.g. BCA transfer on 14 Oct, ref. 123456",
+      "submit": "Mark as complete",
+      "uploadFailed": "Couldn’t upload the receipt: {message}"
+    },
+    "product": "Product",
+    "allProducts": "All products",
+    "messages": {
+      "title": "Messages",
+      "description": "Buyer chats: general questions & order questions.",
+      "pickConversation": "Pick a conversation to read & reply.",
+      "conversationTitle": "Conversation",
+      "allMessages": "All messages",
+      "buyer": "Buyer",
+      "searchPlaceholder": "Name, email, topic, order no.…",
+      "searchLabel": "Search conversations",
+      "filters": {
+        "needs_reply": "Needs reply",
+        "open": "Open",
+        "closed": "Closed",
+        "all": "All"
+      },
+      "kind": "Type",
+      "allKinds": "All types",
+      "kinds": {
+        "general": "General",
+        "order": "Order"
+      },
+      "emptyAllReplied": "All messages have been answered",
+      "emptyTitle": "No conversations",
+      "emptyDescription": "Buyer messages will show up here.",
+      "unread": "Unread",
+      "fromYou": "You: {text}",
+      "older": "Older",
+      "markClosed": "Mark as closed",
+      "reopen": "Reopen"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "searchPlaceholder": "Reviewer name or review text…",
+      "searchLabel": "Search reviews",
+      "replyStatus": "Reply status",
+      "statusFilters": {
+        "unreplied": "Not replied",
+        "replied": "Replied"
+      },
+      "rating": "Stars",
+      "allRatings": "All ratings",
+      "stars": "{count, plural, one {# star} other {# stars}}",
+      "source": "Source",
+      "allSources": "All sources",
+      "sourceFilters": {
+        "customer": "Buyer",
+        "imported": "Imported"
+      },
+      "emptyTitle": "No reviews",
+      "emptyDescription": "Buyer reviews will show up here. Bring your Shopee reviews over with “Add review”.",
+      "delete": {
+        "title": "Delete this review?",
+        "description": "The review is no longer shown and the product rating is recalculated. A record of it is kept.",
+        "confirm": "Delete review"
+      },
+      "reply": {
+        "trigger": "Reply",
+        "edit": "Edit reply",
+        "title": "Reply to {name}’s review",
+        "description": "The reply appears below the review with an Admin badge. Leave it empty to remove the reply.",
+        "label": "Reply",
+        "placeholder": "Thank you, happy riding! 🚴"
+      },
+      "import": {
+        "trigger": "Add review",
+        "title": "Add a review manually",
+        "description": "For bringing reviews over from a marketplace (e.g. Shopee). It looks like a buyer review and counts toward the product rating.",
+        "product": "Product",
+        "productPlaceholder": "Choose a product…",
+        "reviewerName": "Reviewer name",
+        "date": "Review date",
+        "variant": "Variant (optional)",
+        "variantPlaceholder": "e.g. Size 50 · Black",
+        "rating": "Stars",
+        "body": "Review text (optional)",
+        "photos": "Photos (optional, up to {max})",
+        "photosHint": "Photos are compressed automatically before upload.",
+        "submit": "Save review"
+      },
+      "notices": {
+        "replySaved": "Reply saved.",
+        "replyRemoved": "Reply removed.",
+        "deleted": "Review deleted.",
+        "imported": "Review added."
+      }
+    },
+    "comments": {
+      "title": "Comments",
+      "counts": {
+        "unanswered": "{count} unanswered · Q&A on product pages",
+        "hidden": "{count} hidden · Q&A on product pages",
+        "all": "{count, plural, one {# comment} other {# comments}} · Q&A on product pages"
+      },
+      "searchPlaceholder": "Comment text, name, or product…",
+      "searchLabel": "Search comments",
+      "filters": {
+        "unanswered": "Unanswered",
+        "hidden": "Hidden",
+        "all": "All"
+      },
+      "emptyAllAnswered": "All questions answered 🎉",
+      "emptyTitle": "No comments",
+      "emptyDescription": "Buyer questions on product pages will show up here.",
+      "replyCount": "{count, plural, one {# reply} other {# replies}}",
+      "moderation": {
+        "show": "Show",
+        "hide": "Hide",
+        "deleteReplyTitle": "Delete this reply?",
+        "deleteCommentTitle": "Delete this comment?",
+        "deleteReplyDescription": "The reply is deleted permanently.",
+        "deleteCommentDescription": "The comment and all its replies are deleted permanently. Choose Hide if you only want to hide it from the public."
+      },
+      "reply": {
+        "trigger": "Reply",
+        "label": "Admin reply",
+        "placeholder": "Write an answer…",
+        "submit": "Send reply"
+      },
+      "notices": {
+        "notFound": "Comment not found.",
+        "replySent": "Reply sent.",
+        "hidden": "Comment hidden.",
+        "shown": "Comment shown.",
+        "deleted": "Comment deleted."
+      }
+    },
+    "users": {
+      "title": "Users",
+      "count": "{count, plural, one {# user} other {# users}}",
+      "searchPlaceholder": "Search by name or email…",
+      "searchLabel": "Search users",
+      "role": "Role",
+      "allRoles": "All roles",
+      "roles": {
+        "admin": "Admin",
+        "customer": "Customer"
+      },
+      "emptyTitle": "No matching users",
+      "emptyDescription": "Try a different keyword or role filter.",
+      "table": {
+        "user": "User",
+        "orders": "Orders",
+        "registered": "Registered",
+        "lastSignIn": "Last sign-in"
+      },
+      "you": "(you)",
+      "revoke": "Revoke admin",
+      "revokeSelfTitle": "Revoke your own admin access?",
+      "revokeTitle": "Revoke admin access for {email}?",
+      "revokeSelfDescription": "You’ll lose access to the admin pages right away. The last admin can’t be revoked.",
+      "revokeDescription": "This user will no longer be able to open the admin pages.",
+      "promote": "Make admin",
+      "promoteTitle": "Make {email} an admin?",
+      "promoteDescription": "Admins can manage products, orders, store settings, and other users.",
+      "notices": {
+        "invalid": "Invalid data.",
+        "promoted": "The user is now an admin.",
+        "revoked": "Admin access revoked."
       }
     }
   }

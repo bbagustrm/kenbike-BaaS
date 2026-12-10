@@ -25,7 +25,10 @@ import { getRefund } from "@/features/refunds/queries";
 import { Link } from "@/i18n/navigation";
 import { formatRupiah } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Percakapan · Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Admin.messages");
+  return { title: t("conversationTitle") };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -47,7 +50,10 @@ export default async function AdminConversationPage({
     conversation.order ? getRefund(conversation.order.id) : null,
   ]);
   const order = conversation.order;
-  const tRefund = await getTranslations("Refunds");
+  const [t, tRefund] = await Promise.all([
+    getTranslations("Admin.messages"),
+    getTranslations("Refunds"),
+  ]);
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[24rem_1fr]">
@@ -66,17 +72,19 @@ export default async function AdminConversationPage({
           className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2" })}
         >
           <ChevronLeftIcon />
-          Semua pesan
+          {t("allMessages")}
         </Link>
 
         <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border p-4">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-lg font-semibold">{conversation.subject}</h1>
-              {conversation.status === "closed" && <Badge variant="secondary">Selesai</Badge>}
+              {conversation.status === "closed" && (
+                <Badge variant="secondary">{t("filters.closed")}</Badge>
+              )}
             </div>
             <p className="text-sm">
-              {conversation.customerName ?? "Pembeli"}
+              {conversation.customerName ?? t("buyer")}
               {email && <span className="text-muted-foreground"> · {email}</span>}
               {conversation.customerPhone && (
                 <span className="text-muted-foreground"> · {conversation.customerPhone}</span>

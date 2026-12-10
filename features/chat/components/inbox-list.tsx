@@ -1,4 +1,5 @@
 import { PackageIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -21,17 +22,18 @@ export function InboxList({
   next: { at: string; id: string } | null;
   activeId?: string;
 }) {
+  const t = useTranslations("Admin.messages");
+  const tAdmin = useTranslations("Admin");
+  const locale = useLocale();
   if (items.length === 0) {
     return (
       <Empty className="border">
         <EmptyHeader>
           <EmptyTitle>
-            {params.filter === "needs_reply" ? "Semua pesan sudah dibalas" : "Tidak ada percakapan"}
+            {params.filter === "needs_reply" ? t("emptyAllReplied") : t("emptyTitle")}
           </EmptyTitle>
           <EmptyDescription>
-            {params.q || params.kind
-              ? "Ubah filter pencarian."
-              : "Pesan pembeli akan muncul di sini."}
+            {params.q || params.kind ? tAdmin("emptyFiltered") : t("emptyDescription")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -57,42 +59,43 @@ export function InboxList({
                 {item.unread && (
                   <span
                     className="size-2 shrink-0 rounded-full bg-primary"
-                    aria-label="Belum dibaca"
+                    aria-label={t("unread")}
                   />
                 )}
                 <span
                   className={cn("min-w-0 flex-1 truncate text-sm", item.unread && "font-semibold")}
                 >
-                  {item.customerName ?? item.customerEmail ?? "Pembeli"}
+                  {item.customerName ?? item.customerEmail ?? t("buyer")}
                 </span>
                 <time
                   dateTime={item.lastMessageAt}
                   className="shrink-0 text-xs text-muted-foreground"
                 >
-                  {formatDateTime(item.lastMessageAt)}
+                  {formatDateTime(item.lastMessageAt, locale)}
                 </time>
               </div>
               <p className="flex items-center gap-1 truncate text-sm">
                 {item.orderNumber && (
                   <PackageIcon
                     className="size-3.5 shrink-0 text-muted-foreground"
-                    aria-label="Pesanan"
+                    aria-label={t("kinds.order")}
                   />
                 )}
                 <span className="truncate">{item.subject}</span>
               </p>
               <p className="truncate text-xs text-muted-foreground">
-                {item.lastSender === "admin" && "Kamu: "}
-                {item.preview}
+                {item.lastSender === "admin" ? t("fromYou", { text: item.preview }) : item.preview}
               </p>
               <div className="flex gap-1.5 text-[11px]">
                 {item.needsReply && (
                   <span className="rounded bg-destructive/10 px-1.5 text-destructive">
-                    Butuh balasan
+                    {t("filters.needs_reply")}
                   </span>
                 )}
                 {item.status === "closed" && (
-                  <span className="rounded bg-muted px-1.5 text-muted-foreground">Selesai</span>
+                  <span className="rounded bg-muted px-1.5 text-muted-foreground">
+                    {t("filters.closed")}
+                  </span>
                 )}
               </div>
             </Link>
@@ -104,7 +107,7 @@ export function InboxList({
           href={`/admin/messages${inboxQuery(params, next)}`}
           className={buttonVariants({ variant: "outline", size: "sm", className: "w-full" })}
         >
-          Lebih lama
+          {t("older")}
         </Link>
       )}
     </div>
