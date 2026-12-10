@@ -1515,5 +1515,105 @@
         "revoked": "Admin access revoked."
       }
     }
+  },
+  "Email": {
+    "footer": "This email was sent automatically by KenBike. Please don’t reply to it.",
+    "chatReply": {
+      "subject": "New reply from KenBike: {subject}",
+      "title": "You have a new reply",
+      "body": "The KenBike team replied in the conversation “{subject}”.",
+      "cta": "Open conversation"
+    },
+    "orderCancelled": {
+      "subject": "Order {orderNumber} cancelled",
+      "byAdmin": "Your order was cancelled by the KenBike team.",
+      "byBuyer": "We’ve received your order cancellation.",
+      "refund": "{amount} will be refunded in full by manual bank transfer.",
+      "needsAccount": "Please enter the bank account for your refund so we can transfer the money soon.",
+      "hasAccount": "We’ll transfer it to the bank account you entered.",
+      "ctaAccount": "Enter bank details",
+      "ctaOrder": "View order"
+    },
+    "refundCompleted": {
+      "subject": "Refund for order {orderNumber} transferred",
+      "title": "Your refund has been transferred",
+      "body": "We’ve transferred {amount} for order {orderNumber}.",
+      "proof": "You can see the transfer receipt in the order details.",
+      "cta": "View transfer receipt"
+    },
+    "reviewReply": {
+      "subject": "KenBike replied to your review of {product}",
+      "title": "Your review got a reply",
+      "body": "The KenBike team replied to your review of {product}.",
+      "cta": "View review"
+    },
+    "commentReply": {
+      "subject": "Your question about {product} has been answered",
+      "title": "Your question has been answered",
+      "body": "The KenBike team answered your question about {product}.",
+      "cta": "View answer"
+    },
+    "adminNewMessage": {
+      "subject": "New message from {name}: {subject}",
+      "title": "New message from a buyer",
+      "body": "{name} sent a message in “{subject}”.",
+      "cta": "Reply in admin",
+      "footer": "KenBike admin notification."
+    }
+  },
+  "Legal": {
+    "lastUpdated": "Last updated: {date}",
+    "translationNote": "This page is a translation of the Indonesian version. If the two differ, the Indonesian version applies.",
+    "terms": {
+      "title": "Terms & Conditions",
+      "description": "The terms and conditions for shopping at KenBike."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "How KenBike collects, uses, and protects your personal data."
+    },
+    "returns": {
+      "title": "Returns & Refunds",
+      "description": "KenBike’s policy on order cancellations, returns, and refunds."
+    }
+  },
+  "Invoice": {
+    "stamp": {
+      "paid": "PAID",
+      "cancelled": "CANCELLED",
+      "refunded": "REFUNDED"
+    },
+    "billTo": "Billed to",
+    "shipTo": "Shipped to",
+    "details": "Order details",
+    "orderNumber": "Order no.: {orderNumber}",
+    "date": "Date: {date}",
+    "paidAt": "Paid: {date}",
+    "method": "Method: {method}",
+    "courier": "Courier: {courier}",
+    "table": {
+      "no": "No.",
+      "product": "Product",
+      "qty": "Qty",
+      "price": "Price",
+      "subtotal": "Subtotal"
+    },
+    "itemsSubtotal": "Items subtotal",
+    "shipping": "Shipping",
+    "total": "Total",
+    "buyerNote": "Buyer’s note",
+    "footer": "This invoice was generated automatically by the {store} system and is valid without a signature.",
+    "questions": "Questions: {contact}.",
+    "paymentTypes": {
+      "bank_transfer": "Bank transfer (VA)",
+      "echannel": "Mandiri Bill",
+      "credit_card": "Credit/debit card",
+      "gopay": "GoPay",
+      "shopeepay": "ShopeePay",
+      "qris": "QRIS",
+      "cstore": "Retail store",
+      "akulaku": "Akulaku",
+      "kredivo": "Kredivo"
+    }
   }
 }

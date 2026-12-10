@@ -1,4 +1,17 @@
+import { createTranslator, type Messages } from "next-intl";
+
+import type { Locale } from "@/i18n/routing";
 import { formatRupiah } from "@/lib/format";
+import en from "@/messages/en.json";
+import id from "@/messages/id.json";
+
+// Emails use the recipient's language, not the page's, and are sent after the response,
+// so they get a plain translator instead of getTranslations.
+const MESSAGES: Record<Locale, Messages> = { id, en };
+
+function emailT(locale: Locale) {
+  return createTranslator({ locale, messages: MESSAGES[locale], namespace: "Email" });
+}
 
 /** Escapes text for email HTML (messages, names, etc. come from users). */
 export function escapeHtml(value: string): string {
@@ -11,21 +24,22 @@ export function escapeHtml(value: string): string {
 }
 
 type Layout = {
+  locale: Locale;
   title: string;
   /** Plain-text paragraphs (escaped). */
   paragraphs: string[];
   /** Optional quote, e.g. a message excerpt. */
   quote?: string;
   cta: { label: string; url: string };
-  footer?: string;
+  footer: string;
 };
 
 /** Simple email HTML (tables + inline styles for Gmail/Outlook) plus a text version. */
-export function renderEmail({ title, paragraphs, quote, cta, footer }: Layout) {
+export function renderEmail({ locale, title, paragraphs, quote, cta, footer }: Layout) {
   const p = (text: string) =>
     `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#374151">${escapeHtml(text)}</p>`;
   const html = `<!doctype html>
-<html lang="id"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif">
+<html lang="${locale}"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:12px;padding:28px">
@@ -39,7 +53,7 @@ ${
     : ""
 }
 <p style="margin:20px 0"><a href="${escapeHtml(cta.url)}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:bold">${escapeHtml(cta.label)}</a></p>
-<p style="margin:24px 0 0;font-size:12px;color:#9ca3af">${escapeHtml(footer ?? "Email ini dikirim otomatis oleh KenBike. Mohon tidak membalas email ini.")}</p>
+<p style="margin:24px 0 0;font-size:12px;color:#9ca3af">${escapeHtml(footer)}</p>
 </td></tr></table>
 </td></tr></table>
 </body></html>`;
@@ -56,98 +70,131 @@ ${
 
 const clip = (text: string, max = 300) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
-export function chatReplyEmail(input: { subject: string; preview: string; url: string }) {
+export function chatReplyEmail(
+  locale: Locale,
+  input: { subject: string; preview: string; url: string },
+) {
+  const t = emailT(locale);
   return {
-    subject: `Balasan baru dari KenBike: ${clip(input.subject, 80)}`,
+    subject: t("chatReply.subject", { subject: clip(input.subject, 80) }),
     ...renderEmail({
-      title: "Ada balasan baru untukmu",
-      paragraphs: [`Tim KenBike membalas percakapan "${input.subject}".`],
+      locale,
+      title: t("chatReply.title"),
+      paragraphs: [t("chatReply.body", { subject: input.subject })],
       quote: clip(input.preview),
-      cta: { label: "Buka percakapan", url: input.url },
+      cta: { label: t("chatReply.cta"), url: input.url },
+      footer: t("footer"),
     }),
   };
 }
 
-export function orderCancelledEmail(input: {
-  orderNumber: string;
-  amount: number;
-  byAdmin: boolean;
-  needsAccount: boolean;
-  url: string;
-}) {
+export function orderCancelledEmail(
+  locale: Locale,
+  input: {
+    orderNumber: string;
+    amount: number;
+    byAdmin: boolean;
+    needsAccount: boolean;
+    url: string;
+  },
+) {
+  const t = emailT(locale);
+  const subject = t("orderCancelled.subject", { orderNumber: input.orderNumber });
   return {
-    subject: `Pesanan ${input.orderNumber} dibatalkan`,
+    subject,
     ...renderEmail({
-      title: `Pesanan ${input.orderNumber} dibatalkan`,
+      locale,
+      title: subject,
       paragraphs: [
-        input.byAdmin
-          ? "Pesananmu dibatalkan oleh tim KenBike."
-          : "Pembatalan pesananmu sudah kami terima.",
-        `Dana ${formatRupiah(input.amount)} akan dikembalikan penuh lewat transfer manual.`,
-        input.needsAccount
-          ? "Mohon isi data rekening tujuan refund agar dana bisa segera kami transfer."
-          : "Kami akan mentransfer ke rekening yang sudah kamu isi.",
+        input.byAdmin ? t("orderCancelled.byAdmin") : t("orderCancelled.byBuyer"),
+        t("orderCancelled.refund", { amount: formatRupiah(input.amount) }),
+        input.needsAccount ? t("orderCancelled.needsAccount") : t("orderCancelled.hasAccount"),
       ],
       cta: {
-        label: input.needsAccount ? "Isi data rekening" : "Lihat pesanan",
+        label: input.needsAccount ? t("orderCancelled.ctaAccount") : t("orderCancelled.ctaOrder"),
         url: input.url,
       },
+      footer: t("footer"),
     }),
   };
 }
 
-export function refundCompletedEmail(input: { orderNumber: string; amount: number; url: string }) {
+export function refundCompletedEmail(
+  locale: Locale,
+  input: { orderNumber: string; amount: number; url: string },
+) {
+  const t = emailT(locale);
   return {
-    subject: `Refund pesanan ${input.orderNumber} sudah ditransfer`,
+    subject: t("refundCompleted.subject", { orderNumber: input.orderNumber }),
     ...renderEmail({
-      title: "Refund sudah ditransfer",
+      locale,
+      title: t("refundCompleted.title"),
       paragraphs: [
-        `Dana ${formatRupiah(input.amount)} untuk pesanan ${input.orderNumber} sudah kami transfer.`,
-        "Bukti transfer bisa dilihat di detail pesanan.",
+        t("refundCompleted.body", {
+          amount: formatRupiah(input.amount),
+          orderNumber: input.orderNumber,
+        }),
+        t("refundCompleted.proof"),
       ],
-      cta: { label: "Lihat bukti transfer", url: input.url },
+      cta: { label: t("refundCompleted.cta"), url: input.url },
+      footer: t("footer"),
     }),
   };
 }
 
-export function reviewReplyEmail(input: { productName: string; reply: string; url: string }) {
+export function reviewReplyEmail(
+  locale: Locale,
+  input: { productName: string; reply: string; url: string },
+) {
+  const t = emailT(locale);
   return {
-    subject: `KenBike membalas ulasanmu untuk ${clip(input.productName, 80)}`,
+    subject: t("reviewReply.subject", { product: clip(input.productName, 80) }),
     ...renderEmail({
-      title: "Ulasanmu dibalas",
-      paragraphs: [`Tim KenBike membalas ulasanmu untuk ${input.productName}.`],
+      locale,
+      title: t("reviewReply.title"),
+      paragraphs: [t("reviewReply.body", { product: input.productName })],
       quote: clip(input.reply),
-      cta: { label: "Lihat ulasan", url: input.url },
+      cta: { label: t("reviewReply.cta"), url: input.url },
+      footer: t("footer"),
     }),
   };
 }
 
-export function commentReplyEmail(input: { productName: string; reply: string; url: string }) {
+export function commentReplyEmail(
+  locale: Locale,
+  input: { productName: string; reply: string; url: string },
+) {
+  const t = emailT(locale);
   return {
-    subject: `Pertanyaanmu tentang ${clip(input.productName, 80)} sudah dijawab`,
+    subject: t("commentReply.subject", { product: clip(input.productName, 80) }),
     ...renderEmail({
-      title: "Pertanyaanmu sudah dijawab",
-      paragraphs: [`Tim KenBike menjawab pertanyaanmu tentang ${input.productName}.`],
+      locale,
+      title: t("commentReply.title"),
+      paragraphs: [t("commentReply.body", { product: input.productName })],
       quote: clip(input.reply),
-      cta: { label: "Lihat jawaban", url: input.url },
+      cta: { label: t("commentReply.cta"), url: input.url },
+      footer: t("footer"),
     }),
   };
 }
 
-export function adminNewMessageEmail(input: {
-  customerName: string;
-  subject: string;
-  preview: string;
-  url: string;
-}) {
+export function adminNewMessageEmail(
+  locale: Locale,
+  input: { customerName: string; subject: string; preview: string; url: string },
+) {
+  const t = emailT(locale);
   return {
-    subject: `Pesan baru dari ${clip(input.customerName, 60)}: ${clip(input.subject, 60)}`,
+    subject: t("adminNewMessage.subject", {
+      name: clip(input.customerName, 60),
+      subject: clip(input.subject, 60),
+    }),
     ...renderEmail({
-      title: "Pesan baru dari pembeli",
-      paragraphs: [`${input.customerName} mengirim pesan di "${input.subject}".`],
+      locale,
+      title: t("adminNewMessage.title"),
+      paragraphs: [t("adminNewMessage.body", { name: input.customerName, subject: input.subject })],
       quote: clip(input.preview),
-      cta: { label: "Balas di admin", url: input.url },
-      footer: "Notifikasi admin KenBike.",
+      cta: { label: t("adminNewMessage.cta"), url: input.url },
+      footer: t("adminNewMessage.footer"),
     }),
   };
 }

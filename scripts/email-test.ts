@@ -1,5 +1,5 @@
 // Resend config check: sends one sample email to MAIL_DEV_TO.
-// Usage: bun run email:test
+// Usage: bun run email:test [en]  (Indonesian by default)
 import { chatReplyEmail } from "../lib/email/templates";
 
 const key = process.env.RESEND_API_KEY;
@@ -10,7 +10,8 @@ if (!key || !to) {
   process.exit(1);
 }
 
-const email = chatReplyEmail({
+const locale = process.argv[2] === "en" ? "en" : "id";
+const email = chatReplyEmail(locale, {
   subject: "Uji notifikasi KenBike",
   preview: "Halo! Ini email uji dari localhost. Kalau email ini sampai, Resend sudah siap.",
   url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/account/messages`,

@@ -1,7 +1,10 @@
 import "server-only";
 
+import { getTranslations } from "next-intl/server";
+
 import { getAdminOrder } from "@/features/admin/orders/queries";
 import { getMyOrder } from "@/features/orders/queries";
+import { isLocale, type Locale, routing } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/session";
 import { errorMessage, log } from "@/lib/log";
 import { rateLimit } from "@/lib/rate-limit";
@@ -11,6 +14,7 @@ import {
   canDownloadInvoice,
   canDownloadLabel,
   documentFileName,
+  type DocumentOrder,
   fromAdminOrder,
   fromCustomerOrder,
 } from "./data";
@@ -39,23 +43,39 @@ async function render(kind: "Invoice" | "Resi", orderNumber: string, make: () =>
   }
 }
 
+/** Route Handlers have no page language, so the button sends it: `?locale=en`. */
+function invoiceLocale(params: URLSearchParams): Locale {
+  const value = params.get("locale");
+  return isLocale(value) ? value : routing.defaultLocale;
+}
+
+async function invoice(doc: DocumentOrder, params: URLSearchParams) {
+  const locale = invoiceLocale(params);
+  const t = await getTranslations({ locale, namespace: "Invoice" });
+  return render("Invoice", doc.orderNumber, () => renderInvoicePdf(doc, t, locale));
+}
+
 /** The signed-in buyer's invoice (RLS enforces ownership). */
-export async function customerInvoice(orderNumber: string): Promise<Response> {
+export async function customerInvoice(
+  orderNumber: string,
+  params: URLSearchParams,
+): Promise<Response> {
   const user = await authorize(false);
   if (user instanceof Response) return user;
   const order = await getMyOrder(orderNumber);
   if (!order || !canDownloadInvoice(order.paymentStatus)) return notFound();
-  const doc = fromCustomerOrder(order, { name: user.fullName, email: user.email });
-  return render("Invoice", doc.orderNumber, () => renderInvoicePdf(doc));
+  return invoice(fromCustomerOrder(order, { name: user.fullName, email: user.email }), params);
 }
 
-export async function adminInvoice(orderNumber: string): Promise<Response> {
+export async function adminInvoice(
+  orderNumber: string,
+  params: URLSearchParams,
+): Promise<Response> {
   const user = await authorize(true);
   if (user instanceof Response) return user;
   const order = await getAdminOrder(orderNumber);
   if (!order || !canDownloadInvoice(order.paymentStatus)) return notFound();
-  const doc = fromAdminOrder(order);
-  return render("Invoice", doc.orderNumber, () => renderInvoicePdf(doc));
+  return invoice(fromAdminOrder(order), params);
 }
 
 export async function adminLabel(orderNumber: string, params: URLSearchParams): Promise<Response> {

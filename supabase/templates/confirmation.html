@@ -1,5 +1,6 @@
+{{ $en := eq .Data.language "en" }}
 <!doctype html>
-<html lang="id">
+<html lang="{{ if $en }}en{{ else }}id{{ end }}">
   <body
     style="
       margin: 0;
@@ -29,19 +30,21 @@
             </tr>
             <tr>
               <td style="font-size: 18px; font-weight: bold; padding-bottom: 12px">
-                Verifikasi email kamu
+                {{ if $en }}Verify your email{{ else }}Verifikasi email kamu{{ end }}
               </td>
             </tr>
             <tr>
               <td style="font-size: 14px; line-height: 22px; color: #404040; padding-bottom: 24px">
-                Terima kasih sudah mendaftar di KenBike. Klik tombol di bawah untuk memverifikasi
-                email <strong>{{ .Email }}</strong> dan mengaktifkan akunmu.
+                {{ if $en }}Thanks for signing up for KenBike. Click the button below to verify
+                <strong>{{ .Email }}</strong> and activate your account.{{ else }}Terima kasih sudah
+                mendaftar di KenBike. Klik tombol di bawah untuk memverifikasi email
+                <strong>{{ .Email }}</strong> dan mengaktifkan akunmu.{{ end }}
               </td>
             </tr>
             <tr>
               <td style="padding-bottom: 24px">
                 <a
-                  href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next=/"
+                  href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ if $en }}/en{{ else }}/{{ end }}"
                   style="
                     display: inline-block;
                     background: #171717;
@@ -52,14 +55,15 @@
                     padding: 12px 20px;
                     border-radius: 8px;
                   "
-                  >Verifikasi email</a
+                  >{{ if $en }}Verify email{{ else }}Verifikasi email{{ end }}</a
                 >
               </td>
             </tr>
             <tr>
               <td style="font-size: 12px; line-height: 18px; color: #737373">
-                Tautan ini berlaku terbatas. Jika kamu tidak merasa mendaftar di KenBike, abaikan
-                email ini.
+                {{ if $en }}This link is only valid for a limited time. If you didn’t sign up for
+                KenBike, you can ignore this email.{{ else }}Tautan ini berlaku terbatas. Jika kamu
+                tidak merasa mendaftar di KenBike, abaikan email ini.{{ end }}
               </td>
             </tr>
           </table>

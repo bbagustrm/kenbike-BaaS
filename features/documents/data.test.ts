@@ -1,6 +1,21 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 
-import { canDownloadInvoice, canDownloadLabel, documentFileName, paymentMethodLabel } from "./data";
+import en from "@/messages/en.json";
+import id from "@/messages/id.json";
+
+import {
+  canDownloadInvoice,
+  canDownloadLabel,
+  documentFileName,
+  type PaymentType,
+  paymentMethodLabel,
+} from "./data";
+
+const typeNames = (messages: typeof id) => {
+  const t = createTranslator({ locale: "id", messages, namespace: "Invoice.paymentTypes" });
+  return (type: PaymentType) => t(type);
+};
 
 describe("akses dokumen", () => {
   it("invoice hanya setelah dibayar", () => {
@@ -21,10 +36,16 @@ describe("akses dokumen", () => {
 
 describe("paymentMethodLabel", () => {
   it("menggabungkan tipe & kanal", () => {
-    expect(paymentMethodLabel("bank_transfer", "bca")).toBe("Transfer bank (VA) · BCA");
-    expect(paymentMethodLabel("qris", "qris")).toBe("QRIS");
-    expect(paymentMethodLabel(null, "bni")).toBe("BNI");
-    expect(paymentMethodLabel(null, null)).toBeNull();
+    const names = typeNames(id);
+    expect(paymentMethodLabel("bank_transfer", "bca", names)).toBe("Transfer bank (VA) · BCA");
+    expect(paymentMethodLabel("qris", "qris", names)).toBe("QRIS");
+    expect(paymentMethodLabel(null, "bni", names)).toBe("BNI");
+    expect(paymentMethodLabel(null, null, names)).toBeNull();
+  });
+
+  it("nama tipe mengikuti bahasa; tipe baru dari Midtrans tetap terbaca", () => {
+    expect(paymentMethodLabel("credit_card", null, typeNames(en))).toBe("Credit/debit card");
+    expect(paymentMethodLabel("direct_debit", "bri", typeNames(en))).toBe("direct debit · BRI");
   });
 });
 

@@ -1515,5 +1515,105 @@
         "revoked": "Akses admin dicabut."
       }
     }
+  },
+  "Email": {
+    "footer": "Email ini dikirim otomatis oleh KenBike. Mohon tidak membalas email ini.",
+    "chatReply": {
+      "subject": "Balasan baru dari KenBike: {subject}",
+      "title": "Ada balasan baru untukmu",
+      "body": "Tim KenBike membalas percakapan \"{subject}\".",
+      "cta": "Buka percakapan"
+    },
+    "orderCancelled": {
+      "subject": "Pesanan {orderNumber} dibatalkan",
+      "byAdmin": "Pesananmu dibatalkan oleh tim KenBike.",
+      "byBuyer": "Pembatalan pesananmu sudah kami terima.",
+      "refund": "Dana {amount} akan dikembalikan penuh lewat transfer manual.",
+      "needsAccount": "Mohon isi data rekening tujuan refund agar dana bisa segera kami transfer.",
+      "hasAccount": "Kami akan mentransfer ke rekening yang sudah kamu isi.",
+      "ctaAccount": "Isi data rekening",
+      "ctaOrder": "Lihat pesanan"
+    },
+    "refundCompleted": {
+      "subject": "Refund pesanan {orderNumber} sudah ditransfer",
+      "title": "Refund sudah ditransfer",
+      "body": "Dana {amount} untuk pesanan {orderNumber} sudah kami transfer.",
+      "proof": "Bukti transfer bisa dilihat di detail pesanan.",
+      "cta": "Lihat bukti transfer"
+    },
+    "reviewReply": {
+      "subject": "KenBike membalas ulasanmu untuk {product}",
+      "title": "Ulasanmu dibalas",
+      "body": "Tim KenBike membalas ulasanmu untuk {product}.",
+      "cta": "Lihat ulasan"
+    },
+    "commentReply": {
+      "subject": "Pertanyaanmu tentang {product} sudah dijawab",
+      "title": "Pertanyaanmu sudah dijawab",
+      "body": "Tim KenBike menjawab pertanyaanmu tentang {product}.",
+      "cta": "Lihat jawaban"
+    },
+    "adminNewMessage": {
+      "subject": "Pesan baru dari {name}: {subject}",
+      "title": "Pesan baru dari pembeli",
+      "body": "{name} mengirim pesan di \"{subject}\".",
+      "cta": "Balas di admin",
+      "footer": "Notifikasi admin KenBike."
+    }
+  },
+  "Legal": {
+    "lastUpdated": "Terakhir diperbarui: {date}",
+    "translationNote": "Halaman ini terjemahan dari versi bahasa Indonesia. Bila ada perbedaan, yang berlaku adalah versi bahasa Indonesia.",
+    "terms": {
+      "title": "Syarat & Ketentuan",
+      "description": "Syarat dan ketentuan berbelanja di KenBike."
+    },
+    "privacy": {
+      "title": "Kebijakan Privasi",
+      "description": "Bagaimana KenBike mengumpulkan, memakai, dan melindungi data pribadimu."
+    },
+    "returns": {
+      "title": "Pengembalian & Refund",
+      "description": "Kebijakan pembatalan, pengembalian barang, dan refund di KenBike."
+    }
+  },
+  "Invoice": {
+    "stamp": {
+      "paid": "LUNAS",
+      "cancelled": "DIBATALKAN",
+      "refunded": "DANA DIKEMBALIKAN"
+    },
+    "billTo": "Ditagihkan kepada",
+    "shipTo": "Dikirim kepada",
+    "details": "Detail pesanan",
+    "orderNumber": "No. pesanan: {orderNumber}",
+    "date": "Tanggal: {date}",
+    "paidAt": "Dibayar: {date}",
+    "method": "Metode: {method}",
+    "courier": "Kurir: {courier}",
+    "table": {
+      "no": "No",
+      "product": "Produk",
+      "qty": "Qty",
+      "price": "Harga",
+      "subtotal": "Subtotal"
+    },
+    "itemsSubtotal": "Subtotal produk",
+    "shipping": "Ongkos kirim",
+    "total": "Total",
+    "buyerNote": "Catatan pembeli",
+    "footer": "Invoice ini dibuat otomatis oleh sistem {store} dan sah tanpa tanda tangan.",
+    "questions": "Pertanyaan: {contact}.",
+    "paymentTypes": {
+      "bank_transfer": "Transfer bank (VA)",
+      "echannel": "Mandiri Bill",
+      "credit_card": "Kartu kredit/debit",
+      "gopay": "GoPay",
+      "shopeepay": "ShopeePay",
+      "qris": "QRIS",
+      "cstore": "Gerai retail",
+      "akulaku": "Akulaku",
+      "kredivo": "Kredivo"
+    }
   }
 }

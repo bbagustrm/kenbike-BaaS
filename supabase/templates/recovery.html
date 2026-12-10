@@ -1,5 +1,6 @@
+{{ $en := eq .Data.language "en" }}
 <!doctype html>
-<html lang="id">
+<html lang="{{ if $en }}en{{ else }}id{{ end }}">
   <body
     style="
       margin: 0;
@@ -29,19 +30,20 @@
             </tr>
             <tr>
               <td style="font-size: 18px; font-weight: bold; padding-bottom: 12px">
-                Atur ulang password
+                {{ if $en }}Reset your password{{ else }}Atur ulang password{{ end }}
               </td>
             </tr>
             <tr>
               <td style="font-size: 14px; line-height: 22px; color: #404040; padding-bottom: 24px">
-                Kami menerima permintaan untuk mengatur ulang password akun KenBike
-                <strong>{{ .Email }}</strong>.
+                {{ if $en }}We received a request to reset the password for the KenBike account
+                <strong>{{ .Email }}</strong>.{{ else }}Kami menerima permintaan untuk mengatur
+                ulang password akun KenBike <strong>{{ .Email }}</strong>.{{ end }}
               </td>
             </tr>
             <tr>
               <td style="padding-bottom: 24px">
                 <a
-                  href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/reset-password"
+                  href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next={{ if $en }}/en/reset-password{{ else }}/reset-password{{ end }}"
                   style="
                     display: inline-block;
                     background: #171717;
@@ -52,13 +54,15 @@
                     padding: 12px 20px;
                     border-radius: 8px;
                   "
-                  >Atur ulang password</a
+                  >{{ if $en }}Reset password{{ else }}Atur ulang password{{ end }}</a
                 >
               </td>
             </tr>
             <tr>
               <td style="font-size: 12px; line-height: 18px; color: #737373">
-                Jika kamu tidak meminta ini, abaikan email ini — password kamu tidak akan berubah.
+                {{ if $en }}If you didn’t ask for this, ignore this email — your password won’t
+                change.{{ else }}Jika kamu tidak meminta ini, abaikan email ini — password kamu
+                tidak akan berubah.{{ end }}
               </td>
             </tr>
           </table>

@@ -245,18 +245,19 @@ otp_expiry = 3600
 # sender_name = "Admin"
 
 # Uncomment to customize email template
-# Template email KenBike (Bahasa Indonesia). Berlaku untuk Supabase lokal;
-# untuk project cloud salin isinya ke Dashboard → Authentication → Emails.
+# Template email KenBike, Indonesia atau Inggris menurut user_metadata.language (lihat
+# lib/auth/language.ts dan docs/I18N.md). Berlaku untuk Supabase lokal; untuk project cloud
+# salin subjek & isinya ke Dashboard → Authentication → Emails.
 [auth.email.template.confirmation]
-subject = "Verifikasi email akun KenBike"
+subject = '{{ if eq .Data.language "en" }}Verify your KenBike email{{ else }}Verifikasi email akun KenBike{{ end }}'
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Atur ulang password KenBike"
+subject = '{{ if eq .Data.language "en" }}Reset your KenBike password{{ else }}Atur ulang password KenBike{{ end }}'
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.email_change]
-subject = "Konfirmasi perubahan email KenBike"
+subject = '{{ if eq .Data.language "en" }}Confirm your new KenBike email{{ else }}Konfirmasi perubahan email KenBike{{ end }}'
 content_path = "./supabase/templates/email_change.html"
 
 # [auth.email.template.invite]
