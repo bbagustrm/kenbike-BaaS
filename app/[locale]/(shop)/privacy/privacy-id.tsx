@@ -20,6 +20,10 @@ export function PrivacyId() {
         </li>
         <li>Riwayat pesanan, isi keranjang, dan status pembayaran/pengiriman.</li>
         <li>
+          Rekening bank (nama bank, nomor rekening, dan nama pemilik) yang kamu isi untuk menerima
+          refund saat pesanan dibatalkan.
+        </li>
+        <li>
           Keranjang tamu disimpan di perangkatmu (localStorage) dan dipindahkan ke akun saat kamu
           masuk.
         </li>
@@ -27,7 +31,7 @@ export function PrivacyId() {
 
       <h2>Untuk apa data dipakai</h2>
       <ul>
-        <li>Memproses pesanan, pembayaran, dan pengiriman.</li>
+        <li>Memproses pesanan, pembayaran, pengiriman, dan refund.</li>
         <li>Menghubungimu terkait pesanan (mis. konfirmasi atau kendala pengiriman).</li>
         <li>Keamanan akun dan pencegahan penipuan.</li>
       </ul>
@@ -39,8 +43,8 @@ export function PrivacyId() {
           <strong>Supabase</strong> — penyimpanan data dan autentikasi akun.
         </li>
         <li>
-          <strong>Midtrans</strong> — pemrosesan pembayaran. Data kartu/rekening dimasukkan langsung
-          di halaman Midtrans dan tidak disimpan oleh KenBike.
+          <strong>Midtrans</strong> — pemrosesan pembayaran. Data kartu/rekening yang kamu pakai
+          untuk membayar dimasukkan langsung di halaman Midtrans dan tidak disimpan oleh KenBike.
         </li>
         <li>
           <strong>Biteship</strong> dan kurir — nama, nomor HP, dan alamat penerima untuk

@@ -11,5 +11,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function TermsPage() {
-  return <LegalPage page="terms" updatedAt="2026-10-14" content={{ id: TermsId, en: TermsEn }} />;
+  return <LegalPage page="terms" updatedAt="2026-12-10" content={{ id: TermsId, en: TermsEn }} />;
 }
