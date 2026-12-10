@@ -4,6 +4,7 @@ import type { ActionState } from "@/lib/action-state";
 import { PRODUCT_IMAGE_BUCKET } from "@/lib/product-images";
 import { createClient } from "@/lib/supabase/client";
 import { IMAGE_TYPES, validateImageFile } from "@/lib/uploads";
+import type { ValidationT } from "@/lib/validation";
 
 import { addProductImages } from "./image-actions";
 import { MAX_PRODUCT_IMAGES, productImagePath } from "./images";
@@ -20,11 +21,12 @@ type UploadItem = File | { file: File; alt?: string; variantId?: string | null }
 export async function uploadProductImages(
   productId: string,
   items: UploadItem[],
+  t: ValidationT,
 ): Promise<ActionState> {
   const list = items
     .slice(0, MAX_FILES_PER_UPLOAD)
     .map((item) => (item instanceof File ? { file: item } : item));
-  const invalid = list.map((item) => validateImageFile(item.file)).filter(Boolean);
+  const invalid = list.map((item) => validateImageFile(item.file, t)).filter(Boolean);
   if (invalid.length > 0) return { status: "error", message: invalid.join(" ") };
 
   const supabase = createClient();
@@ -51,7 +53,7 @@ export async function uploadProductImages(
     if (uploaded.length > 0) await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove(uploaded);
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "Gagal mengunggah foto.",
+      message: error instanceof Error ? error.message : String(error),
     };
   }
 }

@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { validationT } from "@/i18n/testing";
+
 import {
   type ProductFormValues,
   productFormSchema,
   stockAdjustments,
   toRpcPayload,
 } from "./schemas";
+
+const schema = productFormSchema(validationT);
 
 const valid: ProductFormValues = {
   name: "Jersey Uji",
@@ -38,16 +42,16 @@ const valid: ProductFormValues = {
 
 describe("productFormSchema", () => {
   it("menerima data valid", () => {
-    expect(productFormSchema.safeParse(valid).success).toBe(true);
+    expect(schema.safeParse(valid).success).toBe(true);
   });
 
   it("nama English opsional, maksimal 200 karakter", () => {
-    expect(productFormSchema.safeParse({ ...valid, nameEn: "Test Jersey" }).success).toBe(true);
-    expect(productFormSchema.safeParse({ ...valid, nameEn: "x".repeat(201) }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, nameEn: "Test Jersey" }).success).toBe(true);
+    expect(schema.safeParse({ ...valid, nameEn: "x".repeat(201) }).success).toBe(false);
   });
 
   it("menolak SKU ganda (tanpa memedulikan huruf besar)", () => {
-    const result = productFormSchema.safeParse({
+    const result = schema.safeParse({
       ...valid,
       variants: [valid.variants[0], { ...valid.variants[1], sku: "kb-ju-m" }],
     });
@@ -55,7 +59,7 @@ describe("productFormSchema", () => {
   });
 
   it("menolak bila semua varian nonaktif", () => {
-    const result = productFormSchema.safeParse({
+    const result = schema.safeParse({
       ...valid,
       variants: valid.variants.map((v) => ({ ...v, isActive: false })),
     });
@@ -63,7 +67,7 @@ describe("productFormSchema", () => {
   });
 
   it("menolak harga kosong (NaN dari input angka)", () => {
-    const result = productFormSchema.safeParse({
+    const result = schema.safeParse({
       ...valid,
       variants: [{ ...valid.variants[0], price: Number.NaN }],
     });
@@ -125,12 +129,10 @@ describe("toRpcPayload", () => {
 
 describe("pre-order", () => {
   it("wajib mengisi estimasi hari bila pre-order aktif", () => {
-    expect(
-      productFormSchema.safeParse({ ...valid, isPreorder: true, preorderDays: null }).success,
-    ).toBe(false);
-    expect(
-      productFormSchema.safeParse({ ...valid, isPreorder: true, preorderDays: 14 }).success,
-    ).toBe(true);
+    expect(schema.safeParse({ ...valid, isPreorder: true, preorderDays: null }).success).toBe(
+      false,
+    );
+    expect(schema.safeParse({ ...valid, isPreorder: true, preorderDays: 14 }).success).toBe(true);
   });
 
   it("estimasi hari dikosongkan di payload bila pre-order mati", () => {

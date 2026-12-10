@@ -31,6 +31,8 @@ const invalid = (error: unknown) => (error ? true : undefined);
 
 export function StoreSettingsForm({ initial }: { initial: StoreSettingsInput | null }) {
   const [pending, startTransition] = useTransition();
+  const t = useTranslations("Admin.settings");
+  const tAdmin = useTranslations("Admin");
   const tv = useTranslations("Validation");
   const schema = useMemo(() => storeSettingsSchema(tv), [tv]);
   const form = useForm<StoreSettingsInput, unknown, StoreSettingsValues>({
@@ -57,16 +59,14 @@ export function StoreSettingsForm({ initial }: { initial: StoreSettingsInput | n
     <form onSubmit={onSubmit} noValidate>
       <Card>
         <CardHeader>
-          <CardTitle>Alamat toko (asal pengiriman)</CardTitle>
-          <CardDescription>
-            Dipakai sebagai titik asal saat menghitung ongkir dan saat membuat pengiriman ke kurir.
-          </CardDescription>
+          <CardTitle>{t("cardTitle")}</CardTitle>
+          <CardDescription>{t("cardDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field data-invalid={invalid(errors.storeName)}>
-                <FieldLabel htmlFor="storeName">Nama toko</FieldLabel>
+                <FieldLabel htmlFor="storeName">{t("storeName")}</FieldLabel>
                 <Input
                   id="storeName"
                   aria-invalid={invalid(errors.storeName)}
@@ -75,19 +75,19 @@ export function StoreSettingsForm({ initial }: { initial: StoreSettingsInput | n
                 <FieldError>{errors.storeName?.message}</FieldError>
               </Field>
               <Field data-invalid={invalid(errors.contactName)}>
-                <FieldLabel htmlFor="contactName">Nama kontak</FieldLabel>
+                <FieldLabel htmlFor="contactName">{t("contactName")}</FieldLabel>
                 <Input
                   id="contactName"
                   aria-invalid={invalid(errors.contactName)}
                   {...register("contactName")}
                 />
-                <FieldDescription>Dihubungi kurir saat penjemputan.</FieldDescription>
+                <FieldDescription>{t("contactNameHint")}</FieldDescription>
                 <FieldError>{errors.contactName?.message}</FieldError>
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field data-invalid={invalid(errors.phone)}>
-                <FieldLabel htmlFor="phone">Nomor HP</FieldLabel>
+                <FieldLabel htmlFor="phone">{t("phone")}</FieldLabel>
                 <Input
                   id="phone"
                   type="tel"
@@ -98,19 +98,19 @@ export function StoreSettingsForm({ initial }: { initial: StoreSettingsInput | n
                 <FieldError>{errors.phone?.message}</FieldError>
               </Field>
               <Field data-invalid={invalid(errors.email)}>
-                <FieldLabel htmlFor="email">Email kontak</FieldLabel>
+                <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
                 <Input
                   id="email"
                   type="email"
                   aria-invalid={invalid(errors.email)}
                   {...register("email")}
                 />
-                <FieldDescription>Tampil di halaman Kontak & kebijakan.</FieldDescription>
+                <FieldDescription>{t("emailHint")}</FieldDescription>
                 <FieldError>{errors.email?.message}</FieldError>
               </Field>
             </div>
             <Field data-invalid={invalid(errors.area)}>
-              <FieldLabel htmlFor="area">Kecamatan / kota</FieldLabel>
+              <FieldLabel htmlFor="area">{t("area")}</FieldLabel>
               <Controller
                 control={control}
                 name="area"
@@ -129,7 +129,7 @@ export function StoreSettingsForm({ initial }: { initial: StoreSettingsInput | n
               <FieldError>{errors.area?.message}</FieldError>
             </Field>
             <Field data-invalid={invalid(errors.addressLine)}>
-              <FieldLabel htmlFor="addressLine">Alamat lengkap</FieldLabel>
+              <FieldLabel htmlFor="addressLine">{t("addressLine")}</FieldLabel>
               <Textarea
                 id="addressLine"
                 rows={3}
@@ -139,14 +139,14 @@ export function StoreSettingsForm({ initial }: { initial: StoreSettingsInput | n
               <FieldError>{errors.addressLine?.message}</FieldError>
             </Field>
             <Field data-invalid={invalid(errors.note)}>
-              <FieldLabel htmlFor="note">Catatan untuk kurir (opsional)</FieldLabel>
+              <FieldLabel htmlFor="note">{t("note")}</FieldLabel>
               <Input id="note" aria-invalid={invalid(errors.note)} {...register("note")} />
               <FieldError>{errors.note?.message}</FieldError>
             </Field>
             <div className="flex justify-end">
               <Button type="submit" disabled={pending || !formState.isDirty}>
                 {pending && <Spinner />}
-                Simpan
+                {tAdmin("save")}
               </Button>
             </div>
           </FieldGroup>

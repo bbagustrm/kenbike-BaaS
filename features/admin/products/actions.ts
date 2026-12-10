@@ -1,13 +1,16 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import type { ActionState } from "@/lib/action-state";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { log } from "@/lib/log";
 import { PRODUCT_IMAGE_BUCKET } from "@/lib/product-images";
+import { getValidationT, serverError, validationError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
+import type { ValidationT } from "@/lib/validation";
 
 import { assertAdminAction } from "../guard";
 import { productFormSchema, stockAdjustments, toRpcPayload } from "./schemas";
@@ -34,11 +37,10 @@ export async function saveProduct(
   const denied = await assertAdminAction();
   if (denied) return denied;
 
-  const parsed = productFormSchema.safeParse(input);
-  if (!parsed.success) {
-    return { status: "error", message: "Periksa kembali isian produk." };
-  }
+  const parsed = productFormSchema(await getValidationT()).safeParse(input);
+  if (!parsed.success) return { status: "error", message: await serverError("checkForm") };
 
+  const t = await getTranslations("Admin.products.notices");
   const supabase = await createClient();
   const payload = toRpcPayload(parsed.data);
 
@@ -71,11 +73,11 @@ export async function saveProduct(
     if (failed.length > 0) {
       return {
         status: "error",
-        message: `Produk disimpan, tetapi sebagian stok gagal diubah: ${failed[0]}`,
+        message: t("stockPartial", { reason: failed[0] ?? "" }),
         productId,
       };
     }
-    return { status: "success", message: "Produk disimpan.", productId };
+    return { status: "success", message: t("saved"), productId };
   }
 
   const { data: newId, error } = await supabase.rpc("admin_create_product", { payload });
@@ -87,7 +89,7 @@ export async function saveProduct(
     .eq("product_id", newId);
   return {
     status: "success",
-    message: "Produk dibuat.",
+    message: t("created"),
     productId: newId,
     variantIds: Object.fromEntries((created ?? []).map((v) => [v.sku.toLowerCase(), v.id])),
   };
@@ -105,11 +107,12 @@ export async function setProductActive(productId: string, isActive: boolean): Pr
     .select("slug")
     .maybeSingle();
   if (error) return { status: "error", message: await dbErrorMessage(error) };
-  if (!data) return { status: "error", message: "Produk tidak ditemukan." };
+  if (!data) return { status: "error", message: await serverError("db.product_not_found") };
 
   invalidateProduct(data.slug);
   refresh();
-  return { status: "success", message: isActive ? "Produk diaktifkan." : "Produk dinonaktifkan." };
+  const t = await getTranslations("Admin.products.notices");
+  return { status: "success", message: isActive ? t("activated") : t("deactivated") };
 }
 
 const deleteSchema = z.array(z.uuid()).min(1).max(100);
@@ -126,7 +129,9 @@ export async function deleteProducts(
   if (denied) return denied;
 
   const parsed = deleteSchema.safeParse(input);
-  if (!parsed.success) return { status: "error", message: "Pilih produk yang akan dihapus." };
+  if (!parsed.success) {
+    return { status: "error", message: await serverError("db.invalid_product_ids") };
+  }
   const ids = [...new Set(parsed.data)];
 
   const supabase = await createClient();
@@ -146,39 +151,32 @@ export async function deleteProducts(
   invalidateProduct(...(products ?? []).map((p) => p.slug));
   // From the edit page the client moves to the list; don't re-render the now-404 page.
   if (options.refreshPage !== false) refresh();
-  return {
-    status: "success",
-    message: ids.length > 1 ? `${ids.length} produk dihapus.` : "Produk dihapus.",
-  };
+  const t = await getTranslations("Admin.products.notices");
+  return { status: "success", message: t("deleted", { count: ids.length }) };
 }
 
-const adjustStockSchema = z.object({
-  variantId: z.uuid(),
-  delta: z
-    .number({ error: "Isi jumlah" })
-    .int({ error: "Harus bilangan bulat" })
-    .refine((n) => n !== 0, { error: "Tidak boleh nol" })
-    .refine((n) => Math.abs(n) <= 100_000, { error: "Terlalu besar" }),
-  reason: z
-    .string()
-    .trim()
-    .min(3, { error: "Alasan minimal 3 karakter" })
-    .max(200, { error: "Alasan maksimal 200 karakter" }),
-});
+const adjustStockSchema = (t: ValidationT) =>
+  z.object({
+    variantId: z.uuid(),
+    delta: z
+      .number({ error: t("amountRequired") })
+      .int({ error: t("amountInteger") })
+      .refine((n) => n !== 0, { error: t("amountNotZero") })
+      .refine((n) => Math.abs(n) <= 100_000, { error: t("amountTooLarge") }),
+    reason: z
+      .string()
+      .trim()
+      .min(3, { error: t("reasonMin", { min: 3 }) })
+      .max(200, { error: t("reasonMax", { max: 200 }) }),
+  });
 
 /** Physical stock correction via RPC (recorded in stock_adjustments). */
 export async function adjustStock(input: unknown): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
 
-  const parsed = adjustStockSchema.safeParse(input);
-  if (!parsed.success) {
-    return {
-      status: "error",
-      message: "Periksa kembali isian.",
-      fieldErrors: z.flattenError(parsed.error).fieldErrors as ActionState["fieldErrors"],
-    };
-  }
+  const parsed = adjustStockSchema(await getValidationT()).safeParse(input);
+  if (!parsed.success) return validationError(parsed.error);
 
   const supabase = await createClient();
   const { data: quantity, error } = await supabase.rpc("admin_adjust_stock", {
@@ -190,5 +188,6 @@ export async function adjustStock(input: unknown): Promise<ActionState> {
 
   // Public stock is uncached, so re-rendering the admin page is enough.
   refresh();
-  return { status: "success", message: `Stok diperbarui menjadi ${quantity}.` };
+  const t = await getTranslations("Admin.products.notices");
+  return { status: "success", message: t("stockUpdated", { quantity }) };
 }

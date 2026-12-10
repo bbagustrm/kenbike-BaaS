@@ -1,5 +1,14 @@
-import { AlertTriangleIcon, ClockIcon, PackageIcon, TruckIcon, Undo2Icon } from "lucide-react";
+import {
+  AlertTriangleIcon,
+  ClockIcon,
+  type LucideIcon,
+  PackageIcon,
+  TruckIcon,
+  Undo2Icon,
+} from "lucide-react";
 import type { Metadata } from "next";
+import type { Messages } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Price } from "@/components/shared/price";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,65 +21,57 @@ import { listAdminOrders } from "@/features/admin/orders/queries";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Dashboard · Admin" };
+/** Order list filter each queue card links to (also its label key). */
+type Queue = {
+  status: keyof Messages["Admin"]["dashboard"]["queues"];
+  icon: LucideIcon;
+  value: number;
+  urgent?: boolean;
+};
+
+/** pg_cron run states with a label; others (starting, sending…) show as-is. */
+const CRON_STATUSES = ["succeeded", "failed", "running"] as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Admin.dashboard");
+  return { title: t("title") };
+}
 
 export default async function AdminHomePage() {
-  const [d, recent] = await Promise.all([getDashboard(), listAdminOrders({ page: 1 })]);
+  const [d, recent, t, locale] = await Promise.all([
+    getDashboard(),
+    listAdminOrders({ page: 1 }),
+    getTranslations("Admin.dashboard"),
+    getLocale(),
+  ]);
 
-  const queues = [
-    {
-      href: "/admin/orders?status=attention",
-      icon: AlertTriangleIcon,
-      label: "Perlu tindakan",
-      value: d.attention,
-      urgent: d.attention > 0,
-    },
-    {
-      href: "/admin/orders?status=refund",
-      icon: Undo2Icon,
-      label: "Menunggu refund",
-      value: d.refundPending,
-      urgent: d.refundPending > 0,
-    },
-    {
-      href: "/admin/orders?status=processing",
-      icon: PackageIcon,
-      label: "Perlu dikirim",
-      value: d.toShip,
-    },
-    {
-      href: "/admin/orders?status=unpaid",
-      icon: ClockIcon,
-      label: "Menunggu bayar",
-      value: d.pendingPayment,
-    },
-    {
-      href: "/admin/orders?status=shipped",
-      icon: TruckIcon,
-      label: "Dalam pengiriman",
-      value: d.shipped,
-    },
+  const queues: Queue[] = [
+    { status: "attention", icon: AlertTriangleIcon, value: d.attention, urgent: d.attention > 0 },
+    { status: "refund", icon: Undo2Icon, value: d.refundPending, urgent: d.refundPending > 0 },
+    { status: "processing", icon: PackageIcon, value: d.toShip },
+    { status: "unpaid", icon: ClockIcon, value: d.pendingPayment },
+    { status: "shipped", icon: TruckIcon, value: d.shipped },
   ];
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Dashboard" description="Omzet dihitung dari pesanan lunas (WIB)." />
+      <AdminPageHeader title={t("title")} description={t("description")} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader>
-            <CardDescription>Omzet hari ini</CardDescription>
+            <CardDescription>{t("revenueToday")}</CardDescription>
             <CardTitle className="text-2xl">
               <Price min={d.revenue.today} />
             </CardTitle>
             <p className="text-xs text-muted-foreground">
-              {d.paidToday} lunas · {d.ordersToday} pesanan dibuat
+              {t("todaySummary", { paid: d.paidToday, created: d.ordersToday })}
             </p>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Omzet 7 hari</CardDescription>
+            <CardDescription>{t("revenueWeek")}</CardDescription>
             <CardTitle className="text-2xl">
               <Price min={d.revenue.week} />
             </CardTitle>
@@ -78,7 +79,7 @@ export default async function AdminHomePage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Omzet 30 hari</CardDescription>
+            <CardDescription>{t("revenueMonth")}</CardDescription>
             <CardTitle className="text-2xl">
               <Price min={d.revenue.month} />
             </CardTitle>
@@ -86,9 +87,9 @@ export default async function AdminHomePage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Stok menipis</CardDescription>
+            <CardDescription>{t("lowStock")}</CardDescription>
             <CardTitle className="text-2xl tabular-nums">{d.lowStock.length}</CardTitle>
-            <p className="text-xs text-muted-foreground">varian aktif ≤ 2 tersedia</p>
+            <p className="text-xs text-muted-foreground">{t("lowStockHint")}</p>
           </CardHeader>
         </Card>
       </div>
@@ -96,8 +97,8 @@ export default async function AdminHomePage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {queues.map((q) => (
           <Link
-            key={q.href}
-            href={q.href}
+            key={q.status}
+            href={`/admin/orders?status=${q.status}`}
             className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Card
@@ -113,7 +114,7 @@ export default async function AdminHomePage() {
                     className={q.urgent ? "size-4 text-destructive" : "size-4"}
                     aria-hidden="true"
                   />
-                  {q.label}
+                  {t(`queues.${q.status}`)}
                 </CardDescription>
                 <CardTitle className="text-3xl tabular-nums">{q.value}</CardTitle>
               </CardHeader>
@@ -125,7 +126,7 @@ export default async function AdminHomePage() {
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_22rem]">
         <Card>
           <CardHeader>
-            <CardTitle>Omzet harian · 30 hari</CardTitle>
+            <CardTitle>{t("dailyRevenue")}</CardTitle>
           </CardHeader>
           <CardContent>
             <SalesChart data={d.daily} />
@@ -134,11 +135,11 @@ export default async function AdminHomePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Stok menipis</CardTitle>
+            <CardTitle>{t("lowStock")}</CardTitle>
           </CardHeader>
           <CardContent>
             {d.lowStock.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Semua stok aman.</p>
+              <p className="text-sm text-muted-foreground">{t("stockSafe")}</p>
             ) : (
               <ul className="divide-y text-sm">
                 {d.lowStock.map((s) => (
@@ -157,7 +158,7 @@ export default async function AdminHomePage() {
                           : "shrink-0 text-xs tabular-nums"
                       }
                     >
-                      {s.available === 0 ? "Habis" : `Sisa ${s.available}`}
+                      {s.available === 0 ? t("soldOut") : t("remaining", { count: s.available })}
                     </span>
                   </li>
                 ))}
@@ -169,12 +170,13 @@ export default async function AdminHomePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Job terjadwal</CardTitle>
+          <CardTitle>{t("cron.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="divide-y text-sm">
             {d.cron.map((job) => {
               const failing = job.lastStatus === "failed" || job.failures24h > 0;
+              const status = CRON_STATUSES.find((s) => s === job.lastStatus);
               return (
                 <li
                   key={job.name}
@@ -183,11 +185,11 @@ export default async function AdminHomePage() {
                   <span className="font-mono text-xs">{job.name}</span>
                   <span className={failing ? "text-destructive" : "text-muted-foreground"}>
                     {!job.active
-                      ? "Nonaktif"
+                      ? t("cron.inactive")
                       : job.lastRunAt
-                        ? `${job.lastStatus === "succeeded" ? "Berhasil" : (job.lastStatus ?? "—")} · ${formatDateTime(job.lastRunAt)}`
-                        : "Belum pernah jalan"}
-                    {job.failures24h > 0 && ` · ${job.failures24h} gagal (24 jam)`}
+                        ? `${status ? t(`cron.status.${status}`) : (job.lastStatus ?? "—")} · ${formatDateTime(job.lastRunAt, locale)}`
+                        : t("cron.neverRan")}
+                    {job.failures24h > 0 && ` · ${t("cron.failures", { count: job.failures24h })}`}
                   </span>
                 </li>
               );
@@ -198,15 +200,15 @@ export default async function AdminHomePage() {
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Pesanan terbaru</h2>
+          <h2 className="text-lg font-semibold">{t("recentOrders")}</h2>
           <Link href="/admin/orders" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Lihat semua
+            {t("viewAll")}
           </Link>
         </div>
         {recent.rows.length > 0 ? (
           <AdminOrderTable rows={recent.rows.slice(0, 5)} />
         ) : (
-          <p className="text-sm text-muted-foreground">Belum ada pesanan.</p>
+          <p className="text-sm text-muted-foreground">{t("noOrders")}</p>
         )}
       </div>
     </div>

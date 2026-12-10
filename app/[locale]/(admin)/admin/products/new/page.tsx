@@ -1,20 +1,27 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { AdminPageHeader } from "@/features/admin";
 import { ProductForm } from "@/features/admin/products/components/product-form";
 import { listCategoryOptions } from "@/features/admin/products/queries";
 
-export const metadata: Metadata = { title: "Tambah produk · Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Admin.products");
+  return { title: t("add") };
+}
 
 export default async function NewProductPage() {
-  const categories = await listCategoryOptions();
+  const [categories, t] = await Promise.all([
+    listCategoryOptions(),
+    getTranslations("Admin.products"),
+  ]);
   return (
     <div className="space-y-6">
       <AdminPageHeader
         backHref="/admin/products"
-        backLabel="Kembali ke daftar produk"
-        title="Tambah produk"
-        description="Isi informasi, foto, pengemasan, dan varian produk."
+        backLabel={t("backToList")}
+        title={t("add")}
+        description={t("newDescription")}
       />
       <ProductForm productId={null} categories={categories} />
     </div>

@@ -27,6 +27,7 @@ import {
   Undo2Icon,
   FilmIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
@@ -75,14 +76,8 @@ export function RichTextEditor(props: RichTextEditorProps) {
   return <TiptapEditor {...props} />;
 }
 
-function TiptapEditor({
-  value,
-  onChange,
-  id,
-  invalid,
-  label = "Deskripsi produk",
-  placeholder = "Tulis deskripsi: keunggulan, spesifikasi (pakai tabel), isi paket…",
-}: RichTextEditorProps) {
+function TiptapEditor({ value, onChange, id, invalid, label, placeholder }: RichTextEditorProps) {
+  const t = useTranslations("Admin.editor");
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -101,13 +96,13 @@ function TiptapEditor({
       Image.configure({ inline: false }),
       TableKit.configure({ table: { resizable: false } }),
       Youtube.configure({ nocookie: true, controls: true, width: 640, height: 360 }),
-      Placeholder.configure({ placeholder }),
+      Placeholder.configure({ placeholder: placeholder ?? t("placeholder") }),
     ],
     content: value ?? undefined,
     editorProps: {
       attributes: {
         ...(id ? { id } : {}),
-        "aria-label": label,
+        "aria-label": label ?? t("label"),
         class: cn(richTextClassName, "min-h-48 px-3 py-2 outline-none"),
       },
     },
@@ -130,6 +125,8 @@ function TiptapEditor({
 }
 
 function Toolbar({ editor }: { editor: Editor }) {
+  const t = useTranslations("Admin.editor");
+  const tv = useTranslations("Validation");
   const [uploading, setUploading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const state = useEditorState({
@@ -155,23 +152,23 @@ function Toolbar({ editor }: { editor: Editor }) {
 
   function setLink() {
     const current = editor.getAttributes("link").href as string | undefined;
-    const input = window.prompt("URL link (kosongkan untuk menghapus)", current ?? "https://");
+    const input = window.prompt(t("linkPrompt"), current ?? "https://");
     if (input === null) return;
     if (input.trim() === "") return void chain().extendMarkRange("link").unsetLink().run();
     const href = safeHref(input);
-    if (!href) return void toast.error("Link harus diawali https://, http://, atau mailto:");
+    if (!href) return void toast.error(t("linkInvalid"));
     chain().extendMarkRange("link").setLink({ href }).run();
   }
 
   function addYoutube() {
-    const input = window.prompt("Tempel link video YouTube");
+    const input = window.prompt(t("youtubePrompt"));
     if (!input) return;
-    if (!youtubeId(input)) return void toast.error("Link YouTube tidak dikenali.");
+    if (!youtubeId(input)) return void toast.error(t("youtubeInvalid"));
     chain().setYoutubeVideo({ src: input }).run();
   }
 
   async function uploadImage(file: File) {
-    const invalid = validateImageFile(file);
+    const invalid = validateImageFile(file, tv);
     if (invalid) return void toast.error(invalid);
     setUploading(true);
     try {
@@ -186,7 +183,7 @@ function Toolbar({ editor }: { editor: Editor }) {
         .setImage({ src: productImageUrl(path), alt: file.name.replace(/\.\w+$/, "") })
         .run();
     } catch {
-      toast.error("Gagal mengunggah gambar.");
+      toast.error(t("imageUploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -195,66 +192,82 @@ function Toolbar({ editor }: { editor: Editor }) {
   return (
     <div
       role="toolbar"
-      aria-label="Format deskripsi"
+      aria-label={t("toolbar")}
       className="flex flex-wrap items-center gap-0.5 border-b bg-muted/40 p-1"
     >
       <Tool
-        label="Heading 2"
+        label={t("tools.heading2")}
         active={state.h2}
         onClick={() => chain().toggleHeading({ level: 2 }).run()}
       >
         <Heading2Icon />
       </Tool>
       <Tool
-        label="Heading 3"
+        label={t("tools.heading3")}
         active={state.h3}
         onClick={() => chain().toggleHeading({ level: 3 }).run()}
       >
         <Heading3Icon />
       </Tool>
       <Divider />
-      <Tool label="Tebal" active={state.bold} onClick={() => chain().toggleBold().run()}>
+      <Tool label={t("tools.bold")} active={state.bold} onClick={() => chain().toggleBold().run()}>
         <BoldIcon />
       </Tool>
-      <Tool label="Miring" active={state.italic} onClick={() => chain().toggleItalic().run()}>
+      <Tool
+        label={t("tools.italic")}
+        active={state.italic}
+        onClick={() => chain().toggleItalic().run()}
+      >
         <ItalicIcon />
       </Tool>
       <Tool
-        label="Garis bawah"
+        label={t("tools.underline")}
         active={state.underline}
         onClick={() => chain().toggleUnderline().run()}
       >
         <UnderlineIcon />
       </Tool>
-      <Tool label="Coret" active={state.strike} onClick={() => chain().toggleStrike().run()}>
+      <Tool
+        label={t("tools.strike")}
+        active={state.strike}
+        onClick={() => chain().toggleStrike().run()}
+      >
         <StrikethroughIcon />
       </Tool>
-      <Tool label="Link" active={state.link} onClick={setLink}>
+      <Tool label={t("tools.link")} active={state.link} onClick={setLink}>
         <LinkIcon />
       </Tool>
       <Divider />
       <Tool
-        label="Daftar poin"
+        label={t("tools.bulletList")}
         active={state.bullet}
         onClick={() => chain().toggleBulletList().run()}
       >
         <ListIcon />
       </Tool>
       <Tool
-        label="Daftar nomor"
+        label={t("tools.orderedList")}
         active={state.ordered}
         onClick={() => chain().toggleOrderedList().run()}
       >
         <ListOrderedIcon />
       </Tool>
-      <Tool label="Kutipan" active={state.quote} onClick={() => chain().toggleBlockquote().run()}>
+      <Tool
+        label={t("tools.quote")}
+        active={state.quote}
+        onClick={() => chain().toggleBlockquote().run()}
+      >
         <QuoteIcon />
       </Tool>
-      <Tool label="Garis pemisah" onClick={() => chain().setHorizontalRule().run()}>
+      <Tool label={t("tools.divider")} onClick={() => chain().setHorizontalRule().run()}>
         <MinusIcon />
       </Tool>
       <Divider />
-      <Tool label="Sisipkan gambar" disabled={uploading} onClick={() => fileInput.current?.click()}>
+      <Tool
+        label={t("tools.image")}
+        disabled={uploading}
+        onClick={() => fileInput.current?.click()}
+      >
         {uploading ? <Spinner /> : <ImageIcon />}
       </Tool>
       <input
@@ -270,39 +283,47 @@ function Toolbar({ editor }: { editor: Editor }) {
         }}
       />
       <Tool
-        label="Sisipkan tabel spesifikasi"
+        label={t("tools.table")}
         onClick={() => chain().insertTable({ rows: 4, cols: 2, withHeaderRow: false }).run()}
       >
         <TableIcon />
       </Tool>
-      <Tool label="Sisipkan video YouTube" onClick={addYoutube}>
+      <Tool label={t("tools.youtube")} onClick={addYoutube}>
         <FilmIcon />
       </Tool>
       {state.table && (
         <>
           <Divider />
-          <Tool label="Tambah baris" onClick={() => chain().addRowAfter().run()}>
+          <Tool label={t("tools.addRow")} onClick={() => chain().addRowAfter().run()}>
             <Rows3Icon />
           </Tool>
-          <Tool label="Tambah kolom" onClick={() => chain().addColumnAfter().run()}>
+          <Tool label={t("tools.addColumn")} onClick={() => chain().addColumnAfter().run()}>
             <Columns3Icon />
           </Tool>
-          <Tool label="Hapus baris" onClick={() => chain().deleteRow().run()}>
-            <span className="text-[10px] font-semibold">−B</span>
+          <Tool label={t("tools.deleteRow")} onClick={() => chain().deleteRow().run()}>
+            <span className="text-[10px] font-semibold">{t("tools.deleteRowShort")}</span>
           </Tool>
-          <Tool label="Hapus kolom" onClick={() => chain().deleteColumn().run()}>
-            <span className="text-[10px] font-semibold">−K</span>
+          <Tool label={t("tools.deleteColumn")} onClick={() => chain().deleteColumn().run()}>
+            <span className="text-[10px] font-semibold">{t("tools.deleteColumnShort")}</span>
           </Tool>
-          <Tool label="Hapus tabel" onClick={() => chain().deleteTable().run()}>
+          <Tool label={t("tools.deleteTable")} onClick={() => chain().deleteTable().run()}>
             <Trash2Icon />
           </Tool>
         </>
       )}
       <div className="ml-auto flex">
-        <Tool label="Urungkan" disabled={!state.canUndo} onClick={() => chain().undo().run()}>
+        <Tool
+          label={t("tools.undo")}
+          disabled={!state.canUndo}
+          onClick={() => chain().undo().run()}
+        >
           <Undo2Icon />
         </Tool>
-        <Tool label="Ulangi" disabled={!state.canRedo} onClick={() => chain().redo().run()}>
+        <Tool
+          label={t("tools.redo")}
+          disabled={!state.canRedo}
+          onClick={() => chain().redo().run()}
+        >
           <Redo2Icon />
         </Tool>
       </div>

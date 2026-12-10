@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +12,7 @@ const REFRESH_MS = 60_000;
  * periodically. Hidden when 0.
  */
 export function UnansweredCommentsBadge() {
+  const t = useTranslations("Admin.nav");
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export function UnansweredCommentsBadge() {
   return (
     <span
       className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-medium text-white tabular-nums"
-      aria-label={`${count} pertanyaan belum dijawab`}
+      aria-label={t("unansweredComments", { count })}
     >
       {count > 99 ? "99+" : count}
     </span>

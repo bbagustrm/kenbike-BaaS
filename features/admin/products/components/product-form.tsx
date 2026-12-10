@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { type Control, FormProvider, type UseFormReturn, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -64,6 +65,10 @@ type ProductFormProps = {
 
 export function ProductForm({ productId, initial, categories }: ProductFormProps) {
   const router = useRouter();
+  const t = useTranslations("Admin.products");
+  const tCommon = useTranslations("Common");
+  const tv = useTranslations("Validation");
+  const schema = useMemo(() => productFormSchema(tv), [tv]);
   const [pending, startTransition] = useTransition();
   const [formError, setFormError] = useState<ActionState | null>(null);
   // New-product photos stay in the browser and upload after the product is created.
@@ -72,7 +77,7 @@ export function ProductForm({ productId, initial, categories }: ProductFormProps
   const [slugEdited, setSlugEdited] = useState(Boolean(productId));
 
   const form = useForm<ProductFormValues>({
-    resolver: zodResolver(productFormSchema),
+    resolver: zodResolver(schema),
     defaultValues: initial ?? EMPTY,
     mode: "onTouched",
   });
@@ -85,7 +90,7 @@ export function ProductForm({ productId, initial, categories }: ProductFormProps
       const result = await saveProduct(productId, values);
       if (result.status === "error" && !result.productId) {
         setFormError(result);
-        toast.error(result.message ?? "Gagal menyimpan produk.");
+        toast.error(result.message ?? t("form.saveFailed"));
         return;
       }
       if (result.status === "error") toast.error(result.message);
@@ -113,9 +118,10 @@ export function ProductForm({ productId, initial, categories }: ProductFormProps
               ? (result.variantIds?.[skuByKey.get(img.variantKey) ?? ""] ?? null)
               : null,
           })),
+          tv,
         );
         if (upload.status === "error") {
-          toast.error(`Produk dibuat, tetapi foto gagal diunggah: ${upload.message}`);
+          toast.error(t("form.photosUploadFailed", { reason: upload.message ?? "" }));
         }
       }
       // The page stays alive in the router cache (Activity); reset it so the next
@@ -139,21 +145,18 @@ export function ProductForm({ productId, initial, categories }: ProductFormProps
         />
 
         {!productId && (
-          <FormSection
-            title="Foto"
-            description="Atur foto produk dan foto khusus varian (mis. per warna)."
-          >
+          <FormSection title={t("photos")} description={t("photosDescription")}>
             <PendingImages images={newImages} onChange={setNewImages} variants={variantChoices} />
           </FormSection>
         )}
 
         <PackagingSection />
 
-        <FormSection title="Opsi varian" description="Maksimal 3 opsi, mis. Warna dan Ukuran.">
+        <FormSection title={t("form.optionsTitle")} description={t("form.optionsDescription")}>
           <OptionsEditor />
         </FormSection>
 
-        <FormSection title="Varian" description="Dibuat otomatis dari kombinasi opsi.">
+        <FormSection title={t("form.variantsTitle")} description={t("form.variantsDescription")}>
           <VariantMatrix />
         </FormSection>
 
@@ -161,11 +164,11 @@ export function ProductForm({ productId, initial, categories }: ProductFormProps
 
         <div className="sticky bottom-0 -mx-4 flex justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
           <Button type="button" variant="outline" onClick={() => router.push("/admin/products")}>
-            Batal
+            {tCommon("cancel")}
           </Button>
           <Button type="submit" disabled={pending}>
             {pending && <Spinner />}
-            {productId ? "Simpan perubahan" : "Buat produk"}
+            {productId ? t("form.saveChanges") : t("form.create")}
           </Button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -90,19 +91,7 @@ function renderNode(node: DocNode, key: number): ReactNode {
         />
       );
     case "youtube":
-      return (
-        <div key={key} className="my-3 aspect-video w-full overflow-hidden rounded-lg bg-muted">
-          <iframe
-            src={String(node.attrs?.src)}
-            title="Video produk"
-            className="size-full"
-            loading="lazy"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        </div>
-      );
+      return <YoutubeEmbed key={key} src={String(node.attrs?.src)} />;
     case "table":
       return (
         // Wide tables scroll horizontally on phones.
@@ -138,6 +127,24 @@ function renderNode(node: DocNode, key: number): ReactNode {
  * Renders an ALREADY sanitized description (sanitizeDoc). No dangerouslySetInnerHTML:
  * each node maps to a React element.
  */
+/** A component (renderNode is a plain function) so the iframe title can be translated. */
+function YoutubeEmbed({ src }: { src: string }) {
+  const t = useTranslations("Product");
+  return (
+    <div className="my-3 aspect-video w-full overflow-hidden rounded-lg bg-muted">
+      <iframe
+        src={src}
+        title={t("video")}
+        className="size-full"
+        loading="lazy"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    </div>
+  );
+}
+
 export function RichTextView({ doc, className }: { doc: DocNode; className?: string }) {
   return <div className={cn(richTextClassName, className)}>{doc.content?.map(renderNode)}</div>;
 }

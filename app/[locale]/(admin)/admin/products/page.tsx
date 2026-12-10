@@ -1,12 +1,13 @@
 import { PlusIcon, SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
+import { getTranslations } from "next-intl/server";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { AdminPageHeader } from "@/features/admin";
+import { AdminPageHeader, AdminPagination } from "@/features/admin";
 import { ProductTable } from "@/features/admin/products/components/product-table";
 import {
   type AdminProductListParams,
@@ -16,7 +17,10 @@ import {
 import { Link } from "@/i18n/navigation";
 import { firstParam } from "@/lib/search";
 
-export const metadata: Metadata = { title: "Produk · Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Admin.products");
+  return { title: t("title") };
+}
 
 export default async function AdminProductsPage({
   searchParams,
@@ -30,9 +34,11 @@ export default async function AdminProductsPage({
     page: Math.max(1, Math.min(500, Number.parseInt(firstParam(raw.page) ?? "1", 10) || 1)),
   };
 
-  const [{ rows, total, pageCount }, categories] = await Promise.all([
+  const [{ rows, total, pageCount }, categories, t, tAdmin] = await Promise.all([
     listAdminProducts(params),
     listCategoryOptions(),
+    getTranslations("Admin.products"),
+    getTranslations("Admin"),
   ]);
 
   const pageHref = (page: number) => {
@@ -48,12 +54,12 @@ export default async function AdminProductsPage({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Produk"
-        description={`${total} produk`}
+        title={t("title")}
+        description={t("count", { count: total })}
         actions={
           <Link href="/admin/products/new" className={buttonVariants()}>
             <PlusIcon />
-            Tambah produk
+            {t("add")}
           </Link>
         }
       />
@@ -64,27 +70,31 @@ export default async function AdminProductsPage({
           <Input
             name="q"
             type="search"
-            placeholder="Cari nama produk…"
-            aria-label="Cari produk"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchLabel")}
             defaultValue={params.q}
             className="pl-8"
           />
         </div>
-        <NativeSelect name="category" defaultValue={params.category ?? ""} aria-label="Kategori">
-          <NativeSelectOption value="">Semua kategori</NativeSelectOption>
+        <NativeSelect
+          name="category"
+          defaultValue={params.category ?? ""}
+          aria-label={t("category")}
+        >
+          <NativeSelectOption value="">{t("allCategories")}</NativeSelectOption>
           {categories.map((c) => (
             <NativeSelectOption key={c.id} value={c.id}>
               {c.label}
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <NativeSelect name="status" defaultValue={params.status ?? ""} aria-label="Status">
-          <NativeSelectOption value="">Semua status</NativeSelectOption>
-          <NativeSelectOption value="active">Aktif</NativeSelectOption>
-          <NativeSelectOption value="inactive">Nonaktif</NativeSelectOption>
+        <NativeSelect name="status" defaultValue={params.status ?? ""} aria-label={t("status")}>
+          <NativeSelectOption value="">{t("allStatuses")}</NativeSelectOption>
+          <NativeSelectOption value="active">{tAdmin("active")}</NativeSelectOption>
+          <NativeSelectOption value="inactive">{tAdmin("inactive")}</NativeSelectOption>
         </NativeSelect>
         <Button type="submit" variant="outline">
-          Filter
+          {tAdmin("filter")}
         </Button>
       </Form>
 
@@ -93,37 +103,13 @@ export default async function AdminProductsPage({
       ) : (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyTitle>Belum ada produk yang cocok</EmptyTitle>
-            <EmptyDescription>Ubah filter atau tambahkan produk baru.</EmptyDescription>
+            <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+            <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}
 
-      {pageCount > 1 && (
-        <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            Halaman {params.page} dari {pageCount}
-          </span>
-          <div className="flex gap-2">
-            {params.page > 1 && (
-              <Link
-                href={pageHref(params.page - 1)}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Sebelumnya
-              </Link>
-            )}
-            {params.page < pageCount && (
-              <Link
-                href={pageHref(params.page + 1)}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Berikutnya
-              </Link>
-            )}
-          </div>
-        </nav>
-      )}
+      <AdminPagination page={params.page} pageCount={pageCount} href={pageHref} />
     </div>
   );
 }

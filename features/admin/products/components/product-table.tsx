@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDownIcon, ChevronRightIcon, PencilIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Fragment, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -28,6 +29,8 @@ import { VariantStockRows } from "./variant-stock-rows";
 const COLUMN_COUNT = 9;
 
 export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
+  const t = useTranslations("Admin.products");
+  const tAdmin = useTranslations("Admin");
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const toggle = (id: string) =>
     setExpanded((prev) => {
@@ -53,9 +56,9 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
     <div className="space-y-3">
       {selectedRows.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2">
-          <span className="text-sm">{selectedRows.length} produk dipilih</span>
+          <span className="text-sm">{t("table.selected", { count: selectedRows.length })}</span>
           <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
-            Batal pilih
+            {t("table.clearSelection")}
           </Button>
           <div className="ml-auto">
             <DeleteProductsButton
@@ -72,7 +75,7 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
             <TableRow>
               <TableHead className="w-10">
                 <Checkbox
-                  aria-label="Pilih semua produk di halaman ini"
+                  aria-label={t("table.selectAll")}
                   checked={allSelected}
                   indeterminate={selectedRows.length > 0 && !allSelected}
                   onCheckedChange={(checked) =>
@@ -81,16 +84,16 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
                 />
               </TableHead>
               <TableHead className="w-14">
-                <span className="sr-only">Foto</span>
+                <span className="sr-only">{t("table.photo")}</span>
               </TableHead>
-              <TableHead>Produk</TableHead>
-              <TableHead>Kategori</TableHead>
-              <TableHead className="text-right">Harga</TableHead>
-              <TableHead className="text-right">Varian</TableHead>
-              <TableHead className="text-right">Stok tersedia</TableHead>
-              <TableHead>Aktif</TableHead>
+              <TableHead>{t("table.product")}</TableHead>
+              <TableHead>{t("table.category")}</TableHead>
+              <TableHead className="text-right">{t("table.price")}</TableHead>
+              <TableHead className="text-right">{t("table.variants")}</TableHead>
+              <TableHead className="text-right">{t("table.available")}</TableHead>
+              <TableHead>{t("table.active")}</TableHead>
               <TableHead className="w-20">
-                <span className="sr-only">Aksi</span>
+                <span className="sr-only">{tAdmin("actions")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -102,7 +105,7 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
                   <TableRow data-state={open || selected.has(row.id) ? "selected" : undefined}>
                     <TableCell>
                       <Checkbox
-                        aria-label={`Pilih ${row.name}`}
+                        aria-label={t("table.select", { name: row.name })}
                         checked={selected.has(row.id)}
                         onCheckedChange={(checked) => toggleSelected(row.id, checked)}
                       />
@@ -141,7 +144,7 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
                       <span className="tabular-nums">{row.stockAvailable}</span>
                       {row.lowStock && (
                         <Badge variant="destructive" className="ml-2">
-                          Menipis
+                          {t("lowStock")}
                         </Badge>
                       )}
                     </TableCell>
@@ -153,8 +156,8 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
                         <Link
                           href={`/admin/products/${row.id}`}
                           className={buttonVariants({ variant: "ghost", size: "icon" })}
-                          aria-label={`Ubah ${row.name}`}
-                          title="Ubah produk"
+                          aria-label={t("table.editLabel", { name: row.name })}
+                          title={t("editTitle")}
                         >
                           <PencilIcon />
                         </Link>
@@ -163,8 +166,12 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
                           size="icon"
                           aria-expanded={open}
                           aria-controls={`variants-${row.id}`}
-                          aria-label={`${open ? "Tutup" : "Lihat"} varian & stok ${row.name}`}
-                          title={open ? "Tutup varian" : "Lihat varian & ubah stok"}
+                          aria-label={
+                            open
+                              ? t("table.hideVariants", { name: row.name })
+                              : t("table.showVariants", { name: row.name })
+                          }
+                          title={open ? t("table.hideVariantsTitle") : t("table.showVariantsTitle")}
                           onClick={() => toggle(row.id)}
                         >
                           {open ? <ChevronDownIcon /> : <ChevronRightIcon />}
@@ -190,12 +197,13 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
 }
 
 function ActiveSwitch({ id, name, active }: { id: string; name: string; active: boolean }) {
+  const t = useTranslations("Admin.products.table");
   const [pending, startTransition] = useTransition();
   return (
     <Switch
       checked={active}
       disabled={pending}
-      aria-label={`Tampilkan ${name} di toko`}
+      aria-label={t("showInStore", { name })}
       onCheckedChange={(checked) =>
         startTransition(async () => {
           const result = await setProductActive(id, checked);

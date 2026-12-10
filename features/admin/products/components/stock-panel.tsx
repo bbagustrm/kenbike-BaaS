@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -32,19 +33,21 @@ import { LOW_STOCK_THRESHOLD } from "../constants";
 import type { AdminVariantStock } from "../queries";
 
 export function StockPanel({ stock }: { stock: AdminVariantStock[] }) {
+  const t = useTranslations("Admin.products");
+  const tAdmin = useTranslations("Admin");
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Varian</TableHead>
+              <TableHead>{t("variants.variant")}</TableHead>
               <TableHead>SKU</TableHead>
-              <TableHead className="text-right">Fisik</TableHead>
-              <TableHead className="text-right">Dipesan</TableHead>
-              <TableHead className="text-right">Tersedia</TableHead>
+              <TableHead className="text-right">{t("variants.physical")}</TableHead>
+              <TableHead className="text-right">{t("variants.reserved")}</TableHead>
+              <TableHead className="text-right">{t("variants.available")}</TableHead>
               <TableHead className="w-28">
-                <span className="sr-only">Aksi</span>
+                <span className="sr-only">{tAdmin("actions")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -55,7 +58,7 @@ export function StockPanel({ stock }: { stock: AdminVariantStock[] }) {
                   {row.label}
                   {!row.isActive && (
                     <Badge variant="outline" className="ml-2">
-                      Nonaktif
+                      {tAdmin("inactive")}
                     </Badge>
                   )}
                 </TableCell>
@@ -66,7 +69,7 @@ export function StockPanel({ stock }: { stock: AdminVariantStock[] }) {
                   {row.available}
                   {row.isActive && row.available <= LOW_STOCK_THRESHOLD && (
                     <Badge variant="destructive" className="ml-2">
-                      {row.available === 0 ? "Habis" : "Menipis"}
+                      {row.available === 0 ? t("soldOut") : t("lowStock")}
                     </Badge>
                   )}
                 </TableCell>
@@ -79,14 +82,15 @@ export function StockPanel({ stock }: { stock: AdminVariantStock[] }) {
         </Table>
       </div>
       <p className="text-xs text-muted-foreground">
-        <strong>Dipesan</strong> = ditahan untuk pesanan yang belum dibayar (maks. 24 jam). Tersedia
-        = fisik − dipesan.
+        {t.rich("variants.panelHint", { b: (chunks) => <strong>{chunks}</strong> })}
       </p>
     </div>
   );
 }
 
 function AdjustStockDialog({ row }: { row: AdminVariantStock }) {
+  const t = useTranslations("Admin.products.adjust");
+  const tAdmin = useTranslations("Admin");
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"add" | "remove">("add");
   const [amount, setAmount] = useState("");
@@ -105,7 +109,7 @@ function AdjustStockDialog({ row }: { row: AdminVariantStock }) {
     e.preventDefault();
     const n = Number.parseInt(amount, 10);
     if (!Number.isFinite(n) || n <= 0) {
-      setErrors({ delta: ["Isi jumlah lebih dari 0"] });
+      setErrors({ delta: [t("amountInvalid")] });
       return;
     }
     startTransition(async () => {
@@ -133,12 +137,12 @@ function AdjustStockDialog({ row }: { row: AdminVariantStock }) {
         if (!next) reset();
       }}
     >
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>Sesuaikan</DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" size="sm" />}>{t("button")}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Sesuaikan stok</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            {row.label} · {row.sku} · stok fisik saat ini {row.quantity}
+            {t("description", { label: row.label, sku: row.sku, quantity: row.quantity })}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} noValidate>
@@ -147,13 +151,13 @@ function AdjustStockDialog({ row }: { row: AdminVariantStock }) {
               value={[mode]}
               onValueChange={(v) => v[0] && setMode(v[0] as "add" | "remove")}
               variant="outline"
-              aria-label="Jenis penyesuaian"
+              aria-label={t("type")}
             >
-              <ToggleGroupItem value="add">Tambah</ToggleGroupItem>
-              <ToggleGroupItem value="remove">Kurangi</ToggleGroupItem>
+              <ToggleGroupItem value="add">{t("add")}</ToggleGroupItem>
+              <ToggleGroupItem value="remove">{t("remove")}</ToggleGroupItem>
             </ToggleGroup>
             <Field data-invalid={errors.delta ? true : undefined}>
-              <FieldLabel htmlFor={`amount-${row.variantId}`}>Jumlah</FieldLabel>
+              <FieldLabel htmlFor={`amount-${row.variantId}`}>{t("amount")}</FieldLabel>
               <Input
                 id={`amount-${row.variantId}`}
                 type="number"
@@ -166,10 +170,10 @@ function AdjustStockDialog({ row }: { row: AdminVariantStock }) {
               <FieldError>{errors.delta?.[0]}</FieldError>
             </Field>
             <Field data-invalid={errors.reason ? true : undefined}>
-              <FieldLabel htmlFor={`reason-${row.variantId}`}>Alasan</FieldLabel>
+              <FieldLabel htmlFor={`reason-${row.variantId}`}>{t("reason")}</FieldLabel>
               <Input
                 id={`reason-${row.variantId}`}
-                placeholder="mis. Restock dari supplier, barang rusak"
+                placeholder={t("reasonPlaceholder")}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 aria-invalid={errors.reason ? true : undefined}
@@ -179,7 +183,7 @@ function AdjustStockDialog({ row }: { row: AdminVariantStock }) {
             <DialogFooter>
               <Button type="submit" disabled={pending}>
                 {pending && <Spinner />}
-                Simpan
+                {tAdmin("save")}
               </Button>
             </DialogFooter>
           </FieldGroup>

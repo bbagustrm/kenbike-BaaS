@@ -1,4 +1,5 @@
 import { ChevronLeftIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -9,7 +10,7 @@ export function AdminPageHeader({
   description,
   actions,
   backHref,
-  backLabel = "Kembali",
+  backLabel,
 }: {
   title: string;
   description?: string;
@@ -17,14 +18,16 @@ export function AdminPageHeader({
   backHref?: string;
   backLabel?: string;
 }) {
+  const t = useTranslations("Admin");
+  const back = backLabel ?? t("back");
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex items-start gap-2">
         {backHref && (
           <Link
             href={backHref}
-            aria-label={backLabel}
-            title={backLabel}
+            aria-label={back}
+            title={back}
             className={buttonVariants({
               variant: "ghost",
               size: "icon",

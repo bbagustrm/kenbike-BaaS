@@ -1,6 +1,7 @@
 "use client";
 
 import { Trash2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export function DeleteProductsButton({
   onDeleted,
   size = "default",
 }: DeleteProductsButtonProps) {
+  const t = useTranslations("Admin.products.delete");
   const router = useRouter();
   const count = products.length;
   const single = count === 1 ? products[0] : undefined;
@@ -33,19 +35,12 @@ export function DeleteProductsButton({
       triggerLabel={
         <>
           <Trash2Icon />
-          {redirectTo ? "Hapus produk" : `Hapus (${count})`}
+          {redirectTo ? t("button") : t("buttonCount", { count })}
         </>
       }
-      title={single ? `Hapus "${single.name}"?` : `Hapus ${count} produk?`}
-      description={
-        <>
-          Produk, varian, foto, dan komentarnya dihapus <strong>permanen</strong> dan tidak bisa
-          dikembalikan. Ulasan pembeli dan riwayat pesanan lama tetap tersimpan. Produk yang masih
-          ada di pesanan berjalan tidak bisa dihapus — nonaktifkan saja bila hanya ingin
-          menyembunyikannya.
-        </>
-      }
-      confirmLabel="Hapus permanen"
+      title={single ? t("titleOne", { name: single.name }) : t("titleMany", { count })}
+      description={t.rich("description", { b: (chunks) => <strong>{chunks}</strong> })}
+      confirmLabel={t("confirm")}
       destructive
       onConfirm={async () => {
         const result = await deleteProducts(

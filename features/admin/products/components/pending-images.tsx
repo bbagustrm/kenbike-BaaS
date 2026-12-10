@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeftIcon, ArrowRightIcon, ImagePlusIcon, XIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 
@@ -28,6 +29,8 @@ export function PendingImages({
   onChange: (images: PendingImage[]) => void;
   variants: { key: string; label: string }[];
 }) {
+  const t = useTranslations("Admin.products.images");
+  const tv = useTranslations("Validation");
   const inputRef = useRef<HTMLInputElement>(null);
   const previews = useMemo(() => images.map((img) => URL.createObjectURL(img.file)), [images]);
   useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews]);
@@ -36,13 +39,13 @@ export function PendingImages({
     if (!list) return;
     const accepted: PendingImage[] = [];
     for (const file of Array.from(list)) {
-      const error = validateImageFile(file);
+      const error = validateImageFile(file, tv);
       if (error) toast.error(error);
       else accepted.push({ file, alt: "", variantKey: null });
     }
     const next = [...images, ...accepted];
     if (next.length > MAX_FILES_PER_UPLOAD) {
-      toast.error(`Maksimal ${MAX_FILES_PER_UPLOAD} foto saat membuat produk.`);
+      toast.error(t("tooManyNew", { max: MAX_FILES_PER_UPLOAD }));
     }
     onChange(next.slice(0, MAX_FILES_PER_UPLOAD));
     if (inputRef.current) inputRef.current.value = "";
@@ -78,17 +81,16 @@ export function PendingImages({
           onClick={() => inputRef.current?.click()}
         >
           <ImagePlusIcon />
-          Pilih foto
+          {t("choose")}
         </Button>
         <p className="text-xs text-muted-foreground">
-          JPG, PNG, atau WebP, maks. 5 MB, hingga {MAX_FILES_PER_UPLOAD} foto per produk. Foto
-          pertama menjadi foto utama. Foto diunggah saat produk dibuat.
+          {t("pendingHint", { max: MAX_FILES_PER_UPLOAD })}
         </p>
       </div>
 
       {images.length === 0 ? (
         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          Belum ada foto. Produk ditampilkan dengan gambar placeholder.
+          {t("empty")}
         </p>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -100,22 +102,22 @@ export function PendingImages({
               <div className="relative aspect-square overflow-hidden rounded-md bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
                 <img src={previews[index]} alt="" className="size-full object-cover" />
-                {index === 0 && <Badge className="absolute top-2 left-2">Utama</Badge>}
+                {index === 0 && <Badge className="absolute top-2 left-2">{t("main")}</Badge>}
               </div>
               <Input
-                aria-label="Teks alternatif"
-                placeholder="Teks alternatif (deskripsi foto)"
+                aria-label={t("alt")}
+                placeholder={t("altPlaceholder")}
                 maxLength={200}
                 value={img.alt}
                 onChange={(e) => patch(index, { alt: e.target.value })}
               />
               {variants.length > 1 && (
                 <NativeSelect
-                  aria-label="Foto untuk varian"
+                  aria-label={t("variant")}
                   value={img.variantKey && variantKeys.has(img.variantKey) ? img.variantKey : ""}
                   onChange={(e) => patch(index, { variantKey: e.target.value || null })}
                 >
-                  <NativeSelectOption value="">Semua varian</NativeSelectOption>
+                  <NativeSelectOption value="">{t("allVariants")}</NativeSelectOption>
                   {variants.map((v) => (
                     <NativeSelectOption key={v.key} value={v.key}>
                       {v.label}
@@ -128,7 +130,7 @@ export function PendingImages({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Geser ke kiri"
+                  aria-label={t("moveLeft")}
                   disabled={index === 0}
                   onClick={() => move(index, -1)}
                 >
@@ -138,7 +140,7 @@ export function PendingImages({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Geser ke kanan"
+                  aria-label={t("moveRight")}
                   disabled={index === images.length - 1}
                   onClick={() => move(index, 1)}
                 >
@@ -149,7 +151,7 @@ export function PendingImages({
                   variant="ghost"
                   size="icon"
                   className="ml-auto"
-                  aria-label={`Batalkan ${img.file.name}`}
+                  aria-label={t("remove", { name: img.file.name })}
                   onClick={() => onChange(images.filter((_, i) => i !== index))}
                 >
                   <XIcon />

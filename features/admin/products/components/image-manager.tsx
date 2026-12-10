@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeftIcon, ArrowRightIcon, ImagePlusIcon, Trash2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -26,6 +27,9 @@ type ImageManagerProps = {
 };
 
 export function ImageManager({ productId, productName, images, variants }: ImageManagerProps) {
+  const t = useTranslations("Admin.products.images");
+  const tv = useTranslations("Validation");
+  const tAdmin = useTranslations("Admin");
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -34,12 +38,12 @@ export function ImageManager({ productId, productName, images, variants }: Image
   const upload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     if (files.length > remaining) {
-      toast.error(`Maksimal ${MAX_PRODUCT_IMAGES} foto per produk — sisa ${remaining} lagi.`);
+      toast.error(t("tooMany", { max: MAX_PRODUCT_IMAGES, remaining }));
       if (inputRef.current) inputRef.current.value = "";
       return;
     }
     setUploading(true);
-    const result = await uploadProductImages(productId, Array.from(files));
+    const result = await uploadProductImages(productId, Array.from(files), tv);
     setUploading(false);
     if (inputRef.current) inputRef.current.value = "";
     if (result.status === "error") toast.error(result.message);
@@ -82,18 +86,17 @@ export function ImageManager({ productId, productName, images, variants }: Image
           onClick={() => inputRef.current?.click()}
         >
           {uploading ? <Spinner /> : <ImagePlusIcon />}
-          {uploading ? "Mengunggah…" : "Unggah foto"}
+          {uploading ? t("uploading") : t("upload")}
         </Button>
         <p className="text-xs text-muted-foreground">
-          JPG, PNG, atau WebP, maks. 5 MB. {images.length}/{MAX_PRODUCT_IMAGES} foto. Foto pertama
-          menjadi foto utama.
+          {t("uploadHint", { count: images.length, max: MAX_PRODUCT_IMAGES })}
         </p>
         {pending && <Spinner className="ml-auto" />}
       </div>
 
       {images.length === 0 ? (
         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          Belum ada foto. Produk ditampilkan dengan gambar placeholder.
+          {t("empty")}
         </p>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -101,11 +104,11 @@ export function ImageManager({ productId, productName, images, variants }: Image
             <li key={img.id} className="space-y-2 rounded-lg border p-3">
               <div className="relative">
                 <ProductImage path={img.path} alt={img.alt ?? productName} sizes="300px" />
-                {index === 0 && <Badge className="absolute top-2 left-2">Utama</Badge>}
+                {index === 0 && <Badge className="absolute top-2 left-2">{t("main")}</Badge>}
               </div>
               <Input
-                aria-label="Teks alternatif"
-                placeholder="Teks alternatif (deskripsi foto)"
+                aria-label={t("alt")}
+                placeholder={t("altPlaceholder")}
                 defaultValue={img.alt ?? ""}
                 onBlur={(e) => {
                   const value = e.target.value.trim();
@@ -114,15 +117,14 @@ export function ImageManager({ productId, productName, images, variants }: Image
               />
               {variants.length > 1 && (
                 <NativeSelect
-                  aria-label="Foto untuk varian"
+                  aria-label={t("variant")}
                   defaultValue={img.variantId ?? ""}
                   onChange={(e) => update(img.id, { variantId: e.target.value || null })}
                 >
-                  <NativeSelectOption value="">Semua varian</NativeSelectOption>
+                  <NativeSelectOption value="">{t("allVariants")}</NativeSelectOption>
                   {variants.map((v) => (
                     <NativeSelectOption key={v.variantId} value={v.variantId}>
-                      {v.label}
-                      {v.isActive ? "" : " (nonaktif)"}
+                      {v.isActive ? v.label : t("variantInactive", { label: v.label })}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
@@ -132,7 +134,7 @@ export function ImageManager({ productId, productName, images, variants }: Image
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Geser ke kiri"
+                  aria-label={t("moveLeft")}
                   disabled={index === 0 || pending}
                   onClick={() => move(index, -1)}
                 >
@@ -142,7 +144,7 @@ export function ImageManager({ productId, productName, images, variants }: Image
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Geser ke kanan"
+                  aria-label={t("moveRight")}
                   disabled={index === images.length - 1 || pending}
                   onClick={() => move(index, 1)}
                 >
@@ -150,11 +152,11 @@ export function ImageManager({ productId, productName, images, variants }: Image
                 </Button>
                 <div className="ml-auto">
                   <ConfirmDialog
-                    trigger={<Button variant="ghost" size="icon" aria-label="Hapus foto" />}
+                    trigger={<Button variant="ghost" size="icon" aria-label={t("delete")} />}
                     triggerLabel={<Trash2Icon />}
-                    title="Hapus foto ini?"
-                    description="File akan dihapus dari penyimpanan dan tidak bisa dikembalikan."
-                    confirmLabel="Hapus"
+                    title={t("deleteTitle")}
+                    description={t("deleteDescription")}
+                    confirmLabel={tAdmin("delete")}
                     destructive
                     onConfirm={() => deleteProductImage(img.id)}
                   />
