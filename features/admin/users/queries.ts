@@ -25,7 +25,6 @@ export type AdminUser = {
   id: string;
   email: string;
   fullName: string | null;
-  phone: string | null;
   role: Role;
   createdAt: string;
   lastSignInAt: string | null;
@@ -48,7 +47,6 @@ export async function listAdminUsers(params: AdminUserParams) {
     id: u.id,
     email: u.email,
     fullName: u.full_name,
-    phone: u.phone,
     role: u.role,
     createdAt: u.created_at,
     lastSignInAt: u.last_sign_in_at,

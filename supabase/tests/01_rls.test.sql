@@ -56,6 +56,10 @@ select pg_temp.lives('customer: bisa mengubah nama sendiri',
   $$ update public.profiles set full_name = 'Nama Baru' where id = '00000000-0000-0000-0000-00000000000a' $$);
 select pg_temp.throws('customer: TIDAK bisa mengubah role sendiri',
   $$ update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000000a' $$, '42501');
+select pg_temp.lives('customer: bisa mengubah foto profil sendiri',
+  $$ update public.profiles set avatar_url = 'https://example.com/a.png' where id = '00000000-0000-0000-0000-00000000000a' $$);
+select pg_temp.throws('profiles: tidak ada kolom phone (nomor HP hanya di alamat)',
+  'select phone from public.profiles', '42703');
 select pg_temp.eq('customer: tidak melihat alamat customer lain', (select count(*) from public.addresses), 0::bigint);
 select pg_temp.lives('customer: bisa menambah alamat sendiri',
   $$ insert into public.addresses (profile_id, recipient_name, phone, address_line, city, province, postal_code)
