@@ -18,6 +18,7 @@ import {
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
+import { type Messages, useTranslations } from "next-intl";
 import { Suspense, useState } from "react";
 
 import {
@@ -42,54 +43,57 @@ import { UnreadBadge } from "@/features/chat/components/unread-badge";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
+type NavText = Messages["Admin"]["nav"];
 type BadgeKind = "messages" | "comments";
-type NavLink = { href: string; label: string; icon: LucideIcon; badge?: BadgeKind };
-type NavGroup = { label: string; icon: LucideIcon; items: NavLink[] };
+/** `label` is a key of Admin.nav.items / Admin.nav.groups. */
+type NavLink = { href: string; label: keyof NavText["items"]; icon: LucideIcon; badge?: BadgeKind };
+type NavGroup = { label: keyof NavText["groups"]; icon: LucideIcon; items: NavLink[] };
 
-const DASHBOARD: NavLink = { href: "/admin", label: "Dashboard", icon: LayoutDashboardIcon };
+const DASHBOARD = { href: "/admin", icon: LayoutDashboardIcon };
 
 /** Two levels: groups that expand into their pages. */
 const GROUPS: NavGroup[] = [
   {
-    label: "Penjualan",
+    label: "sales",
     icon: ShoppingBagIcon,
     items: [
-      { href: "/admin/orders", label: "Pesanan", icon: ReceiptTextIcon },
-      { href: "/admin/messages", label: "Pesan", icon: MessagesSquareIcon, badge: "messages" },
+      { href: "/admin/orders", label: "orders", icon: ReceiptTextIcon },
+      { href: "/admin/messages", label: "messages", icon: MessagesSquareIcon, badge: "messages" },
     ],
   },
   {
-    label: "Katalog",
+    label: "catalog",
     icon: TagsIcon,
     items: [
-      { href: "/admin/products", label: "Produk", icon: PackageIcon },
-      { href: "/admin/categories", label: "Kategori", icon: FolderTreeIcon },
+      { href: "/admin/products", label: "products", icon: PackageIcon },
+      { href: "/admin/categories", label: "categories", icon: FolderTreeIcon },
     ],
   },
   {
-    label: "Ulasan & tanya-jawab",
+    label: "feedback",
     icon: StarIcon,
     items: [
-      { href: "/admin/reviews", label: "Ulasan", icon: StarIcon },
+      { href: "/admin/reviews", label: "reviews", icon: StarIcon },
       {
         href: "/admin/comments",
-        label: "Komentar",
+        label: "comments",
         icon: MessageCircleQuestionIcon,
         badge: "comments",
       },
     ],
   },
   {
-    label: "Pengaturan",
+    label: "settings",
     icon: SlidersHorizontalIcon,
     items: [
-      { href: "/admin/users", label: "Pengguna", icon: UsersIcon },
-      { href: "/admin/settings", label: "Pengaturan toko", icon: SettingsIcon },
+      { href: "/admin/users", label: "users", icon: UsersIcon },
+      { href: "/admin/settings", label: "settings", icon: SettingsIcon },
     ],
   },
 ];
 
 export function AdminSidebar() {
+  const t = useTranslations("Admin.nav");
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -108,11 +112,11 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               render={<Link href="/" target="_blank" />}
-              tooltip="Lihat toko"
+              tooltip={t("viewStore")}
               variant="outline"
             >
               <StoreIcon />
-              <span>Lihat toko</span>
+              <span>{t("viewStore")}</span>
               <ExternalLinkIcon className="ml-auto group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -120,7 +124,7 @@ export function AdminSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Kelola</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("manage")}</SidebarGroupLabel>
           <SidebarGroupContent>
             {/* usePathname() is request data on dynamic routes, hence Suspense; the fallback
                 is the same menu without the active highlight (static shell). */}
@@ -140,6 +144,7 @@ function ActiveNavItems() {
 }
 
 function NavItems({ pathname }: { pathname: string | null }) {
+  const t = useTranslations("Admin.nav");
   const isActive = (href: string) =>
     pathname !== null &&
     (href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
@@ -150,10 +155,10 @@ function NavItems({ pathname }: { pathname: string | null }) {
         <SidebarMenuButton
           render={<Link href={DASHBOARD.href} />}
           isActive={isActive(DASHBOARD.href)}
-          tooltip={DASHBOARD.label}
+          tooltip={t("dashboard")}
         >
           <DASHBOARD.icon />
-          <span>{DASHBOARD.label}</span>
+          <span>{t("dashboard")}</span>
         </SidebarMenuButton>
       </SidebarMenuItem>
       {GROUPS.map((group) => (
@@ -178,6 +183,8 @@ function NavGroupItem({
   isActive: (href: string) => boolean;
   defaultOpen: boolean;
 }) {
+  const t = useTranslations("Admin.nav");
+  const label = t(`groups.${group.label}`);
   const { state, setOpen: setSidebarOpen } = useSidebar();
   const [open, setOpen] = useState(defaultOpen);
   const groupActive = group.items.some((i) => isActive(i.href));
@@ -188,7 +195,7 @@ function NavGroupItem({
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        tooltip={group.label}
+        tooltip={label}
         isActive={groupActive && !showChildren}
         aria-expanded={showChildren}
         onClick={() => {
@@ -201,7 +208,7 @@ function NavGroupItem({
         }}
       >
         <group.icon />
-        <span>{group.label}</span>
+        <span>{label}</span>
         <ChevronRightIcon
           className={cn("ml-auto transition-transform", showChildren && "rotate-90")}
           aria-hidden="true"
@@ -222,7 +229,7 @@ function NavGroupItem({
                 isActive={isActive(item.href)}
               >
                 <item.icon />
-                <span>{item.label}</span>
+                <span>{t(`items.${item.label}`)}</span>
                 {item.badge && (
                   <span className="ml-auto">
                     <NavBadge kind={item.badge} />

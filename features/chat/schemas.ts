@@ -103,14 +103,9 @@ export function toChatMessage(row: {
   };
 }
 
-/** Admin inbox filter (value = `?status=`). */
-export const INBOX_FILTERS = {
-  needs_reply: "Butuh balasan",
-  open: "Terbuka",
-  closed: "Selesai",
-  all: "Semua",
-} as const;
-export type InboxFilter = keyof typeof INBOX_FILTERS;
+/** Admin inbox filter (value = `?status=`); labels are Admin.messages.filters.<value>. */
+export const INBOX_FILTERS = ["needs_reply", "open", "closed", "all"] as const;
+export type InboxFilter = (typeof INBOX_FILTERS)[number];
 
-export const INBOX_KINDS = { general: "Umum", order: "Pesanan" } as const;
-export type InboxKind = keyof typeof INBOX_KINDS;
+export const INBOX_KINDS = ["general", "order"] as const;
+export type InboxKind = (typeof INBOX_KINDS)[number];

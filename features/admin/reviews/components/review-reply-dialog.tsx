@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageSquareReplyIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -31,6 +32,8 @@ export function ReviewReplyDialog({
   initial: string | null;
 }) {
   const id = useId();
+  const t = useTranslations("Admin.reviews.reply");
+  const tAdmin = useTranslations("Admin");
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -43,7 +46,7 @@ export function ReviewReplyDialog({
     >
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         <MessageSquareReplyIcon />
-        {initial ? "Ubah balasan" : "Balas"}
+        {initial ? t("edit") : t("trigger")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <form
@@ -61,25 +64,23 @@ export function ReviewReplyDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>Balas ulasan {reviewerName}</DialogTitle>
-            <DialogDescription>
-              Balasan tampil di bawah ulasan dengan badge Admin. Kosongkan untuk menghapus balasan.
-            </DialogDescription>
+            <DialogTitle>{t("title", { name: reviewerName })}</DialogTitle>
+            <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
           <Textarea
             id={`${id}-reply`}
             name="reply"
-            aria-label="Balasan"
+            aria-label={t("label")}
             rows={4}
             maxLength={MAX_REVIEW_LENGTH}
             defaultValue={initial ?? ""}
-            placeholder="Terima kasih kak, selamat gowes! 🚴"
+            placeholder={t("placeholder")}
             autoFocus
           />
           <DialogFooter>
             <Button type="submit" disabled={pending}>
               {pending && <Spinner />}
-              Simpan
+              {tAdmin("save")}
             </Button>
           </DialogFooter>
         </form>

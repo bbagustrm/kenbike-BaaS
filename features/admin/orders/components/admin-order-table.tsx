@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "next-intl";
+
 import { Price } from "@/components/shared/price";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,21 +15,23 @@ import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format";
 import { orderDisplayStatus } from "@/lib/order-status";
 
-import { ATTENTION } from "../attention";
 import type { AdminOrderRow } from "../queries";
 
 export function AdminOrderTable({ rows }: { rows: AdminOrderRow[] }) {
+  const t = useTranslations("Admin.orders");
+  const tAdmin = useTranslations("Admin");
+  const locale = useLocale();
   return (
     <div className="overflow-x-auto rounded-lg border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>No. pesanan</TableHead>
-            <TableHead>Pelanggan</TableHead>
-            <TableHead className="text-right">Total</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Kurir</TableHead>
-            <TableHead>Dibuat</TableHead>
+            <TableHead>{t("table.orderNumber")}</TableHead>
+            <TableHead>{t("table.customer")}</TableHead>
+            <TableHead className="text-right">{t("table.total")}</TableHead>
+            <TableHead>{tAdmin("status")}</TableHead>
+            <TableHead>{t("table.courier")}</TableHead>
+            <TableHead>{t("table.created")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -42,7 +46,7 @@ export function AdminOrderTable({ rows }: { rows: AdminOrderRow[] }) {
                 </Link>
                 {row.attentionReason && (
                   <Badge variant="destructive" className="ml-2">
-                    {ATTENTION[row.attentionReason].label}
+                    {t(`attention.${row.attentionReason}.label`)}
                   </Badge>
                 )}
               </TableCell>
@@ -55,7 +59,7 @@ export function AdminOrderTable({ rows }: { rows: AdminOrderRow[] }) {
               </TableCell>
               <TableCell className="text-sm whitespace-nowrap">{row.courier}</TableCell>
               <TableCell className="text-sm whitespace-nowrap text-muted-foreground">
-                {formatDateTime(row.createdAt)}
+                {formatDateTime(row.createdAt, locale)}
               </TableCell>
             </TableRow>
           ))}

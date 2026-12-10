@@ -1,6 +1,7 @@
 "use client";
 
 import { RefreshCwIcon, TruckIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ type OrderActionsProps = {
 
 /** Admin actions for one order; each is logged on the timeline. */
 export function OrderActions(props: OrderActionsProps) {
+  const t = useTranslations("Admin.orders.actions");
   const [pending, startTransition] = useTransition();
   const run = (action: (id: string) => Promise<ActionState>) =>
     startTransition(async () => {
@@ -33,21 +35,21 @@ export function OrderActions(props: OrderActionsProps) {
     <div className="flex flex-wrap gap-2">
       <Button variant="outline" size="sm" disabled={pending} onClick={() => run(syncOrderPayment)}>
         {pending ? <Spinner /> : <RefreshCwIcon />}
-        Cek status Midtrans
+        {t("syncPayment")}
       </Button>
       {props.canCreateShipment && (
         <Button size="sm" disabled={pending} onClick={() => run(retryShipment)}>
           <TruckIcon />
-          Buat pengiriman
+          {t("createShipment")}
         </Button>
       )}
       {props.hasAttention && (
         <ConfirmDialog
           trigger={<Button variant="outline" size="sm" disabled={pending} />}
-          triggerLabel="Selesaikan"
-          title="Tandai sudah ditangani?"
-          description="Tanda “perlu tindakan” dihapus dan dicatat di riwayat. Pastikan masalahnya sudah diselesaikan."
-          confirmLabel="Selesaikan"
+          triggerLabel={t("resolve")}
+          title={t("resolveTitle")}
+          description={t("resolveDescription")}
+          confirmLabel={t("resolve")}
           onConfirm={() => resolveAttention(props.orderId)}
         />
       )}

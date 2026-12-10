@@ -1,6 +1,7 @@
 "use client";
 
 import { ClockIcon, CopyIcon, PackageIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { RichTextEditor } from "@/features/rich-text/components/rich-text-editor";
@@ -61,6 +62,7 @@ export function ProductInfoSection({
   autoSlug: boolean;
   onSlugEdited: () => void;
 }) {
+  const t = useTranslations("Admin.products");
   const { control, register, setValue, formState } = useFormContext<ProductFormValues>();
   const slug = useWatch({ control, name: "slug" });
   // Tiptap reads its value only on mount, so a copied description needs a fresh editor.
@@ -68,11 +70,11 @@ export function ProductInfoSection({
   const errors = formState.errors;
 
   return (
-    <FormSection title="Informasi produk">
+    <FormSection title={t("form.info")}>
       <FieldGroup>
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <Field data-invalid={invalid(errors.name)}>
-            <FieldLabel htmlFor="name">Nama produk (Indonesia)</FieldLabel>
+            <FieldLabel htmlFor="name">{t("form.nameId")}</FieldLabel>
             <Input
               id="name"
               aria-invalid={invalid(errors.name)}
@@ -87,11 +89,9 @@ export function ProductInfoSection({
             <FieldError>{errors.name?.message}</FieldError>
           </Field>
           <Field data-invalid={invalid(errors.nameEn)}>
-            <FieldLabel htmlFor="nameEn">Nama produk (English)</FieldLabel>
+            <FieldLabel htmlFor="nameEn">{t("form.nameEn")}</FieldLabel>
             <Input id="nameEn" aria-invalid={invalid(errors.nameEn)} {...register("nameEn")} />
-            <FieldDescription>
-              Opsional. Jika kosong, halaman bahasa Inggris memakai nama Indonesia.
-            </FieldDescription>
+            <FieldDescription>{t("form.nameEnHint")}</FieldDescription>
             <FieldError>{errors.nameEn?.message}</FieldError>
           </Field>
         </div>
@@ -104,17 +104,17 @@ export function ProductInfoSection({
               aria-invalid={invalid(errors.slug)}
               {...register("slug", { onChange: onSlugEdited })}
             />
-            <FieldDescription>URL: /products/{slug || "…"}</FieldDescription>
+            <FieldDescription>{t("form.slugUrl", { slug: slug || "…" })}</FieldDescription>
             <FieldError>{errors.slug?.message}</FieldError>
           </Field>
           <Field data-invalid={invalid(errors.categoryId)}>
-            <FieldLabel htmlFor="categoryId">Kategori</FieldLabel>
+            <FieldLabel htmlFor="categoryId">{t("category")}</FieldLabel>
             <NativeSelect
               id="categoryId"
               aria-invalid={invalid(errors.categoryId)}
               {...register("categoryId")}
             >
-              <NativeSelectOption value="">Pilih kategori…</NativeSelectOption>
+              <NativeSelectOption value="">{t("form.chooseCategory")}</NativeSelectOption>
               {categories.map((c) => (
                 <NativeSelectOption key={c.id} value={c.id}>
                   {c.label}
@@ -125,28 +125,26 @@ export function ProductInfoSection({
           </Field>
         </div>
         <Field data-invalid={invalid(errors.descriptionDoc)}>
-          <FieldLabel htmlFor="description">Deskripsi (Indonesia)</FieldLabel>
+          <FieldLabel htmlFor="description">{t("form.descriptionId")}</FieldLabel>
           <Controller
             control={control}
             name="descriptionDoc"
             render={({ field }) => (
               <RichTextEditor
                 id="description"
-                label="Deskripsi produk (Indonesia)"
+                label={t("form.descriptionIdLabel")}
                 value={field.value}
                 onChange={field.onChange}
                 invalid={invalid(errors.descriptionDoc)}
               />
             )}
           />
-          <FieldDescription>
-            Gunakan heading & tabel untuk spesifikasi; gambar dan video YouTube bisa disisipkan.
-          </FieldDescription>
+          <FieldDescription>{t("form.descriptionHint")}</FieldDescription>
           <FieldError>{errors.descriptionDoc?.message}</FieldError>
         </Field>
         <Field data-invalid={invalid(errors.descriptionDocEn)}>
           <div className="flex min-h-8 items-center justify-between gap-2">
-            <FieldLabel htmlFor="descriptionEn">Deskripsi (English)</FieldLabel>
+            <FieldLabel htmlFor="descriptionEn">{t("form.descriptionEn")}</FieldLabel>
             <CopyDescriptionButton onCopied={() => setEnglishEditorKey((key) => key + 1)} />
           </div>
           <Controller
@@ -156,17 +154,15 @@ export function ProductInfoSection({
               <RichTextEditor
                 key={englishEditorKey}
                 id="descriptionEn"
-                label="Deskripsi produk (English)"
-                placeholder="Tulis deskripsi dalam bahasa Inggris…"
+                label={t("form.descriptionEnLabel")}
+                placeholder={t("form.descriptionEnPlaceholder")}
                 value={field.value}
                 onChange={field.onChange}
                 invalid={invalid(errors.descriptionDocEn)}
               />
             )}
           />
-          <FieldDescription>
-            Opsional. Jika kosong, halaman bahasa Inggris memakai deskripsi Indonesia.
-          </FieldDescription>
+          <FieldDescription>{t("form.descriptionEnHint")}</FieldDescription>
           <FieldError>{errors.descriptionDocEn?.message}</FieldError>
         </Field>
         <Field orientation="horizontal">
@@ -177,7 +173,7 @@ export function ProductInfoSection({
               <Switch id="isActive" checked={field.value} onCheckedChange={field.onChange} />
             )}
           />
-          <FieldLabel htmlFor="isActive">Tampilkan di toko</FieldLabel>
+          <FieldLabel htmlFor="isActive">{t("form.showInStore")}</FieldLabel>
         </Field>
       </FieldGroup>
     </FormSection>
@@ -189,6 +185,7 @@ export function ProductInfoSection({
  * only the text needs translating. Shown only while the English description is empty.
  */
 function CopyDescriptionButton({ onCopied }: { onCopied: () => void }) {
+  const t = useTranslations("Admin.products.form");
   const { control, setValue } = useFormContext<ProductFormValues>();
   const [indonesian, english] = useWatch({
     control,
@@ -207,37 +204,36 @@ function CopyDescriptionButton({ onCopied }: { onCopied: () => void }) {
       }}
     >
       <CopyIcon />
-      Salin dari Indonesia
+      {t("copyFromId")}
     </Button>
   );
 }
 
+/** `name` is both the form field and its label key in Admin.products.form. */
 const PACKAGE_FIELDS = [
-  { name: "weightGram", label: "Berat (gram)", step: 50 },
-  { name: "lengthCm", label: "Panjang (cm)", step: 1 },
-  { name: "widthCm", label: "Lebar (cm)", step: 1 },
-  { name: "heightCm", label: "Tinggi (cm)", step: 1 },
+  { name: "weightGram", step: 50 },
+  { name: "lengthCm", step: 1 },
+  { name: "widthCm", step: 1 },
+  { name: "heightCm", step: 1 },
 ] as const;
 
 export function PackagingSection() {
+  const t = useTranslations("Admin.products.form");
   const { register, formState } = useFormContext<ProductFormValues>();
   const errors = formState.errors;
 
   return (
     <FormSection
-      title="Pengemasan"
+      title={t("packaging")}
       icon={PackageIcon}
-      description={
-        <>
-          Berat dan ukuran paket <strong>setelah dikemas</strong>, berlaku untuk semua varian.
-          Dipakai kurir untuk menghitung ongkos kirim (berat volumetrik P × L × T).
-        </>
-      }
+      description={t.rich("packagingDescription", {
+        b: (chunks) => <strong>{chunks}</strong>,
+      })}
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {PACKAGE_FIELDS.map((f) => (
           <Field key={f.name} data-invalid={invalid(errors[f.name])}>
-            <FieldLabel htmlFor={f.name}>{f.label}</FieldLabel>
+            <FieldLabel htmlFor={f.name}>{t(f.name)}</FieldLabel>
             <Input
               id={f.name}
               type="number"
@@ -258,16 +254,13 @@ export function PackagingSection() {
 const numberOrNull = (v: unknown) => (v === "" || v === null ? null : Number(v));
 
 export function PreorderSection() {
+  const t = useTranslations("Admin.products.form");
   const { control, register, formState } = useFormContext<ProductFormValues>();
   const isPreorder = useWatch({ control, name: "isPreorder" });
   const errors = formState.errors;
 
   return (
-    <FormSection
-      title="Pre-order"
-      icon={ClockIcon}
-      description="Untuk barang yang perlu dipesan/dirakit dulu. Ditampilkan ke pembeli sebagai estimasi waktu pengiriman."
-    >
+    <FormSection title={t("preorder")} icon={ClockIcon} description={t("preorderDescription")}>
       <FieldGroup>
         <Field orientation="horizontal">
           <Controller
@@ -278,16 +271,13 @@ export function PreorderSection() {
             )}
           />
           <FieldContent>
-            <FieldLabel htmlFor="isPreorder">Jadikan produk pre-order</FieldLabel>
-            <FieldDescription>
-              Pembeli tetap membayar di muka dan stok tetap berkurang; bedanya pengiriman lebih lama
-              dari biasanya.
-            </FieldDescription>
+            <FieldLabel htmlFor="isPreorder">{t("isPreorder")}</FieldLabel>
+            <FieldDescription>{t("isPreorderHint")}</FieldDescription>
           </FieldContent>
         </Field>
         {isPreorder && (
           <Field data-invalid={invalid(errors.preorderDays)} className="max-w-xs">
-            <FieldLabel htmlFor="preorderDays">Estimasi siap dikirim (hari)</FieldLabel>
+            <FieldLabel htmlFor="preorderDays">{t("preorderDays")}</FieldLabel>
             <Input
               id="preorderDays"
               type="number"
@@ -296,9 +286,7 @@ export function PreorderSection() {
               aria-invalid={invalid(errors.preorderDays)}
               {...register("preorderDays", { setValueAs: numberOrNull })}
             />
-            <FieldDescription>
-              Ditampilkan ke pembeli, mis. &quot;Pre-order · dikirim ±14 hari&quot;.
-            </FieldDescription>
+            <FieldDescription>{t("preorderDaysHint")}</FieldDescription>
             <FieldError>{errors.preorderDays?.message}</FieldError>
           </Field>
         )}

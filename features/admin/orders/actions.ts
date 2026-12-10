@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { after } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { applyMidtransTransaction } from "@/features/fulfillment/midtrans";
@@ -10,13 +11,18 @@ import type { ActionState } from "@/lib/action-state";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { errorMessage, log } from "@/lib/log";
 import { getTransactionStatus } from "@/lib/midtrans/client";
+import { getValidationT, serverError } from "@/lib/server-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import type { ValidationT } from "@/lib/validation";
 
 import { assertAdminAction } from "../guard";
 
 const uuid = z.uuid();
-const INVALID: ActionState = { status: "error", message: "Pesanan tidak ditemukan." };
+
+async function orderNotFound(): Promise<ActionState> {
+  return { status: "error", message: await serverError("db.order_not_found") };
+}
 
 /** Logs an admin action on the order timeline (source = system, unique key per event). */
 async function recordEvent(orderId: string, type: "payment" | "shipping", value: string) {
@@ -34,23 +40,23 @@ async function recordEvent(orderId: string, type: "payment" | "shipping", value:
 async function guard(orderId: string): Promise<ActionState | null> {
   const denied = await assertAdminAction();
   if (denied) return denied;
-  return uuid.safeParse(orderId).success ? null : INVALID;
+  if (!uuid.safeParse(orderId).success) return orderNotFound();
+  return null;
 }
 
-const noteSchema = z
-  .string()
-  .trim()
-  .min(1, { error: "Catatan tidak boleh kosong" })
-  .max(2000, { error: "Catatan maksimal 2000 karakter" });
+const noteSchema = (t: ValidationT) =>
+  z
+    .string()
+    .trim()
+    .min(1, { error: t("noteRequired") })
+    .max(2000, { error: t("noteMax", { max: 2000 }) });
 
 /** Internal note: admin-only and immutable (audit trail). */
 export async function addInternalNote(orderId: string, note: string): Promise<ActionState> {
   const denied = await guard(orderId);
   if (denied) return denied;
-  const parsed = noteSchema.safeParse(note);
-  if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues[0]?.message ?? "Catatan tidak valid." };
-  }
+  const parsed = noteSchema(await getValidationT()).safeParse(note);
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]!.message };
 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -61,7 +67,8 @@ export async function addInternalNote(orderId: string, note: string): Promise<Ac
   if (error) return { status: "error", message: await dbErrorMessage(error) };
 
   refresh();
-  return { status: "success", message: "Catatan ditambahkan." };
+  const t = await getTranslations("Admin.orders.notes");
+  return { status: "success", message: t("added") };
 }
 
 /** Recreates the Biteship order (idempotent); the fix for shipment_create_failed. */
@@ -70,10 +77,11 @@ export async function retryShipment(orderId: string): Promise<ActionState> {
   if (denied) return denied;
   const result = await createShipmentForOrder(orderId);
   refresh();
-  if (!result.ok) return { status: "error", message: result.message };
+  const t = await getTranslations("Admin.orders");
+  if (!result.ok) return { status: "error", message: t(`shipmentErrors.${result.reason}`) };
   return {
     status: "success",
-    message: result.created ? "Pengiriman berhasil dibuat." : "Pengiriman sudah ada sebelumnya.",
+    message: result.created ? t("notices.shipmentCreated") : t("notices.shipmentExists"),
   };
 }
 
@@ -88,9 +96,9 @@ export async function resolveAttention(orderId: string): Promise<ActionState> {
     .select("attention_reason")
     .eq("id", orderId)
     .maybeSingle();
-  if (!order) return INVALID;
-  if (!order.attention_reason)
-    return { status: "success", message: "Tidak ada yang perlu ditangani." };
+  if (!order) return orderNotFound();
+  const t = await getTranslations("Admin.orders.notices");
+  if (!order.attention_reason) return { status: "success", message: t("nothingToResolve") };
 
   const { error } = await admin.from("orders").update({ attention_reason: null }).eq("id", orderId);
   if (error) return { status: "error", message: await dbErrorMessage(error) };
@@ -101,7 +109,7 @@ export async function resolveAttention(orderId: string): Promise<ActionState> {
   );
 
   refresh();
-  return { status: "success", message: "Tanda perlu tindakan dihapus." };
+  return { status: "success", message: t("resolved") };
 }
 
 /** Pulls the latest attempt's status from Midtrans (fallback for a missed webhook). */
@@ -116,11 +124,12 @@ export async function syncOrderPayment(orderId: string): Promise<ActionState> {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (!attempt) return { status: "error", message: "Order ini belum punya pembayaran." };
+  const t = await getTranslations("Admin.orders.notices");
+  if (!attempt) return { status: "error", message: t("noPayment") };
 
   try {
     const tx = await getTransactionStatus(attempt.gateway_order_id);
-    if (!tx) return { status: "success", message: "Pembeli belum memilih metode pembayaran." };
+    if (!tx) return { status: "success", message: t("noPaymentMethod") };
     const result = await applyMidtransTransaction(tx);
     if (result.outcome === "paid" && result.needsShipment) {
       after(() =>
@@ -133,15 +142,16 @@ export async function syncOrderPayment(orderId: string): Promise<ActionState> {
       );
     }
     refresh();
+    const txStatus = tx.transaction_status;
     return {
       status: "success",
       message:
         result.outcome === "duplicate"
-          ? `Status Midtrans: ${tx.transaction_status} (sudah tercatat).`
-          : `Status Midtrans: ${tx.transaction_status}.`,
+          ? t("paymentStatusRecorded", { status: txStatus })
+          : t("paymentStatus", { status: txStatus }),
     };
   } catch (error) {
     log("error", "payment.sync_failed", { orderId, message: errorMessage(error) });
-    return { status: "error", message: "Gagal menghubungi Midtrans." };
+    return { status: "error", message: t("syncFailed") };
   }
 }

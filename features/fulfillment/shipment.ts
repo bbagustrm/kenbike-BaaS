@@ -1,6 +1,6 @@
 import "server-only";
 
-import { BiteshipError, createOrder } from "@/lib/biteship/client";
+import { BiteshipError, type BiteshipFailure, createOrder } from "@/lib/biteship/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import type { Json } from "@/types/database.types";
@@ -19,8 +19,18 @@ type Snapshot = {
   note?: string | null;
 };
 
+/** Why no shipment was created; the admin action shows Admin.orders.shipmentErrors.<reason>. */
+type ShipmentFailure =
+  | "order_not_found"
+  | "not_paid"
+  | "out_of_stock"
+  | "store_address_missing"
+  | "destination_area_missing"
+  | "create_failed"
+  | BiteshipFailure;
+
 type ShipmentResult =
-  { ok: true; biteshipOrderId: string; created: boolean } | { ok: false; message: string };
+  { ok: true; biteshipOrderId: string; created: boolean } | { ok: false; reason: ShipmentFailure };
 
 /**
  * Creates the Biteship shipment for a paid order (docs/PRD.md §3.6 step 6).
@@ -52,20 +62,20 @@ export async function createShipmentForOrder(orderId: string): Promise<ShipmentR
   ]);
   if (error) throw new Error(`createShipmentForOrder(order): ${error.message}`);
   if (storeError) throw new Error(`createShipmentForOrder(store): ${storeError.message}`);
-  if (!order) return { ok: false, message: "Pesanan tidak ditemukan." };
-  if (order.payment_status !== "paid") return { ok: false, message: "Pesanan belum lunas." };
+  if (!order) return { ok: false, reason: "order_not_found" };
+  if (order.payment_status !== "paid") return { ok: false, reason: "not_paid" };
   if (order.attention_reason === "late_payment_out_of_stock") {
-    return { ok: false, message: "Stok tidak cukup untuk pesanan bayar-telat. Putuskan refund." };
+    return { ok: false, reason: "out_of_stock" };
   }
 
-  const fail = async (message: string): Promise<ShipmentResult> => {
+  const fail = async (reason: ShipmentFailure): Promise<ShipmentResult> => {
     await flagAttention(order.id, "shipment_create_failed");
-    return { ok: false, message };
+    return { ok: false, reason };
   };
-  if (!store) return fail("Alamat toko belum diatur.");
+  if (!store) return fail("store_address_missing");
 
   const destination = order.shipping_address_snapshot as unknown as Snapshot;
-  if (!destination?.biteship_area_id) return fail("Alamat tujuan tidak punya area Biteship.");
+  if (!destination?.biteship_area_id) return fail("destination_area_missing");
 
   const origin = {
     store_name: store.store_name,
@@ -144,9 +154,7 @@ export async function createShipmentForOrder(orderId: string): Promise<ShipmentR
       orderNumber: order.order_number,
       message: createError instanceof Error ? createError.message : String(createError),
     });
-    return fail(
-      createError instanceof BiteshipError ? createError.message : "Gagal membuat pengiriman.",
-    );
+    return fail(createError instanceof BiteshipError ? createError.reason : "create_failed");
   }
 
   const { error: updateError } = await admin

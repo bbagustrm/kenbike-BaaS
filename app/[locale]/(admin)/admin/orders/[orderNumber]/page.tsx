@@ -1,6 +1,7 @@
 import { AlertTriangleIcon, ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Price } from "@/components/shared/price";
 import { ProductImage } from "@/components/shared/product-image";
@@ -17,7 +18,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AdminPageHeader } from "@/features/admin";
-import { ATTENTION } from "@/features/admin/orders/attention";
 import { InternalNotes } from "@/features/admin/orders/components/internal-notes";
 import { OrderChatButton } from "@/features/chat";
 import { OrderActions } from "@/features/admin/orders/components/order-actions";
@@ -35,7 +35,10 @@ import { getRefund } from "@/features/refunds/queries";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { orderDisplayStatus } from "@/lib/order-status";
 
-export const metadata: Metadata = { title: "Detail pesanan · Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Admin.orders.detail");
+  return { title: t("metaTitle") };
+}
 
 export default async function AdminOrderPage({
   params,
@@ -43,7 +46,12 @@ export default async function AdminOrderPage({
   const { orderNumber } = await params;
   const order = await getAdminOrder(decodeURIComponent(orderNumber));
   if (!order) notFound();
-  const refund = await getRefund(order.id);
+  const [refund, t, tAdmin, locale] = await Promise.all([
+    getRefund(order.id),
+    getTranslations("Admin.orders"),
+    getTranslations("Admin"),
+    getLocale(),
+  ]);
 
   const status = orderDisplayStatus(order.paymentStatus, order.shippingStatus);
   const paid = order.paymentStatus === "paid";
@@ -57,17 +65,26 @@ export default async function AdminOrderPage({
     <div className="space-y-6">
       <AdminPageHeader
         backHref="/admin/orders"
-        backLabel="Kembali ke daftar pesanan"
+        backLabel={t("detail.backToList")}
         title={order.orderNumber}
-        description={`Dibuat ${formatDateTime(order.createdAt)}${order.paidAt ? ` · Dibayar ${formatDateTime(order.paidAt)}` : ""}`}
+        description={
+          t("detail.created", { date: formatDateTime(order.createdAt, locale) }) +
+          (order.paidAt
+            ? ` · ${t("detail.paid", { date: formatDateTime(order.paidAt, locale) })}`
+            : "")
+        }
         actions={<StatusBadge {...status} />}
       />
 
       {order.attentionReason && (
         <Alert variant="destructive">
           <AlertTriangleIcon />
-          <AlertTitle>Perlu tindakan: {ATTENTION[order.attentionReason].label}</AlertTitle>
-          <AlertDescription>{ATTENTION[order.attentionReason].guide}</AlertDescription>
+          <AlertTitle>
+            {t("detail.attentionTitle", {
+              label: t(`attention.${order.attentionReason}.label`),
+            })}
+          </AlertTitle>
+          <AlertDescription>{t(`attention.${order.attentionReason}.guide`)}</AlertDescription>
         </Alert>
       )}
 
@@ -109,7 +126,7 @@ export default async function AdminOrderPage({
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Barang</CardTitle>
+              <CardTitle>{t("detail.items")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <ul className="divide-y">
@@ -140,21 +157,21 @@ export default async function AdminOrderPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Pembayaran (Midtrans)</CardTitle>
+              <CardTitle>{t("detail.payments")}</CardTitle>
             </CardHeader>
             <CardContent>
               {order.payments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Belum ada percobaan pembayaran.</p>
+                <p className="text-sm text-muted-foreground">{t("detail.noPayments")}</p>
               ) : (
                 <div className="overflow-x-auto rounded-lg border">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>ID transaksi</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Metode</TableHead>
-                        <TableHead className="text-right">Nominal</TableHead>
-                        <TableHead>Dibuat</TableHead>
+                        <TableHead>{t("detail.transactionId")}</TableHead>
+                        <TableHead>{tAdmin("status")}</TableHead>
+                        <TableHead>{t("detail.method")}</TableHead>
+                        <TableHead className="text-right">{t("detail.amount")}</TableHead>
+                        <TableHead>{t("table.created")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -164,7 +181,9 @@ export default async function AdminOrderPage({
                             {p.gatewayOrderId}
                             {p.raw && (
                               <details className="mt-1">
-                                <summary className="text-muted-foreground">Respons mentah</summary>
+                                <summary className="text-muted-foreground">
+                                  {t("detail.rawResponse")}
+                                </summary>
                                 <pre className="mt-1 max-h-60 max-w-md overflow-auto rounded bg-muted p-2 text-[11px] whitespace-pre-wrap">
                                   {JSON.stringify(p.raw, null, 2)}
                                 </pre>
@@ -181,7 +200,7 @@ export default async function AdminOrderPage({
                             <Price min={p.amount} className="text-sm font-normal" />
                           </TableCell>
                           <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
-                            {formatDateTime(p.createdAt)}
+                            {formatDateTime(p.createdAt, locale)}
                           </TableCell>
                         </TableRow>
                       ))}
@@ -194,7 +213,7 @@ export default async function AdminOrderPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Riwayat lengkap</CardTitle>
+              <CardTitle>{t("detail.history")}</CardTitle>
             </CardHeader>
             <CardContent>
               <ol className="space-y-2 text-sm">
@@ -204,7 +223,7 @@ export default async function AdminOrderPage({
                     className="flex flex-wrap items-baseline gap-x-2 border-b pb-2 last:border-0"
                   >
                     <span className="w-36 shrink-0 text-xs text-muted-foreground">
-                      {formatDateTime(h.createdAt)}
+                      {formatDateTime(h.createdAt, locale)}
                     </span>
                     <Badge variant="outline">{h.source}</Badge>
                     <span className="text-muted-foreground">{h.type}</span>
@@ -229,7 +248,7 @@ export default async function AdminOrderPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Pelanggan</CardTitle>
+              <CardTitle>{t("table.customer")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
               <p className="font-medium">{order.customer.name ?? "—"}</p>
@@ -239,7 +258,7 @@ export default async function AdminOrderPage({
               )}
               {order.customerNote && (
                 <p className="mt-2 rounded-lg bg-muted/50 p-2">
-                  <span className="text-xs text-muted-foreground">Catatan pembeli: </span>
+                  <span className="text-xs text-muted-foreground">{t("detail.buyerNote")} </span>
                   {order.customerNote}
                 </p>
               )}
@@ -248,7 +267,7 @@ export default async function AdminOrderPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Pengiriman</CardTitle>
+              <CardTitle>{t("detail.shipping")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               <div>
@@ -258,7 +277,11 @@ export default async function AdminOrderPage({
                   {a.address_line}, {[a.district, a.city, a.province].filter(Boolean).join(", ")}{" "}
                   {a.postal_code}
                 </p>
-                {a.note && <p className="text-xs text-muted-foreground">Catatan: {a.note}</p>}
+                {a.note && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("detail.addressNote", { note: a.note })}
+                  </p>
+                )}
               </div>
               <div className="border-t pt-2">
                 <p>
@@ -270,8 +293,10 @@ export default async function AdminOrderPage({
                       Biteship: <span className="font-mono">{order.shipment.biteshipOrderId}</span>
                     </p>
                     <p>
-                      Resi:{" "}
-                      <span className="font-mono">{order.shipment.waybillId ?? "menunggu"}</span>
+                      {t.rich("detail.waybill", {
+                        waybill: order.shipment.waybillId ?? t("detail.waybillPending"),
+                        mono: (chunks) => <span className="font-mono">{chunks}</span>,
+                      })}
                     </p>
                     {order.shipment.trackingUrl && (
                       <a
@@ -284,13 +309,13 @@ export default async function AdminOrderPage({
                           className: "mt-1",
                         })}
                       >
-                        Lacak
+                        {t("detail.track")}
                         <ExternalLinkIcon />
                       </a>
                     )}
                   </>
                 ) : (
-                  <p className="text-muted-foreground">Belum ada order pengiriman.</p>
+                  <p className="text-muted-foreground">{t("detail.noShipment")}</p>
                 )}
               </div>
             </CardContent>
@@ -298,7 +323,7 @@ export default async function AdminOrderPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Catatan internal</CardTitle>
+              <CardTitle>{t("detail.internalNotes")}</CardTitle>
             </CardHeader>
             <CardContent>
               <InternalNotes orderId={order.id} notes={order.notes} />

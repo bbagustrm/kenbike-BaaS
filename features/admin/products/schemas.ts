@@ -1,3 +1,4 @@
+import type { Messages } from "next-intl";
 import { z } from "zod";
 
 import {
@@ -8,125 +9,147 @@ import {
 } from "@/features/rich-text/document";
 import { publicEnv } from "@/lib/env/public";
 import { SLUG_PATTERN } from "@/lib/slug";
+import type { ValidationT } from "@/lib/validation";
 import type { Json } from "@/types/database.types";
 
 export const MAX_OPTIONS = 3;
 export const MAX_VALUES_PER_OPTION = 30;
 const MAX_VARIANTS = 100;
 
-const int = (min: number, max: number, label: string) =>
-  z
-    .number({ error: `${label} wajib diisi` })
-    .int({ error: `${label} harus bilangan bulat` })
-    .min(min, { error: `${label} minimal ${min}` })
-    .max(max, { error: `${label} terlalu besar` });
+/** Validation.fields key naming the number field in its messages. */
+type NumberField = keyof Messages["Validation"]["fields"];
 
-const variantFormSchema = z.object({
-  /** Set for already-saved variants. */
-  id: z.uuid().optional(),
-  /** Option value per option name, e.g. { Warna: "Merah", Ukuran: "M" }. */
-  options: z.record(z.string(), z.string()),
-  sku: z
-    .string()
-    .trim()
-    .min(1, { error: "SKU wajib diisi" })
-    .max(50, { error: "SKU maksimal 50 karakter" })
-    .regex(/^[A-Za-z0-9._-]+$/, { error: "SKU hanya huruf, angka, titik, - dan _" }),
-  price: int(0, 10_000_000_000, "Harga"),
-  /** Desired physical stock; initial stock for new variants. */
-  stock: int(0, 100_000, "Stok"),
-  /** Physical stock when the form loaded (existing variants); the delta becomes an adjustment. */
-  stockOriginal: z.number().int().optional(),
-  isActive: z.boolean(),
-});
+const int = (t: ValidationT, min: number, max: number, field: NumberField) => {
+  const label = t(`fields.${field}`);
+  return z
+    .number({ error: t("numberRequired", { field: label }) })
+    .int({ error: t("numberInteger", { field: label }) })
+    .min(min, { error: t("numberMin", { field: label, min }) })
+    .max(max, { error: t("numberTooLarge", { field: label }) });
+};
 
-const optionFormSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, { error: "Nama opsi wajib diisi" })
-    .max(50, { error: "Nama opsi maksimal 50 karakter" }),
-  values: z
-    .array(z.string().trim().min(1).max(50))
-    .min(1, { error: "Tambahkan minimal satu nilai" })
-    .max(MAX_VALUES_PER_OPTION, { error: `Maksimal ${MAX_VALUES_PER_OPTION} nilai` })
-    .refine((values) => new Set(values.map((v) => v.toLowerCase())).size === values.length, {
-      error: "Nilai opsi tidak boleh ganda",
-    }),
-});
+const variantFormSchema = (t: ValidationT) =>
+  z.object({
+    /** Set for already-saved variants. */
+    id: z.uuid().optional(),
+    /** Option value per option name, e.g. { Warna: "Merah", Ukuran: "M" }. */
+    options: z.record(z.string(), z.string()),
+    sku: z
+      .string()
+      .trim()
+      .min(1, { error: t("skuRequired") })
+      .max(50, { error: t("skuMax", { max: 50 }) })
+      .regex(/^[A-Za-z0-9._-]+$/, { error: t("skuPattern") }),
+    price: int(t, 0, 10_000_000_000, "price"),
+    /** Desired physical stock; initial stock for new variants. */
+    stock: int(t, 0, 100_000, "stock"),
+    /** Physical stock when the form loaded (existing variants); the delta becomes an adjustment. */
+    stockOriginal: z.number().int().optional(),
+    isActive: z.boolean(),
+  });
 
-/** Rich text editor document (sanitized again in toRpcPayload). */
-const docField = z.custom<DocNode | null>(
-  (v) => v === null || (typeof v === "object" && !Array.isArray(v)),
-  { error: "Deskripsi tidak valid" },
-);
-
-export const productFormSchema = z
-  .object({
+const optionFormSchema = (t: ValidationT) =>
+  z.object({
     name: z
       .string()
       .trim()
-      .min(1, { error: "Nama produk wajib diisi" })
-      .max(200, { error: "Maksimal 200 karakter" }),
-    /** Optional: while empty, the English storefront shows `name`. */
-    nameEn: z.string().trim().max(200, { error: "Maksimal 200 karakter" }),
-    slug: z
-      .string()
-      .trim()
-      .min(1, { error: "Slug wajib diisi" })
-      .max(150, { error: "Maksimal 150 karakter" })
-      .regex(SLUG_PATTERN, { error: "Hanya huruf kecil, angka, dan tanda hubung" }),
-    categoryId: z.uuid({ error: "Pilih kategori" }),
-    descriptionDoc: docField,
-    /** Optional: while empty, the English storefront shows `descriptionDoc`. */
-    descriptionDocEn: docField,
-    isActive: z.boolean(),
-    isPreorder: z.boolean(),
-    /** Days until ready to ship; required for pre-orders. */
-    preorderDays: int(1, 365, "Estimasi hari").nullable(),
-    /** Shipping parcel size, shared by all variants. */
-    weightGram: int(1, 1_000_000, "Berat"),
-    lengthCm: int(1, 1000, "Panjang"),
-    widthCm: int(1, 1000, "Lebar"),
-    heightCm: int(1, 1000, "Tinggi"),
-    options: z.array(optionFormSchema).max(MAX_OPTIONS, { error: `Maksimal ${MAX_OPTIONS} opsi` }),
-    variants: z
-      .array(variantFormSchema)
-      .min(1, { error: "Produk wajib punya minimal satu varian" })
-      .max(MAX_VARIANTS, { error: `Maksimal ${MAX_VARIANTS} varian` }),
-  })
-  .superRefine((value, ctx) => {
-    if (value.isPreorder && value.preorderDays === null) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["preorderDays"],
-        message: "Isi estimasi hari pengiriman untuk pre-order",
-      });
-    }
-    const names = value.options.map((o) => o.name.toLowerCase());
-    names.forEach((name, i) => {
-      if (names.indexOf(name) !== i) {
-        ctx.addIssue({ code: "custom", path: ["options", i, "name"], message: "Nama opsi ganda" });
-      }
-    });
-    const skus = value.variants.map((v) => v.sku.toLowerCase());
-    skus.forEach((sku, i) => {
-      if (skus.indexOf(sku) !== i) {
-        ctx.addIssue({ code: "custom", path: ["variants", i, "sku"], message: "SKU ganda" });
-      }
-    });
-    if (value.variants.every((v) => !v.isActive)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["variants"],
-        message: "Minimal satu varian harus aktif",
-      });
-    }
+      .min(1, { error: t("optionNameRequired") })
+      .max(50, { error: t("optionNameMax", { max: 50 }) }),
+    values: z
+      .array(z.string().trim().min(1).max(50))
+      .min(1, { error: t("optionValuesMin") })
+      .max(MAX_VALUES_PER_OPTION, { error: t("optionValuesMax", { max: MAX_VALUES_PER_OPTION }) })
+      .refine((values) => new Set(values.map((v) => v.toLowerCase())).size === values.length, {
+        error: t("optionValuesDuplicate"),
+      }),
   });
 
-export type ProductFormValues = z.infer<typeof productFormSchema>;
-export type VariantFormValues = z.infer<typeof variantFormSchema>;
-export type OptionFormValues = z.infer<typeof optionFormSchema>;
+/** Rich text editor document (sanitized again in toRpcPayload). */
+const docField = (t: ValidationT) =>
+  z.custom<DocNode | null>((v) => v === null || (typeof v === "object" && !Array.isArray(v)), {
+    error: t("descriptionInvalid"),
+  });
+
+export const productFormSchema = (t: ValidationT) =>
+  z
+    .object({
+      name: z
+        .string()
+        .trim()
+        .min(1, { error: t("productNameRequired") })
+        .max(200, { error: t("maxChars", { max: 200 }) }),
+      /** Optional: while empty, the English storefront shows `name`. */
+      nameEn: z
+        .string()
+        .trim()
+        .max(200, { error: t("maxChars", { max: 200 }) }),
+      slug: z
+        .string()
+        .trim()
+        .min(1, { error: t("slugRequired") })
+        .max(150, { error: t("maxChars", { max: 150 }) })
+        .regex(SLUG_PATTERN, { error: t("slugPattern") }),
+      categoryId: z.uuid({ error: t("categoryRequired") }),
+      descriptionDoc: docField(t),
+      /** Optional: while empty, the English storefront shows `descriptionDoc`. */
+      descriptionDocEn: docField(t),
+      isActive: z.boolean(),
+      isPreorder: z.boolean(),
+      /** Days until ready to ship; required for pre-orders. */
+      preorderDays: int(t, 1, 365, "preorderDays").nullable(),
+      /** Shipping parcel size, shared by all variants. */
+      weightGram: int(t, 1, 1_000_000, "weight"),
+      lengthCm: int(t, 1, 1000, "length"),
+      widthCm: int(t, 1, 1000, "width"),
+      heightCm: int(t, 1, 1000, "height"),
+      options: z
+        .array(optionFormSchema(t))
+        .max(MAX_OPTIONS, { error: t("optionsMax", { max: MAX_OPTIONS }) }),
+      variants: z
+        .array(variantFormSchema(t))
+        .min(1, { error: t("variantsMin") })
+        .max(MAX_VARIANTS, { error: t("variantsMax", { max: MAX_VARIANTS }) }),
+    })
+    .superRefine((value, ctx) => {
+      if (value.isPreorder && value.preorderDays === null) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["preorderDays"],
+          message: t("preorderDaysRequired"),
+        });
+      }
+      const names = value.options.map((o) => o.name.toLowerCase());
+      names.forEach((name, i) => {
+        if (names.indexOf(name) !== i) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["options", i, "name"],
+            message: t("optionNameDuplicate"),
+          });
+        }
+      });
+      const skus = value.variants.map((v) => v.sku.toLowerCase());
+      skus.forEach((sku, i) => {
+        if (skus.indexOf(sku) !== i) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["variants", i, "sku"],
+            message: t("skuDuplicate"),
+          });
+        }
+      });
+      if (value.variants.every((v) => !v.isActive)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["variants"],
+          message: t("variantActiveRequired"),
+        });
+      }
+    });
+
+export type ProductFormValues = z.infer<ReturnType<typeof productFormSchema>>;
+export type VariantFormValues = z.infer<ReturnType<typeof variantFormSchema>>;
+export type OptionFormValues = z.infer<ReturnType<typeof optionFormSchema>>;
 
 /** Sanitized document plus its plain text (which feeds SEO and search); null when empty. */
 function descriptionFields(value: DocNode | null) {

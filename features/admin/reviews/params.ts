@@ -2,14 +2,12 @@ import { firstParam } from "@/lib/search";
 
 export const ADMIN_REVIEWS_PAGE_SIZE = 20;
 
-export const REVIEW_STATUS_FILTERS = {
-  unreplied: "Belum dibalas",
-  replied: "Sudah dibalas",
-} as const;
-type ReviewStatusFilter = keyof typeof REVIEW_STATUS_FILTERS;
+/** Labels are Admin.reviews.statusFilters / sourceFilters.<value>. */
+export const REVIEW_STATUS_FILTERS = ["unreplied", "replied"] as const;
+type ReviewStatusFilter = (typeof REVIEW_STATUS_FILTERS)[number];
 
-export const REVIEW_SOURCE_FILTERS = { customer: "Pembeli", imported: "Impor" } as const;
-type ReviewSourceFilter = keyof typeof REVIEW_SOURCE_FILTERS;
+export const REVIEW_SOURCE_FILTERS = ["customer", "imported"] as const;
+type ReviewSourceFilter = (typeof REVIEW_SOURCE_FILTERS)[number];
 
 export type AdminReviewParams = {
   q?: string;
@@ -38,8 +36,8 @@ export function parseAdminReviewParams(
         .trim()
         .slice(0, 100) || undefined,
     rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : undefined,
-    status: status && status in REVIEW_STATUS_FILTERS ? (status as ReviewStatusFilter) : undefined,
-    source: source && source in REVIEW_SOURCE_FILTERS ? (source as ReviewSourceFilter) : undefined,
+    status: REVIEW_STATUS_FILTERS.find((value) => value === status),
+    source: REVIEW_SOURCE_FILTERS.find((value) => value === source),
     productId: product && UUID.test(product) ? product : undefined,
     page: Math.max(1, Math.min(500, Number.parseInt(firstParam(raw.page) ?? "1", 10) || 1)),
   };

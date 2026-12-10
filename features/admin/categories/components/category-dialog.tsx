@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useEffectEvent, useState } from "react";
 import { toast } from "sonner";
 
@@ -41,6 +42,7 @@ type CategoryDialogProps = {
 };
 
 export function CategoryDialog({ category, parents, trigger, triggerLabel }: CategoryDialogProps) {
+  const t = useTranslations("Admin.categories");
   const [open, setOpen] = useState(false);
 
   return (
@@ -48,10 +50,8 @@ export function CategoryDialog({ category, parents, trigger, triggerLabel }: Cat
       <DialogTrigger render={trigger}>{triggerLabel}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{category ? "Ubah kategori" : "Tambah kategori"}</DialogTitle>
-          <DialogDescription>
-            Kategori utama bisa punya sub-kategori (mis. Sepeda → MTB).
-          </DialogDescription>
+          <DialogTitle>{category ? t("edit") : t("add")}</DialogTitle>
+          <DialogDescription>{t("dialogDescription")}</DialogDescription>
         </DialogHeader>
         {/* Remounted on every open so the form state starts clean. */}
         {open && (
@@ -67,6 +67,8 @@ function CategoryForm({
   parents,
   onSaved,
 }: Pick<CategoryDialogProps, "category" | "parents"> & { onSaved: () => void }) {
+  const t = useTranslations("Admin.categories");
+  const tAdmin = useTranslations("Admin");
   const [state, action, pending] = useActionState<ActionState, FormData>(
     saveCategory,
     initialActionState,
@@ -93,7 +95,7 @@ function CategoryForm({
         {category && <input type="hidden" name="id" value={category.id} />}
         <FormField
           name="name"
-          label="Nama"
+          label={t("name")}
           required
           value={name}
           onChange={(e) => {
@@ -104,8 +106,8 @@ function CategoryForm({
         />
         <FormField
           name="slug"
-          label="Slug"
-          description="Dipakai di URL, mis. /products?category=mtb"
+          label={t("slug")}
+          description={t("slugHint")}
           required
           value={slug}
           onChange={(e) => {
@@ -115,13 +117,13 @@ function CategoryForm({
           errors={state.fieldErrors?.slug}
         />
         <Field data-invalid={state.fieldErrors?.parentId ? true : undefined}>
-          <FieldLabel htmlFor="parentId">Induk</FieldLabel>
+          <FieldLabel htmlFor="parentId">{t("parent")}</FieldLabel>
           <NativeSelect
             id="parentId"
             name="parentId"
             defaultValue={state.values?.parentId ?? category?.parentId ?? ""}
           >
-            <NativeSelectOption value="">— Kategori utama —</NativeSelectOption>
+            <NativeSelectOption value="">{t("noParent")}</NativeSelectOption>
             {parents.map((p) => (
               <NativeSelectOption key={p.id} value={p.id}>
                 {p.name}
@@ -132,11 +134,11 @@ function CategoryForm({
         </Field>
         <FormField
           name="sortOrder"
-          label="Urutan"
+          label={t("sortOrder")}
           type="number"
           min={0}
           defaultValue={state.values?.sortOrder ?? String(category?.sortOrder ?? 0)}
-          description="Angka kecil tampil lebih dulu."
+          description={t("sortOrderHint")}
           errors={state.fieldErrors?.sortOrder}
         />
         <Field orientation="horizontal">
@@ -148,16 +150,14 @@ function CategoryForm({
             }
           />
           <FieldContent>
-            <FieldLabel htmlFor="showInNav">Tampilkan di navbar</FieldLabel>
-            <FieldDescription>
-              Muncul di menu atas setelah “Semua Produk”, urut sesuai Urutan.
-            </FieldDescription>
+            <FieldLabel htmlFor="showInNav">{t("showInNav")}</FieldLabel>
+            <FieldDescription>{t("showInNavHint")}</FieldDescription>
           </FieldContent>
         </Field>
         <DialogFooter>
           <Button type="submit" disabled={pending}>
             {pending && <Spinner />}
-            Simpan
+            {tAdmin("save")}
           </Button>
         </DialogFooter>
       </FieldGroup>

@@ -2,12 +2,9 @@ import { firstParam } from "@/lib/search";
 
 export const ADMIN_COMMENTS_PAGE_SIZE = 20;
 
-export const COMMENT_FILTERS = {
-  unanswered: "Belum dijawab",
-  hidden: "Disembunyikan",
-  all: "Semua",
-} as const;
-type CommentFilter = keyof typeof COMMENT_FILTERS;
+/** Labels are Admin.comments.filters.<value>. */
+export const COMMENT_FILTERS = ["unanswered", "hidden", "all"] as const;
+type CommentFilter = (typeof COMMENT_FILTERS)[number];
 
 export type AdminCommentParams = {
   filter: CommentFilter;
@@ -25,7 +22,7 @@ export function parseAdminCommentParams(
   const filter = firstParam(raw.status);
   const product = firstParam(raw.product);
   return {
-    filter: filter && filter in COMMENT_FILTERS ? (filter as CommentFilter) : "unanswered",
+    filter: COMMENT_FILTERS.find((value) => value === filter) ?? "unanswered",
     productId: product && UUID.test(product) ? product : undefined,
     q:
       firstParam(raw.q)?.replace(/[%_]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100) ||

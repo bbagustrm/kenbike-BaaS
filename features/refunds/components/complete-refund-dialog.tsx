@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
+import { MAX_UPLOAD_BYTES } from "@/lib/uploads";
 
 import { completeRefund } from "../actions";
 import { PROOF_TYPES, REFUND_PROOF_BUCKET, refundProofPath, validateProofFile } from "../schemas";
@@ -36,6 +37,7 @@ export function CompleteRefundDialog({
   hasAccount: boolean;
 }) {
   const id = useId();
+  const t = useTranslations("Admin.refunds");
   const tv = useTranslations("Validation");
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -50,7 +52,7 @@ export function CompleteRefundDialog({
       const invalid = validateProofFile(proof, tv);
       if (invalid) return void toast.error(invalid);
     } else if (!note.trim()) {
-      return void toast.error("Unggah bukti transfer atau tulis catatan.");
+      return void toast.error(tv("proofOrNote"));
     }
 
     startTransition(async () => {
@@ -61,7 +63,7 @@ export function CompleteRefundDialog({
         const { error } = await createClient()
           .storage.from(REFUND_PROOF_BUCKET)
           .upload(proofPath, proof, { contentType: proof.type, upsert: false });
-        if (error) return void toast.error(`Gagal mengunggah bukti: ${error.message}`);
+        if (error) return void toast.error(t("uploadFailed", { message: error.message }));
       }
 
       const result = await completeRefund(orderId, { proofPath, note });
@@ -83,12 +85,12 @@ export function CompleteRefundDialog({
           <Button
             size="sm"
             disabled={!hasAccount}
-            title={hasAccount ? undefined : "Rekening tujuan belum diisi"}
+            title={hasAccount ? undefined : t("accountMissing")}
           />
         }
       >
         <CheckCircle2Icon />
-        Selesaikan refund
+        {t("complete")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <form
@@ -100,38 +102,37 @@ export function CompleteRefundDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>Selesaikan refund</DialogTitle>
-            <DialogDescription>
-              Transfer dana ke rekening pembeli di luar sistem, lalu unggah bukti transfernya (atau
-              tulis catatan).
-            </DialogDescription>
+            <DialogTitle>{t("complete")}</DialogTitle>
+            <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
           <FieldGroup className="gap-3">
             <Field>
-              <FieldLabel htmlFor={`${id}-proof`}>Bukti transfer</FieldLabel>
+              <FieldLabel htmlFor={`${id}-proof`}>{t("proof")}</FieldLabel>
               <Input
                 id={`${id}-proof`}
                 name="proof"
                 type="file"
                 accept={Object.keys(PROOF_TYPES).join(",")}
               />
-              <FieldDescription>JPG, PNG, WEBP, atau PDF, maks. 5 MB.</FieldDescription>
+              <FieldDescription>
+                {t("proofHint", { mb: MAX_UPLOAD_BYTES / 1024 / 1024 })}
+              </FieldDescription>
             </Field>
             <Field>
-              <FieldLabel htmlFor={`${id}-note`}>Catatan</FieldLabel>
+              <FieldLabel htmlFor={`${id}-note`}>{t("note")}</FieldLabel>
               <Textarea
                 id={`${id}-note`}
                 name="note"
                 rows={3}
                 maxLength={1000}
-                placeholder="mis. Transfer BCA 14 Okt, ref. 123456"
+                placeholder={t("notePlaceholder")}
               />
             </Field>
           </FieldGroup>
           <DialogFooter>
             <Button type="submit" disabled={pending}>
               {pending && <Spinner />}
-              Tandai selesai
+              {t("submit")}
             </Button>
           </DialogFooter>
         </form>

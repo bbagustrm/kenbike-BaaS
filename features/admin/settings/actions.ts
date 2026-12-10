@@ -1,11 +1,11 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 import type { ActionState } from "@/lib/action-state";
 import { dbErrorMessage } from "@/lib/db-errors";
-import { getValidationT } from "@/lib/server-error";
+import { getValidationT, validationError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
 
 import { assertAdminAction } from "../guard";
@@ -17,13 +17,7 @@ export async function saveStoreSettings(input: unknown): Promise<ActionState> {
   if (denied) return denied;
 
   const parsed = storeSettingsSchema(await getValidationT()).safeParse(input);
-  if (!parsed.success) {
-    return {
-      status: "error",
-      message: "Periksa kembali isian.",
-      fieldErrors: z.flattenError(parsed.error).fieldErrors as ActionState["fieldErrors"],
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
   const v = parsed.data;
   const area = v.area!;
   const row = {
@@ -54,5 +48,6 @@ export async function saveStoreSettings(input: unknown): Promise<ActionState> {
 
   updateTag("store-info");
   refresh();
-  return { status: "success", message: "Pengaturan toko disimpan." };
+  const t = await getTranslations("Admin.settings");
+  return { status: "success", message: t("saved") };
 }

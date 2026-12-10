@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -25,17 +26,19 @@ import type { AdminProductRowVariant } from "../queries";
 
 /** A product's variants in the product list: price, stock, and inline stock edits. */
 export function VariantStockRows({ variants }: { variants: AdminProductRowVariant[] }) {
+  const t = useTranslations("Admin.products");
+  const tAdmin = useTranslations("Admin");
   return (
     <div className="overflow-hidden rounded-md border bg-background">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Varian</TableHead>
+            <TableHead>{t("variants.variant")}</TableHead>
             <TableHead>SKU</TableHead>
-            <TableHead className="text-right">Harga</TableHead>
-            <TableHead className="text-right">Dipesan</TableHead>
-            <TableHead className="text-right">Tersedia</TableHead>
-            <TableHead>Stok fisik</TableHead>
+            <TableHead className="text-right">{t("variants.price")}</TableHead>
+            <TableHead className="text-right">{t("variants.reserved")}</TableHead>
+            <TableHead className="text-right">{t("variants.available")}</TableHead>
+            <TableHead>{t("variants.physicalStock")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -45,7 +48,7 @@ export function VariantStockRows({ variants }: { variants: AdminProductRowVarian
                 {v.label}
                 {!v.isActive && (
                   <Badge variant="outline" className="ml-2">
-                    Nonaktif
+                    {tAdmin("inactive")}
                   </Badge>
                 )}
               </TableCell>
@@ -58,7 +61,7 @@ export function VariantStockRows({ variants }: { variants: AdminProductRowVarian
                 {v.available}
                 {v.isActive && v.available <= LOW_STOCK_THRESHOLD && (
                   <Badge variant="destructive" className="ml-2">
-                    {v.available === 0 ? "Habis" : "Menipis"}
+                    {v.available === 0 ? t("soldOut") : t("lowStock")}
                   </Badge>
                 )}
               </TableCell>
@@ -70,15 +73,13 @@ export function VariantStockRows({ variants }: { variants: AdminProductRowVarian
           ))}
         </TableBody>
       </Table>
-      <p className="border-t px-3 py-2 text-xs text-muted-foreground">
-        Ubah stok fisik lalu tekan Enter atau tombol centang. Perubahan tercatat di riwayat stok
-        produk. Dipesan = ditahan untuk pesanan yang belum dibayar.
-      </p>
+      <p className="border-t px-3 py-2 text-xs text-muted-foreground">{t("variants.rowsHint")}</p>
     </div>
   );
 }
 
 function StockInput({ variant }: { variant: AdminProductRowVariant }) {
+  const t = useTranslations("Admin.products.variants");
   const [value, setValue] = useState(String(variant.quantity));
   const [pending, startTransition] = useTransition();
   const next = Number(value);
@@ -111,7 +112,7 @@ function StockInput({ variant }: { variant: AdminProductRowVariant }) {
         type="number"
         min={0}
         inputMode="numeric"
-        aria-label={`Stok fisik ${variant.label}`}
+        aria-label={t("physicalLabel", { label: variant.label })}
         aria-invalid={!valid ? true : undefined}
         className="h-8 w-24"
         value={value}
@@ -126,7 +127,7 @@ function StockInput({ variant }: { variant: AdminProductRowVariant }) {
         size="icon-sm"
         variant={changed ? "default" : "ghost"}
         disabled={!changed || pending}
-        aria-label={`Simpan stok ${variant.label}`}
+        aria-label={t("saveStockLabel", { label: variant.label })}
       >
         {pending ? <Spinner /> : <CheckIcon />}
       </Button>

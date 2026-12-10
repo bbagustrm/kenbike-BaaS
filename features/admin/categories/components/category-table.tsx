@@ -1,6 +1,7 @@
 "use client";
 
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,7 @@ import { CategoryDialog } from "./category-dialog";
 import type { AdminCategory } from "../queries";
 
 export function AddCategoryButton({ parents }: { parents: Pick<AdminCategory, "id" | "name">[] }) {
+  const t = useTranslations("Admin.categories");
   return (
     <CategoryDialog
       parents={parents}
@@ -26,7 +28,7 @@ export function AddCategoryButton({ parents }: { parents: Pick<AdminCategory, "i
       triggerLabel={
         <>
           <PlusIcon />
-          Tambah kategori
+          {t("add")}
         </>
       }
     />
@@ -34,6 +36,8 @@ export function AddCategoryButton({ parents }: { parents: Pick<AdminCategory, "i
 }
 
 export function CategoryTable({ rows }: { rows: (AdminCategory & { depth: number })[] }) {
+  const t = useTranslations("Admin.categories");
+  const tAdmin = useTranslations("Admin");
   const roots = rows.filter((r) => r.depth === 0);
 
   return (
@@ -41,13 +45,13 @@ export function CategoryTable({ rows }: { rows: (AdminCategory & { depth: number
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Nama</TableHead>
-            <TableHead>Slug</TableHead>
-            <TableHead className="text-right">Produk</TableHead>
-            <TableHead className="text-right">Urutan</TableHead>
-            <TableHead>Navbar</TableHead>
+            <TableHead>{t("columns.name")}</TableHead>
+            <TableHead>{t("columns.slug")}</TableHead>
+            <TableHead className="text-right">{t("columns.products")}</TableHead>
+            <TableHead className="text-right">{t("columns.sortOrder")}</TableHead>
+            <TableHead>{t("columns.navbar")}</TableHead>
             <TableHead className="w-24">
-              <span className="sr-only">Aksi</span>
+              <span className="sr-only">{tAdmin("actions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -67,7 +71,7 @@ export function CategoryTable({ rows }: { rows: (AdminCategory & { depth: number
               <TableCell className="text-right tabular-nums">{row.sortOrder}</TableCell>
               <TableCell>
                 {row.showInNav ? (
-                  <Badge>Tampil</Badge>
+                  <Badge>{t("shown")}</Badge>
                 ) : (
                   <span className="text-muted-foreground">—</span>
                 )}
@@ -77,17 +81,27 @@ export function CategoryTable({ rows }: { rows: (AdminCategory & { depth: number
                   <CategoryDialog
                     category={row}
                     parents={roots.filter((r) => r.id !== row.id)}
-                    trigger={<Button variant="ghost" size="icon" aria-label={`Ubah ${row.name}`} />}
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("editLabel", { name: row.name })}
+                      />
+                    }
                     triggerLabel={<PencilIcon />}
                   />
                   <ConfirmDialog
                     trigger={
-                      <Button variant="ghost" size="icon" aria-label={`Hapus ${row.name}`} />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("deleteLabel", { name: row.name })}
+                      />
                     }
                     triggerLabel={<Trash2Icon />}
-                    title={`Hapus kategori "${row.name}"?`}
-                    description="Kategori yang masih punya produk atau sub-kategori tidak bisa dihapus."
-                    confirmLabel="Hapus"
+                    title={t("deleteTitle", { name: row.name })}
+                    description={t("deleteDescription")}
+                    confirmLabel={tAdmin("delete")}
                     destructive
                     onConfirm={() => deleteCategory(row.id)}
                   />

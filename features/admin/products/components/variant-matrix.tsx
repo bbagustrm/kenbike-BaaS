@@ -1,6 +1,7 @@
 "use client";
 
 import { WandSparklesIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
@@ -20,9 +21,10 @@ import { cn } from "@/lib/utils";
 import type { ProductFormValues } from "../schemas";
 import { comboLabel, skuBaseFromSlug, suggestSku } from "../variant-matrix";
 
+/** `label` is a key of Admin.products.variants. */
 const BULK_FIELDS = [
-  { key: "price", label: "Harga semua varian (Rp)", step: 1000 },
-  { key: "stock", label: "Stok semua varian", step: 1 },
+  { key: "price", label: "bulkPrice", step: 1000 },
+  { key: "stock", label: "bulkStock", step: 1 },
 ] as const;
 
 type BulkKey = (typeof BULK_FIELDS)[number]["key"];
@@ -32,6 +34,7 @@ type BulkKey = (typeof BULK_FIELDS)[number]["key"];
  * fills in SKU, price, stock, and active status.
  */
 export function VariantMatrix() {
+  const t = useTranslations("Admin.products.variants");
   const { control, register, setValue, getValues, formState } = useFormContext<ProductFormValues>();
   const variants = useWatch({ control, name: "variants" }) ?? [];
   const options = useWatch({ control, name: "options" }) ?? [];
@@ -79,7 +82,7 @@ export function VariantMatrix() {
               key={f.key}
               className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground"
             >
-              {f.label}
+              {t(f.label)}
               <Input
                 type="number"
                 min={0}
@@ -91,11 +94,11 @@ export function VariantMatrix() {
             </label>
           ))}
           <Button type="button" variant="outline" onClick={applyBulk}>
-            Terapkan ke semua
+            {t("applyAll")}
           </Button>
           <Button type="button" variant="ghost" onClick={fillSkus} className="ml-auto">
             <WandSparklesIcon />
-            Isi SKU varian baru
+            {t("fillSkus")}
           </Button>
         </div>
       )}
@@ -106,11 +109,11 @@ export function VariantMatrix() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Varian</TableHead>
+              <TableHead>{t("variant")}</TableHead>
               <TableHead>SKU</TableHead>
-              <TableHead>Harga (Rp)</TableHead>
-              <TableHead>Stok</TableHead>
-              <TableHead>Aktif</TableHead>
+              <TableHead>{t("priceRp")}</TableHead>
+              <TableHead>{t("stock")}</TableHead>
+              <TableHead>{t("active")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -124,7 +127,7 @@ export function VariantMatrix() {
                   <TableCell className="font-medium whitespace-nowrap">{label}</TableCell>
                   <TableCell>
                     <CellInput
-                      label={`SKU ${label}`}
+                      label={t("skuLabel", { label })}
                       error={errorOf(i, "sku")}
                       className="w-44 font-mono"
                       {...register(`variants.${i}.sku`)}
@@ -135,7 +138,7 @@ export function VariantMatrix() {
                       type="number"
                       min={0}
                       step={1000}
-                      label={`Harga ${label}`}
+                      label={t("priceLabel", { label })}
                       error={errorOf(i, "price")}
                       className="w-36"
                       {...register(`variants.${i}.price`, { valueAsNumber: true })}
@@ -145,7 +148,7 @@ export function VariantMatrix() {
                     <CellInput
                       type="number"
                       min={0}
-                      label={`Stok ${label}`}
+                      label={t("stockLabel", { label })}
                       error={errorOf(i, "stock")}
                       className="w-24"
                       {...register(`variants.${i}.stock`, { valueAsNumber: true })}
@@ -159,7 +162,7 @@ export function VariantMatrix() {
                         <Switch
                           checked={field.value}
                           onCheckedChange={field.onChange}
-                          aria-label={`Aktifkan ${label}`}
+                          aria-label={t("activateLabel", { label })}
                         />
                       )}
                     />
@@ -170,11 +173,7 @@ export function VariantMatrix() {
           </TableBody>
         </Table>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Stok = jumlah fisik di gudang. Perubahan stok varian lama dicatat sebagai penyesuaian (lihat
-        panel Stok). Varian yang pernah dipesan tidak dihapus saat dibuang dari matriks — otomatis
-        dinonaktifkan agar riwayat pesanan tetap utuh.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("matrixHint")}</p>
     </div>
   );
 }

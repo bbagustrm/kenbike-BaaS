@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
@@ -9,13 +9,14 @@ import { formatRupiah, intlLocale } from "@/lib/format";
 
 export type DailySales = { date: string; revenue: number; orders: number };
 
-const config = {
-  revenue: { label: "Omzet", color: "var(--primary)" },
-} satisfies ChartConfig;
-
 /** Daily revenue from paid orders. Single series, so the card title names it (no legend). */
 export function SalesChart({ data }: { data: DailySales[] }) {
+  const t = useTranslations("Admin.dashboard.chart");
   const locale = useLocale();
+  const config = useMemo(
+    () => ({ revenue: { label: t("revenue"), color: "var(--primary)" } }) satisfies ChartConfig,
+    [t],
+  );
   const { formatDay, compact } = useMemo(() => {
     const dayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
       day: "numeric",
@@ -59,7 +60,7 @@ export function SalesChart({ data }: { data: DailySales[] }) {
                 <div className="rounded-lg border bg-background px-3 py-2 text-xs shadow-md">
                   <p className="font-medium">{formatDay(row.date)}</p>
                   <p className="tabular-nums">{formatRupiah(row.revenue)}</p>
-                  <p className="text-muted-foreground">{row.orders} pesanan lunas</p>
+                  <p className="text-muted-foreground">{t("paidOrders", { count: row.orders })}</p>
                 </div>
               );
             }}
@@ -74,13 +75,13 @@ export function SalesChart({ data }: { data: DailySales[] }) {
       </ChartContainer>
 
       <details className="mt-2 text-xs text-muted-foreground">
-        <summary className="cursor-pointer">Lihat sebagai tabel</summary>
+        <summary className="cursor-pointer">{t("viewTable")}</summary>
         <table className="mt-2 w-full text-left">
           <thead>
             <tr>
-              <th className="py-1 font-medium">Tanggal</th>
-              <th className="py-1 text-right font-medium">Pesanan</th>
-              <th className="py-1 text-right font-medium">Omzet</th>
+              <th className="py-1 font-medium">{t("date")}</th>
+              <th className="py-1 text-right font-medium">{t("orders")}</th>
+              <th className="py-1 text-right font-medium">{t("revenue")}</th>
             </tr>
           </thead>
           <tbody>

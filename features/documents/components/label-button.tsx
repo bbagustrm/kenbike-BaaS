@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDownIcon, PrinterIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,7 @@ function sizeLabel({ width, height }: LabelSize): string {
 }
 
 export function LabelButton({ orderNumber }: { orderNumber: string }) {
+  const t = useTranslations("Admin.orders.shippingLabel");
   const { pending, download } = useDownload();
   const stored = useSyncExternalStore(subscribe, readStored, () => null);
   const current = parseLabelSize(new URLSearchParams(stored ?? ""));
@@ -96,7 +98,7 @@ export function LabelButton({ orderNumber }: { orderNumber: string }) {
           onClick={() => downloadWith(labelSizeQuery(current))}
         >
           {pending ? <Spinner /> : <PrinterIcon />}
-          Unduh resi
+          {t("download")}
           <span className="text-muted-foreground">· {sizeLabel(current)}</span>
         </Button>
         <DropdownMenu>
@@ -106,7 +108,7 @@ export function LabelButton({ orderNumber }: { orderNumber: string }) {
                 variant="outline"
                 size="icon-sm"
                 disabled={pending}
-                aria-label="Pilih ukuran resi"
+                aria-label={t("chooseSize")}
               />
             }
           >
@@ -114,7 +116,7 @@ export function LabelButton({ orderNumber }: { orderNumber: string }) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Ukuran kertas</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("paperSize")}</DropdownMenuLabel>
               {(Object.keys(LABEL_PRESETS) as LabelPreset[]).map((key) => (
                 <DropdownMenuItem key={key} onClick={() => downloadWith(labelSizeQuery(key))}>
                   {LABEL_PRESETS[key].label}
@@ -122,7 +124,9 @@ export function LabelButton({ orderNumber }: { orderNumber: string }) {
               ))}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setCustomOpen(true)}>Ukuran kustom…</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setCustomOpen(true)}>
+              {t("customSize")}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </ButtonGroup>
@@ -151,6 +155,7 @@ function CustomSizeDialog({
   onSubmit: (size: LabelSize) => void;
 }) {
   const id = useId();
+  const t = useTranslations("Admin.orders.shippingLabel");
   const { width: w, height: h } = LABEL_LIMITS;
 
   return (
@@ -172,12 +177,12 @@ function CustomSizeDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>Ukuran resi kustom</DialogTitle>
-            <DialogDescription>Sesuaikan dengan kertas printer thermal (mm).</DialogDescription>
+            <DialogTitle>{t("customTitle")}</DialogTitle>
+            <DialogDescription>{t("customDescription")}</DialogDescription>
           </DialogHeader>
           <FieldGroup className="grid grid-cols-2 gap-3">
             <Field>
-              <FieldLabel htmlFor={`${id}-w`}>Lebar</FieldLabel>
+              <FieldLabel htmlFor={`${id}-w`}>{t("width")}</FieldLabel>
               <Input
                 id={`${id}-w`}
                 name="width"
@@ -190,7 +195,7 @@ function CustomSizeDialog({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor={`${id}-h`}>Tinggi</FieldLabel>
+              <FieldLabel htmlFor={`${id}-h`}>{t("height")}</FieldLabel>
               <Input
                 id={`${id}-h`}
                 name="height"
@@ -198,18 +203,16 @@ function CustomSizeDialog({
                 inputMode="numeric"
                 min={h.min}
                 max={h.max}
-                placeholder="Otomatis"
+                placeholder={t("auto")}
                 defaultValue={initial.height ?? ""}
               />
             </Field>
           </FieldGroup>
-          <FieldDescription>
-            Lebar {w.min}–{w.max} mm. Kosongkan tinggi untuk kertas roll (tinggi mengikuti isi).
-          </FieldDescription>
+          <FieldDescription>{t("limits", { min: w.min, max: w.max })}</FieldDescription>
           <DialogFooter>
             <Button type="submit">
               <PrinterIcon />
-              Unduh resi
+              {t("download")}
             </Button>
           </DialogFooter>
         </form>

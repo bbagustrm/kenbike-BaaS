@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import type { ActionState } from "@/lib/action-state";
@@ -15,8 +16,9 @@ const schema = z.object({ userId: z.uuid(), role: z.enum(["admin", "customer"]) 
 export async function setUserRole(userId: string, role: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
+  const t = await getTranslations("Admin.users.notices");
   const parsed = schema.safeParse({ userId, role });
-  if (!parsed.success) return { status: "error", message: "Data tidak valid." };
+  if (!parsed.success) return { status: "error", message: t("invalid") };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_set_role", {
@@ -28,6 +30,6 @@ export async function setUserRole(userId: string, role: string): Promise<ActionS
   refresh();
   return {
     status: "success",
-    message: parsed.data.role === "admin" ? "Pengguna dijadikan admin." : "Akses admin dicabut.",
+    message: parsed.data.role === "admin" ? t("promoted") : t("revoked"),
   };
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import type { ActionState } from "@/lib/action-state";
@@ -51,12 +52,13 @@ const addSchema = z.object({
 export async function addProductImages(input: unknown): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
+  const t = await getTranslations("Admin.products.notices");
 
   const parsed = addSchema.safeParse(input);
-  if (!parsed.success) return { status: "error", message: "Data gambar tidak valid." };
+  if (!parsed.success) return { status: "error", message: t("imageDataInvalid") };
   const { productId, images } = parsed.data;
   if (!images.every((img) => isProductImagePath(img.path, productId))) {
-    return { status: "error", message: "Lokasi file tidak valid." };
+    return { status: "error", message: t("imagePathInvalid") };
   }
   if (
     !(await variantsBelongTo(
@@ -64,7 +66,7 @@ export async function addProductImages(input: unknown): Promise<ActionState> {
       images.map((img) => img.variantId),
     ))
   ) {
-    return { status: "error", message: "Varian tidak valid." };
+    return { status: "error", message: t("variantInvalid") };
   }
 
   const supabase = await createClient();
@@ -76,7 +78,7 @@ export async function addProductImages(input: unknown): Promise<ActionState> {
     await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove(images.map((img) => img.path));
     return {
       status: "error",
-      message: `Maksimal ${MAX_PRODUCT_IMAGES} foto per produk (sudah ada ${existing ?? 0}).`,
+      message: t("imageLimit", { max: MAX_PRODUCT_IMAGES, existing: existing ?? 0 }),
     };
   }
   const { data: last } = await supabase
@@ -104,10 +106,7 @@ export async function addProductImages(input: unknown): Promise<ActionState> {
   }
 
   await invalidate(productId);
-  return {
-    status: "success",
-    message: images.length > 1 ? `${images.length} foto ditambahkan.` : "Foto ditambahkan.",
-  };
+  return { status: "success", message: t("imagesAdded", { count: images.length }) };
 }
 
 const updateSchema = z.object({
@@ -119,9 +118,10 @@ const updateSchema = z.object({
 export async function updateProductImage(input: unknown): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
+  const t = await getTranslations("Admin.products.notices");
 
   const parsed = updateSchema.safeParse(input);
-  if (!parsed.success) return { status: "error", message: "Data tidak valid." };
+  if (!parsed.success) return { status: "error", message: t("dataInvalid") };
   const { id, alt, variantId } = parsed.data;
 
   const supabase = await createClient();
@@ -131,9 +131,9 @@ export async function updateProductImage(input: unknown): Promise<ActionState> {
       .select("product_id")
       .eq("id", id)
       .maybeSingle();
-    if (!image) return { status: "error", message: "Foto tidak ditemukan." };
+    if (!image) return { status: "error", message: t("imageNotFound") };
     if (!(await variantsBelongTo(image.product_id, [variantId]))) {
-      return { status: "error", message: "Varian tidak valid." };
+      return { status: "error", message: t("variantInvalid") };
     }
   }
   const patch: { alt_text?: string | null; variant_id?: string | null } = {};
@@ -147,10 +147,10 @@ export async function updateProductImage(input: unknown): Promise<ActionState> {
     .select("product_id")
     .maybeSingle();
   if (error) return { status: "error", message: await dbErrorMessage(error) };
-  if (!data) return { status: "error", message: "Foto tidak ditemukan." };
+  if (!data) return { status: "error", message: t("imageNotFound") };
 
   await invalidate(data.product_id);
-  return { status: "success", message: "Foto diperbarui." };
+  return { status: "success", message: t("imageUpdated") };
 }
 
 const reorderSchema = z.object({ productId: z.uuid(), ids: z.array(z.uuid()).min(1).max(50) });
@@ -158,9 +158,10 @@ const reorderSchema = z.object({ productId: z.uuid(), ids: z.array(z.uuid()).min
 export async function reorderProductImages(input: unknown): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
+  const t = await getTranslations("Admin.products.notices");
 
   const parsed = reorderSchema.safeParse(input);
-  if (!parsed.success) return { status: "error", message: "Data tidak valid." };
+  if (!parsed.success) return { status: "error", message: t("dataInvalid") };
   const { productId, ids } = parsed.data;
 
   const supabase = await createClient();
@@ -177,13 +178,14 @@ export async function reorderProductImages(input: unknown): Promise<ActionState>
   if (failed?.error) return { status: "error", message: await dbErrorMessage(failed.error) };
 
   await invalidate(productId);
-  return { status: "success", message: "Urutan foto disimpan." };
+  return { status: "success", message: t("imagesReordered") };
 }
 
 export async function deleteProductImage(id: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
-  if (!z.uuid().safeParse(id).success) return { status: "error", message: "Data tidak valid." };
+  const t = await getTranslations("Admin.products.notices");
+  if (!z.uuid().safeParse(id).success) return { status: "error", message: t("dataInvalid") };
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -193,11 +195,11 @@ export async function deleteProductImage(id: string): Promise<ActionState> {
     .select("product_id, storage_path")
     .maybeSingle();
   if (error) return { status: "error", message: await dbErrorMessage(error) };
-  if (!data) return { status: "error", message: "Foto tidak ditemukan." };
+  if (!data) return { status: "error", message: t("imageNotFound") };
 
   // The row is gone; a failed file delete only leaves an orphan.
   await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove([data.storage_path]);
 
   await invalidate(data.product_id);
-  return { status: "success", message: "Foto dihapus." };
+  return { status: "success", message: t("imageDeleted") };
 }

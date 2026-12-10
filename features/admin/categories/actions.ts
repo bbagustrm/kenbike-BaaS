@@ -1,10 +1,11 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 import type { ActionState } from "@/lib/action-state";
 import { dbErrorMessage } from "@/lib/db-errors";
-import { validationError } from "@/lib/server-error";
+import { getValidationT, validationError } from "@/lib/server-error";
 import { createClient } from "@/lib/supabase/server";
 import { formDataToObject } from "@/lib/validation";
 
@@ -24,10 +25,11 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
   if (denied) return denied;
 
   const values = formDataToObject(formData);
-  const parsed = categorySchema.safeParse(values);
+  const parsed = categorySchema(await getValidationT()).safeParse(values);
   if (!parsed.success) return validationError(parsed.error, values);
   const { id, name, slug, parentId, sortOrder, showInNav } = parsed.data;
 
+  const t = await getTranslations("Admin.categories");
   const supabase = await createClient();
 
   // Two levels only: a parent must be top-level, and a category with children
@@ -38,21 +40,21 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
       fieldErrors: { parentId: [message] },
       values,
     });
-    if (parentId === id) return fail("Kategori tidak bisa menjadi induk dirinya sendiri");
+    if (parentId === id) return fail(t("errors.selfParent"));
 
     const { data: parent } = await supabase
       .from("categories")
       .select("parent_id")
       .eq("id", parentId)
       .maybeSingle();
-    if (!parent || parent.parent_id) return fail("Induk harus kategori utama");
+    if (!parent || parent.parent_id) return fail(t("errors.parentNotRoot"));
 
     if (id) {
       const { count } = await supabase
         .from("categories")
         .select("id", { count: "exact", head: true })
         .eq("parent_id", id);
-      if (count) return fail("Kategori ini punya sub-kategori, jadi harus tetap kategori utama");
+      if (count) return fail(t("errors.hasChildren"));
     }
   }
 
@@ -75,13 +77,14 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
   }
 
   invalidateCatalog();
-  return { status: "success", message: id ? "Kategori diperbarui." : "Kategori ditambahkan." };
+  return { status: "success", message: id ? t("notices.updated") : t("notices.added") };
 }
 
 export async function deleteCategory(id: string): Promise<ActionState> {
   const denied = await assertAdminAction();
   if (denied) return denied;
 
+  const t = await getTranslations("Admin.categories");
   const supabase = await createClient();
   const { error, count } = await supabase
     .from("categories")
@@ -90,14 +93,11 @@ export async function deleteCategory(id: string): Promise<ActionState> {
   if (error) {
     return {
       status: "error",
-      message:
-        error.code === "23503"
-          ? "Kategori masih dipakai produk atau sub-kategori. Pindahkan dulu isinya."
-          : await dbErrorMessage(error),
+      message: error.code === "23503" ? t("errors.inUse") : await dbErrorMessage(error),
     };
   }
-  if (!count) return { status: "error", message: "Kategori tidak ditemukan." };
+  if (!count) return { status: "error", message: t("errors.notFound") };
 
   invalidateCatalog();
-  return { status: "success", message: "Kategori dihapus." };
+  return { status: "success", message: t("notices.deleted") };
 }

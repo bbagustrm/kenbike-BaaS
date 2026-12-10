@@ -1,6 +1,7 @@
 "use client";
 
 import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
@@ -13,17 +14,13 @@ import { MAX_OPTIONS, MAX_VALUES_PER_OPTION, type ProductFormValues } from "../s
 
 /** Variant option builder (e.g. Color, Size) with their values. */
 export function OptionsEditor() {
+  const t = useTranslations("Admin.products.options");
   const { control, register, formState } = useFormContext<ProductFormValues>();
   const { fields, append, remove } = useFieldArray({ control, name: "options" });
 
   return (
     <div className="space-y-4">
-      {fields.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          Produk tanpa opsi memakai satu varian &quot;Default&quot;. Tambahkan opsi jika produk
-          punya pilihan warna, ukuran, dan sebagainya.
-        </p>
-      )}
+      {fields.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
 
       {fields.map((field, index) => {
         const nameError = formState.errors.options?.[index]?.name?.message;
@@ -31,10 +28,10 @@ export function OptionsEditor() {
           <div key={field.id} className="space-y-3 rounded-lg border p-4">
             <div className="flex items-end gap-2">
               <Field className="flex-1" data-invalid={nameError ? true : undefined}>
-                <FieldLabel htmlFor={`option-${index}-name`}>Nama opsi</FieldLabel>
+                <FieldLabel htmlFor={`option-${index}-name`}>{t("name")}</FieldLabel>
                 <Input
                   id={`option-${index}-name`}
-                  placeholder="mis. Warna"
+                  placeholder={t("namePlaceholder")}
                   aria-invalid={nameError ? true : undefined}
                   {...register(`options.${index}.name`)}
                 />
@@ -43,7 +40,7 @@ export function OptionsEditor() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Hapus opsi"
+                aria-label={t("remove")}
                 onClick={() => remove(index)}
               >
                 <Trash2Icon />
@@ -58,7 +55,7 @@ export function OptionsEditor() {
       {fields.length < MAX_OPTIONS && (
         <Button type="button" variant="outline" onClick={() => append({ name: "", values: [] })}>
           <PlusIcon />
-          Tambah opsi
+          {t("add")}
         </Button>
       )}
     </div>
@@ -66,6 +63,7 @@ export function OptionsEditor() {
 }
 
 function OptionValues({ index }: { index: number }) {
+  const t = useTranslations("Admin.products.options");
   const { control, setValue, formState } = useFormContext<ProductFormValues>();
   const values = useWatch({ control, name: `options.${index}.values` }) ?? [];
   const [draft, setDraft] = useState("");
@@ -89,7 +87,7 @@ function OptionValues({ index }: { index: number }) {
 
   return (
     <Field data-invalid={message ? true : undefined}>
-      <FieldLabel htmlFor={`option-${index}-values`}>Nilai</FieldLabel>
+      <FieldLabel htmlFor={`option-${index}-values`}>{t("values")}</FieldLabel>
       <div className="flex flex-wrap gap-2">
         {values.map((value) => (
           <Badge key={value} variant="secondary" className="gap-1 pr-1">
@@ -97,7 +95,7 @@ function OptionValues({ index }: { index: number }) {
             <button
               type="button"
               className="rounded-sm p-0.5 hover:bg-muted-foreground/20"
-              aria-label={`Hapus nilai ${value}`}
+              aria-label={t("removeValue", { value })}
               onClick={() =>
                 setValue(
                   `options.${index}.values`,
@@ -113,7 +111,7 @@ function OptionValues({ index }: { index: number }) {
       </div>
       <Input
         id={`option-${index}-values`}
-        placeholder="Ketik nilai lalu Enter (pisahkan dengan koma untuk banyak sekaligus)"
+        placeholder={t("valuesPlaceholder")}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {

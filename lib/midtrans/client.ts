@@ -24,16 +24,10 @@ function config() {
 /** Why a Midtrans call failed; pages show ServerError.payment.<reason>. */
 export type MidtransFailure = "unreachable" | "failed";
 
-// Indonesian text for callers not translated yet (admin orders).
-const FAILURE_TEXT: Record<MidtransFailure, string> = {
-  unreachable: "Layanan pembayaran tidak merespons. Coba lagi.",
-  failed: "Layanan pembayaran sedang bermasalah. Coba lagi.",
-};
-
-/** Midtrans error with a user-safe message; details are logged server-side. */
+/** Midtrans error; callers translate `reason`, details are logged server-side. */
 export class MidtransError extends Error {
   constructor(readonly reason: MidtransFailure = "failed") {
-    super(FAILURE_TEXT[reason]);
+    super(`Midtrans request failed: ${reason}`);
     this.name = "MidtransError";
   }
 }

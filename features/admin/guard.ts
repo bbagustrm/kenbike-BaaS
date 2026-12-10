@@ -11,6 +11,6 @@ import { serverError } from "@/lib/server-error";
 export async function assertAdminAction(): Promise<ActionState | null> {
   const user = await getCurrentUser();
   if (!user) return { status: "error", message: await serverError("sessionExpired") };
-  if (user.role !== "admin") return { status: "error", message: "Kamu tidak punya akses." };
+  if (user.role !== "admin") return { status: "error", message: await serverError("db.forbidden") };
   return null;
 }
