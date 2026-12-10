@@ -12,10 +12,13 @@ export function PrivacyEn() {
       <h2>Data we collect</h2>
       <ul>
         <li>
-          Account data: name, email, phone number, profile photo (if you sign in with Google), and
-          the language you choose on the site (so emails use that language).
+          Account data: name, email, profile photo (if you sign in with Google), and the language
+          you choose on the site (so emails use that language).
         </li>
-        <li>The shipping addresses you save in your address book.</li>
+        <li>
+          The shipping addresses you save in your address book, including the recipient’s name and
+          phone number.
+        </li>
         <li>Order history, cart contents, and payment/shipping status.</li>
         <li>
           A guest cart is stored on your device (localStorage) and moved to your account when you

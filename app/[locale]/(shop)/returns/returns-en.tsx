@@ -11,8 +11,9 @@ export function ReturnsEn() {
           expires automatically after 24 hours.
         </li>
         <li>
-          A <strong>paid</strong> order that hasn’t been shipped yet can be cancelled by contacting
-          us; the money is refunded in full.
+          You can cancel a <strong>paid</strong> order yourself from the order page until the
+          courier picks up the package; the full amount is refunded by transfer to the bank account
+          you enter when cancelling.
         </li>
       </ul>
 

@@ -11,8 +11,9 @@ export function ReturnsId() {
           pesanan, atau otomatis kedaluwarsa setelah 24 jam.
         </li>
         <li>
-          Pesanan yang <strong>sudah dibayar</strong> tetapi belum dikirim dapat dibatalkan dengan
-          menghubungi kami; dana dikembalikan penuh.
+          Pesanan yang <strong>sudah dibayar</strong> dapat kamu batalkan sendiri dari halaman
+          pesanan selama paket belum diambil kurir; dana dikembalikan penuh lewat transfer ke
+          rekening bank yang kamu isi saat membatalkan.
         </li>
       </ul>
 

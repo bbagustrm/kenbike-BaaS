@@ -12,10 +12,12 @@ export function PrivacyId() {
       <h2>Data yang kami kumpulkan</h2>
       <ul>
         <li>
-          Data akun: nama, email, nomor HP, foto profil (bila masuk dengan Google), dan bahasa yang
-          kamu pilih di situs (agar email memakai bahasa itu).
+          Data akun: nama, email, foto profil (bila masuk dengan Google), dan bahasa yang kamu pilih
+          di situs (agar email memakai bahasa itu).
         </li>
-        <li>Alamat pengiriman yang kamu simpan di buku alamat.</li>
+        <li>
+          Alamat pengiriman yang kamu simpan di buku alamat, termasuk nama dan nomor HP penerima.
+        </li>
         <li>Riwayat pesanan, isi keranjang, dan status pembayaran/pengiriman.</li>
         <li>
           Keranjang tamu disimpan di perangkatmu (localStorage) dan dipindahkan ke akun saat kamu
